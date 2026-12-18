@@ -144,7 +144,7 @@ export function RailShell({ children }: { children: ReactNode }) {
     <aside aria-label={ui.rail.label} className="rail" data-state={state}>
       {/* The channel strip, shown while tucked. */}
       <div className="rail-strip" inert={pinned}>
-        <Link href="/" className="rail-mono" aria-label={site.name}>
+        <Link href="/" className="rail-mono" aria-label={`KN, ${site.name}`}>
           KN
         </Link>
         <nav aria-label={ui.rail.navLabel} className="rail-keys">
