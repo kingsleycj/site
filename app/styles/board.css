@@ -1,0 +1,405 @@
+/* The board: one world of every product, in a modal <dialog> that covers everything. */
+
+html:has(dialog.board[open]) {
+  overflow: hidden;
+}
+dialog.board {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--void);
+  color: var(--silver);
+  overflow: hidden;
+}
+dialog.board::backdrop {
+  background: var(--void);
+}
+dialog.board.is-closing {
+  animation: board-out var(--f8) var(--dolly) forwards;
+}
+@keyframes board-out {
+  to {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+}
+
+.board-surface {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  overscroll-behavior: contain;
+}
+.board-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.board-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.board-layer > * {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.board-plate,
+.board-card {
+  padding: 26px 28px;
+  border: 1px solid var(--seam-strong);
+  background-color: color-mix(in srgb, var(--carbon) 94%, transparent);
+  background-image: var(--brushed);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+.board-plate[data-current] {
+  border-color: color-mix(in srgb, var(--chrome) 50%, transparent);
+}
+.board-plate-name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 125%;
+  font-size: 72px;
+  line-height: 0.88;
+  text-transform: uppercase;
+  color: var(--chrome);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.board-card {
+  display: flex;
+  flex-direction: column;
+}
+.board-tile-btn {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  pointer-events: none;
+}
+.board-tile-btn:focus-visible {
+  outline: 2px solid var(--chrome);
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 4px rgb(5 5 6 / 0.6);
+}
+.board-ghost {
+  position: absolute;
+  z-index: 3;
+  display: none;
+  object-fit: cover;
+  object-position: top center;
+  pointer-events: none;
+  box-shadow: 0 0 0 2px var(--ir);
+}
+
+/* ---- HUD ---- */
+
+.board-hud {
+  position: absolute;
+  z-index: 6;
+}
+.board-hud-tl,
+.board-hud-tr,
+.board-hud-bl,
+.board-hud-br,
+.board-hint {
+  pointer-events: auto;
+}
+.board-hud-tl {
+  top: 16px;
+  left: 16px;
+  max-width: min(46vw, 520px);
+  padding: 12px 14px;
+  background: color-mix(in srgb, var(--void) 78%, transparent);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--seam);
+}
+.board-program {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 122%;
+  font-size: clamp(1.25rem, 2.4vw, 2rem);
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--chrome);
+  margin-top: 4px;
+}
+.board-hud-tr {
+  top: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 6px 6px 12px;
+  background: color-mix(in srgb, var(--void) 78%, transparent);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--seam);
+}
+.board-hud-bl {
+  left: 16px;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: min(44vw, 560px);
+}
+.board-stack {
+  padding: 6px 10px;
+  background: color-mix(in srgb, var(--void) 78%, transparent);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--seam);
+}
+.board-hint {
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  padding: 6px 10px;
+  color: var(--silver);
+  background: color-mix(in srgb, var(--void) 70%, transparent);
+  backdrop-filter: blur(10px);
+  white-space: nowrap;
+}
+.board-hint-touch {
+  display: none;
+}
+.board-hud-br {
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+.board-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--chrome);
+  border: 1px solid var(--seam-strong);
+  background: color-mix(in srgb, var(--carbon) 88%, transparent);
+  backdrop-filter: blur(10px);
+  transition: border-color var(--f4) linear, background-color var(--f4) linear;
+}
+.board-btn:hover {
+  border-color: var(--steel);
+}
+.board-close:hover {
+  background: var(--ir);
+  border-color: var(--ir);
+  color: var(--on-ir);
+}
+.board-info-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  background: var(--chrome);
+  color: var(--void);
+}
+.board-info-btn[aria-expanded="true"] {
+  background: var(--ir);
+  color: var(--on-ir);
+}
+.board-minimap {
+  display: block;
+  border: 1px solid var(--seam-strong);
+  background: color-mix(in srgb, var(--void) 82%, transparent);
+  backdrop-filter: blur(10px);
+  cursor: crosshair;
+  touch-action: none;
+}
+.board-minimap-bg {
+  fill: transparent;
+}
+.board-minimap-cluster {
+  fill: color-mix(in srgb, var(--steel) 28%, transparent);
+}
+.board-minimap-cluster[data-current] {
+  fill: color-mix(in srgb, var(--chrome) 70%, transparent);
+}
+.board-minimap-view {
+  fill: color-mix(in srgb, var(--ir) 8%, transparent);
+  stroke: var(--ir);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+/* ---- Project info ---- */
+
+.board-info {
+  position: absolute;
+  z-index: 8;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(40vw, 640px);
+  min-width: 380px;
+  display: flex;
+  flex-direction: column;
+  background: var(--carbon);
+  border-left: 1px solid var(--seam-strong);
+  transform: translateX(102%);
+  transition: transform var(--f12) var(--dolly);
+  visibility: hidden;
+}
+.board-info[data-open] {
+  transform: none;
+  visibility: visible;
+}
+.board-info:not([data-open]) {
+  transition: transform var(--f12) var(--dolly), visibility 0s linear var(--f12);
+}
+.board-info-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px 14px 24px;
+  border-bottom: 1px solid var(--seam);
+}
+.board-info-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 28px 24px 48px;
+  overscroll-behavior: contain;
+}
+
+/* ---- List view ---- */
+
+.board-list-section {
+  padding: 40px 0;
+  border-top: 1px solid var(--seam);
+}
+.board-list-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 20px 20px;
+}
+.board-list-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 12px;
+  padding: 0 20px;
+}
+.board-list-grid figure {
+  margin: 0;
+  overflow: hidden;
+  background: var(--carbon);
+  border-radius: 2px;
+}
+.board-list-grid figure[data-device="mobile"] {
+  max-height: 520px;
+}
+.board-list-grid figure[data-kind="full"] {
+  max-height: 640px;
+}
+.board-list-grid img {
+  width: 100%;
+  height: auto;
+}
+.board-list-card {
+  padding: 20px;
+  border: 1px solid var(--seam-strong);
+  background: var(--carbon);
+}
+dialog.board .board-list {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  padding: 104px 0 120px;
+}
+dialog.board[data-mode="list"] .board-hint {
+  display: none;
+}
+@media (min-width: 768px) {
+  .board-list-head,
+  .board-list-grid {
+    padding-inline: 32px;
+  }
+}
+
+/* ---- Phones and touch ---- */
+
+@media (hover: none), (pointer: coarse) {
+  .board-hint-fine {
+    display: none;
+  }
+  .board-hint-touch {
+    display: inline;
+  }
+}
+@media (max-width: 767px) {
+  .board-hud-tl {
+    top: 10px;
+    left: 10px;
+    max-width: calc(100vw - 150px);
+    padding: 8px 10px;
+  }
+  .board-hud-tr {
+    top: 10px;
+    right: 10px;
+  }
+  .board-hud-tr .label {
+    display: none;
+  }
+  .board-hud-tr .board-btn span {
+    display: none;
+  }
+  .board-hud-bl {
+    left: 10px;
+    bottom: 10px;
+  }
+  .board-stack,
+  .board-minimap {
+    display: none;
+  }
+  .board-hud-br {
+    right: 10px;
+    bottom: 10px;
+  }
+  .board-hint {
+    bottom: 56px;
+  }
+  .board-info {
+    top: auto;
+    left: 0;
+    width: 100%;
+    min-width: 0;
+    height: 88dvh;
+    border-left: 0;
+    border-top: 1px solid var(--seam-strong);
+    transform: translateY(102%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.board,
+  dialog.board.is-closing {
+    animation: none;
+  }
+}
+dialog.board:focus {
+  outline: none;
+}

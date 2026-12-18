@@ -1,52 +1,57 @@
 "use client";
 
-import { useCallback, useEffect, useSyncExternalStore } from "react";
-
-export type Theme = "dark" | "light";
-const KEY = "theme";
+import { useCallback, useSyncExternalStore } from "react";
 
 /**
- * Runs inline in <head> before first paint. Order: stored choice, then OS preference, then dark.
- * Keep it dependency-free and tiny; it is stringified into a <script>.
+ * House lights (theme) and the monitor (UI sounds). Dark is the default: house lights down.
+ * HEAD_SCRIPT runs inline before first paint so there is no flash, and also decides whether the
+ * "bars and tone" preloader plays (first visit per session, never under reduced motion).
  */
-export const THEME_SCRIPT = `(function(){try{var s=localStorage.getItem("${KEY}");var t=s==="light"||s==="dark"?s:(window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();`;
+export type Lights = "down" | "up";
+const LIGHTS_KEY = "house-lights";
+const MONITOR_KEY = "monitor";
+export const PRELOAD_KEY = "program-started";
 
-function read(): Theme {
-  if (typeof document === "undefined") return "dark";
-  return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
-}
+export const HEAD_SCRIPT = `(function(){var d=document.documentElement;try{var l=localStorage.getItem("${LIGHTS_KEY}");d.setAttribute("data-theme",l==="up"?"light":"dark");d.setAttribute("data-monitor",localStorage.getItem("${MONITOR_KEY}")==="on"?"on":"off");if(!sessionStorage.getItem("${PRELOAD_KEY}")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){d.setAttribute("data-preload","")}}catch(e){d.setAttribute("data-theme","dark")}d.classList.add("js")})();`;
 
 const listeners = new Set<() => void>();
-function subscribe(cb: () => void) {
+const subscribe = (cb: () => void) => {
   listeners.add(cb);
   return () => listeners.delete(cb);
-}
-function emit() {
-  for (const l of listeners) l();
-}
+};
+const emit = () => listeners.forEach((l) => l());
 
-export function applyTheme(theme: Theme) {
-  document.documentElement.setAttribute("data-theme", theme);
-  try {
-    localStorage.setItem(KEY, theme);
-  } catch {}
-  emit();
-}
+const readLights = (): Lights =>
+  typeof document !== "undefined" && document.documentElement.getAttribute("data-theme") === "light" ? "up" : "down";
+const readMonitor = (): boolean =>
+  typeof document !== "undefined" && document.documentElement.getAttribute("data-monitor") === "on";
 
-export function useTheme(): [Theme, () => void] {
-  const theme = useSyncExternalStore(subscribe, read, () => "dark" as Theme);
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-color-scheme: light)");
-    const onChange = () => {
-      try {
-        if (localStorage.getItem(KEY)) return; // an explicit choice wins over the OS
-      } catch {}
-      document.documentElement.setAttribute("data-theme", mq.matches ? "light" : "dark");
-      emit();
-    };
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
+export function useHouseLights(): [Lights, () => void] {
+  const lights = useSyncExternalStore(subscribe, readLights, () => "down" as Lights);
+  const toggle = useCallback(() => {
+    const next: Lights = readLights() === "down" ? "up" : "down";
+    document.documentElement.setAttribute("data-theme", next === "up" ? "light" : "dark");
+    try {
+      localStorage.setItem(LIGHTS_KEY, next);
+    } catch {}
+    emit();
   }, []);
-  const toggle = useCallback(() => applyTheme(read() === "dark" ? "light" : "dark"), []);
-  return [theme, toggle];
+  return [lights, toggle];
+}
+
+export function useMonitor(): [boolean, () => void] {
+  const on = useSyncExternalStore(subscribe, readMonitor, () => false);
+  const toggle = useCallback(() => {
+    const next = !readMonitor();
+    document.documentElement.setAttribute("data-monitor", next ? "on" : "off");
+    try {
+      localStorage.setItem(MONITOR_KEY, next ? "on" : "off");
+    } catch {}
+    emit();
+  }, []);
+  return [on, toggle];
+}
+
+export function monitorOn(): boolean {
+  return readMonitor();
 }

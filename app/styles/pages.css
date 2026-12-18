@@ -1,0 +1,35 @@
+/* Case stories and the content pages. */
+
+.case {
+  display: flex;
+  flex-direction: column;
+}
+.case-meta {
+  display: grid;
+  gap: 20px 32px;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  padding-top: 8px;
+}
+.case-meta > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.case-section {
+  display: grid;
+  gap: 16px;
+  padding: 40px 0;
+  border-bottom: 1px solid var(--seam);
+}
+@media (min-width: 900px) {
+  .case:not(.case-compact) .case-section {
+    grid-template-columns: 220px 1fr;
+    gap: 32px;
+  }
+}
+.case-compact .case-section {
+  padding: 28px 0;
+}
+.case-compact .case-meta {
+  grid-template-columns: 1fr;
+}

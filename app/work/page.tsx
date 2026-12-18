@@ -1,20 +1,25 @@
 import type { Metadata } from "next";
-import { WorkPanel } from "@/components/panels/WorkPanel";
-import { Shell } from "@/components/shell/Shell";
-import { panelById } from "@/lib/panels";
-
-const panel = panelById("work");
+import { Reel } from "@/components/reel/Reel";
+import { Crawl } from "@/components/chrome/Crawl";
+import { NextCue, Stage } from "@/components/pages/PageHeader";
+import { reelItems } from "@/lib/media";
+import { work } from "@/content/ui";
 
 export const metadata: Metadata = {
-  title: panel.title,
-  description: "Seven projects I'd happily be quizzed on, each with the hard part and an honest word on where it stands.",
-  alternates: { canonical: panel.path },
+  title: work.plain,
+  description: work.lead,
+  alternates: { canonical: "/work" },
 };
 
-export default function Page() {
+export default function WorkPage() {
   return (
-    <Shell panel="work">
-      <WorkPanel />
-    </Shell>
+    <>
+      <Reel items={reelItems()} variant="page" />
+      <Crawl />
+      <Stage>
+        <p className="max-w-[40rem] text-lg leading-relaxed text-silver">{work.lead}</p>
+        <NextCue from="work" />
+      </Stage>
+    </>
   );
 }

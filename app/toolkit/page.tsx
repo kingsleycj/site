@@ -1,20 +1,13 @@
 import type { Metadata } from "next";
-import { ToolkitPanel } from "@/components/panels/ToolkitPanel";
-import { Shell } from "@/components/shell/Shell";
-import { panelById } from "@/lib/panels";
+import { NextCue, PageHeader, Stage } from "@/components/pages/PageHeader";
 
-const panel = panelById("toolkit");
-
-export const metadata: Metadata = {
-  title: panel.title,
-  description: "What I reach for, grouped by the problem it solves.",
-  alternates: { canonical: panel.path },
-};
+export const metadata: Metadata = { title: "toolkit" };
 
 export default function Page() {
   return (
-    <Shell panel="toolkit">
-      <ToolkitPanel />
-    </Shell>
+    <Stage>
+      <PageHeader id="toolkit" />
+      <NextCue from="toolkit" />
+    </Stage>
   );
 }

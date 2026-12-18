@@ -1,65 +1,135 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { projects, smallProjects } from "../content/projects.ts";
-import { timeline, closeToTheUsers, education } from "../content/experience.ts";
-import { site, headlines, sublines, stats, marquee, homeStatCount } from "../content/site.ts";
+import { projects } from "../content/projects.ts";
+import { roles, chain, credits } from "../content/experience.ts";
+import { site } from "../content/site.ts";
 import { about } from "../content/about.ts";
 import { now } from "../content/now.ts";
-import { toolkit } from "../content/toolkit.ts";
-import { ui } from "../content/microcopy.ts";
+import { toolGroups, toolkitCopy } from "../content/toolkit.ts";
+import { nav, ui, home, work, board, story, contact, notFound } from "../content/ui.ts";
 
-const allText = JSON.stringify({ projects, smallProjects, timeline, closeToTheUsers, education, site, headlines, sublines, stats, about, now, toolkit, ui });
+/** Every string the site can show, except screenshot alt text (which describes other people's pages). */
+function strings(value: unknown, out: string[] = []): string[] {
+  if (typeof value === "string") out.push(value);
+  else if (Array.isArray(value)) value.forEach((v) => strings(v, out));
+  else if (value && typeof value === "object") Object.values(value).forEach((v) => strings(v, out));
+  return out;
+}
+const copy = strings({ projects, roles, chain, credits, site, about, now, toolGroups, toolkitCopy, nav, ui, home, work, board, story, contact, notFound });
+const all = copy.join("\n");
+const lower = all.toLowerCase();
 
-test("no buzzwords anywhere in the copy", () => {
-  for (const phrase of ["passionate about", "cutting-edge", "cutting edge", "ninja", "rockstar", "guru", "synerg"]) {
-    assert.ok(!allText.toLowerCase().includes(phrase), `found "${phrase}"`);
-  }
-});
-
-test("no former product name, no CGPA, no audit logging or EVV, no client names", () => {
-  for (const phrase of ["CGPA", "audit log", "Electronic Visit Verification", "EVV", "Twinkle", "Latisha"]) {
-    assert.ok(!allText.includes(phrase), `found "${phrase}"`);
-  }
-});
-
-test("real job titles are untouched", () => {
-  const titles = timeline.filter((t) => t.id !== "humstage").map((t) => `${t.title} @ ${t.org}`);
+test("real job titles stay exactly as they are", () => {
+  const titles = roles.map((r) => `${r.title} @ ${r.org} @ ${r.period}`);
   assert.deepEqual(titles, [
-    "Backend Developer @ TekAIDA Consulting",
-    "Backend Developer @ HarmonyKloud",
-    "Web3 Developer @ Genesys Tech Hub",
-    "Backend Engineer @ Genesys Tech Hub",
+    "Backend Developer @ TekAIDA Consulting @ 04/2026 — Present",
+    "Co-founder @ HumStage @ 02/2026 — Present",
+    "Backend Developer @ HarmonyKloud @ 06/2025 — Present",
+    "Web3 Developer @ Genesys Tech Hub @ 12/2024 — 12/2025",
+    "Backend Engineer @ Genesys Tech Hub @ 03/2022 — 07/2023",
   ]);
 });
 
-test("every project has an honest status with a note and at least one link", () => {
-  const kinds = new Set(["live", "devnet", "testnet", "beta", "shipped", "building"]);
-  for (const p of projects) {
-    assert.ok(kinds.has(p.status.kind), `${p.slug}: status kind`);
-    assert.ok(p.status.label.length > 0, `${p.slug}: status label`);
-    assert.ok(p.status.note.length > 20, `${p.slug}: status note`);
-    assert.ok(p.links.length > 0, `${p.slug}: links`);
-    assert.ok(p.problem.length && p.hardPart.length && p.built.length && p.standing.length, `${p.slug}: story sections`);
+test("cues are numbered by start date", () => {
+  const byStart = [...roles].sort((a, b) => a.start.localeCompare(b.start));
+  byStart.forEach((r, i) => assert.equal(r.cue, `Q${i + 1}`, r.id));
+});
+
+test("HumStage leads, and links to humstage.app", () => {
+  assert.equal(projects[0].slug, "humstage");
+  assert.ok(projects[0].links.some((l) => l.href === "https://humstage.app"));
+  assert.equal(site.humstage.href, "https://humstage.app");
+  assert.equal(roles.find((r) => r.org === "HumStage")?.orgHref, "https://humstage.app");
+});
+
+test("no former product name, no client or individual names, no audit logging or EVV, no CGPA", () => {
+  for (const phrase of ["Twinkle", "Latisha", "audit log", "Electronic Visit Verification", "EVV", "CGPA"]) {
+    assert.ok(!all.includes(phrase), `found "${phrase}"`);
   }
 });
 
-test("projects with screenshots come before the two without", () => {
-  const firstWithout = projects.findIndex((p) => !p.screens.some((s) => s.device === "desktop"));
-  const lastWith = projects.map((p) => p.screens.some((s) => s.device === "desktop")).lastIndexOf(true);
-  assert.ok(firstWithout === -1 || firstWithout > lastWith);
+test("the HarmonyKloud website claim stays general", () => {
+  const hk = projects.find((p) => p.slug === "harmonykloud-website");
+  assert.ok(hk);
+  assert.equal(hk.stack.length, 0);
+  assert.ok(hk.story.built.join(" ").includes("I revamped the HarmonyKloud website"));
+  assert.ok(hk.links.some((l) => l.href === "https://harmonykloud.com"));
 });
 
-test("HumStage leads the work and links to humstage.app", () => {
-  assert.equal(projects[0].slug, "humstage");
-  assert.ok(projects[0].isStartup);
-  assert.ok(projects[0].links.some((l) => l.href === "https://humstage.app"));
-  assert.ok(projects[0].links.some((l) => l.href === "https://humstage.app/download"));
-  assert.equal(site.humstage.href, "https://humstage.app");
+test("no buzzwords, no 'I'm a…' openers, no exclamation marks", () => {
+  const banned = [
+    "passionate",
+    "cutting-edge",
+    "cutting edge",
+    "ninja",
+    "rockstar",
+    "guru",
+    "synerg",
+    "leverage",
+    "innovative",
+    "seamless",
+    "robust",
+    "world-class",
+    "game-changer",
+    "game changer",
+  ];
+  for (const w of banned) assert.ok(!lower.includes(w), `found "${w}"`);
+  for (const s of copy) {
+    assert.ok(!/^i[’']m an? /i.test(s), `"I'm a" opener: ${s}`);
+    assert.ok(!s.includes("!"), `exclamation mark: ${s}`);
+  }
 });
 
-test("the HumStage wordmark in the marquee links to humstage.app", () => {
-  const hs = marquee.places.find((p) => p.name === "HumStage");
-  assert.ok(hs && "href" in hs && hs.href === "https://humstage.app");
+test("v1 copy stays gone", () => {
+  const v1 = [
+    "Hey, I'm Kingsley",
+    "I build backends & whole websites that hold up",
+    "that hold up",
+    "Still mostly curious",
+    "Curious by default",
+    "Quick on unfamiliar ground",
+    "Allergic to hand-waving",
+    "Not a straight line",
+    "What I reach for",
+    "On my desk this month",
+    "Close to the users",
+    "Start with the work I'd be quizzed on",
+    "the bit I haven't figured out yet",
+    "I'd rather ship something I can explain",
+    "Open to what's next",
+    "Let's talk",
+    "Take my résumé",
+    "The pitch",
+    "The proof",
+    "Worked at (2022",
+    "Five hundred phones, one room, no login",
+    "Strangers, real money, and no reason to trust each other",
+    "Four AI providers, one interface, zero refactors",
+    "A whole website, from the copy to the DNS",
+    "A study buddy that lives in Telegram and remembers you",
+    "A central bank's rulebook, expressed in Solidity",
+    "If it's ambiguous, it's my fault",
+    "Sometimes it does, which was the interesting part",
+    "the box it runs on",
+  ];
+  const norm = (s: string) => s.toLowerCase().replace(/[’‘]/g, "'");
+  const hay = norm(all);
+  for (const line of v1) assert.ok(!hay.includes(norm(line)), `v1 line found: "${line}"`);
+});
+
+test("every project has an honest status, a note and somewhere to go", () => {
+  const kinds = new Set(["live", "beta", "devnet", "testnet", "building", "shipped"]);
+  for (const p of projects) {
+    assert.ok(kinds.has(p.status.kind), `${p.slug}: kind`);
+    assert.ok(p.status.label.length > 0, `${p.slug}: label`);
+    assert.ok(p.status.note.length > 20, `${p.slug}: note`);
+    const hasLink = p.links.length > 0 || (p.early ?? []).some((e) => e.href);
+    assert.ok(hasLink, `${p.slug}: link`);
+    if (!p.early) {
+      const s = p.story;
+      assert.ok(s.problem.length && s.hardPart.length && s.built.length && s.standing.length, `${p.slug}: story`);
+    }
+  }
 });
 
 test("project slugs are unique and url-safe", () => {
@@ -68,45 +138,38 @@ test("project slugs are unique and url-safe", () => {
   for (const s of slugs) assert.match(s, /^[a-z0-9-]+$/);
 });
 
-test("the HarmonyKloud website claim stays general", () => {
-  const hk = projects.find((p) => p.slug === "harmonykloud-website");
-  assert.ok(hk);
-  assert.equal(hk.stack.length, 0, "no stack claimed for the HarmonyKloud website");
-  assert.ok(hk.built.join(" ").includes("I revamped the HarmonyKloud website"));
-  assert.ok(hk.links.some((l) => l.href === "https://harmonykloud.com"));
+test("the DojoPay source link stays out while it returns 404", () => {
+  const dojo = projects.find((p) => p.slug === "dojopay");
+  assert.ok(dojo && !dojo.links.some((l) => l.href.includes("github.com/kingsleycj/dojopay")));
 });
 
-test("stats carry only sourced numbers and the home page shows two", () => {
-  const values = stats.map((s) => `${s.value}${s.suffix ?? ""}`);
-  assert.deepEqual(values, ["4+", "500+", "633", "100/100"]);
-  assert.equal(homeStatCount, 2);
+test("traction numbers come only from the record", () => {
+  // Any number attached to people, tests, questions, latency, scores or years must be one of these.
+  const allowed = new Set(["500 users", "500 people", "500-person", "633 tests", "255 ms", "95/100", "100/100", "300 questions", "50 students", "4 years"]);
+  const pattern = /(\d[\d,.]*)\s*\+?\s*(users|people|students|tests|questions|ms\b|years|-person|\/100)/gi;
+  for (const s of copy) {
+    for (const m of s.matchAll(pattern)) {
+      const key = `${m[1].replace(/,/g, "")}${m[2].startsWith("-") || m[2].startsWith("/") ? "" : " "}${m[2].toLowerCase()}`;
+      assert.ok(allowed.has(key), `unsourced number "${m[0]}" in: ${s}`);
+    }
+    assert.ok(!/\d\s*%/.test(s), `percentage in: ${s}`);
+  }
 });
 
-test("the headline has two chips, an accent word and alternates", () => {
-  assert.equal(headlines.primary.chips.length, 2);
-  assert.ok(headlines.primary.accent.length > 0);
-  assert.ok(headlines.alternates.length >= 2);
-  assert.ok(sublines.length >= 2);
+test("the 255 ms claim keeps its nuance: a load test against a production build", () => {
+  for (const s of copy.filter((x) => x.includes("255"))) {
+    assert.ok(/load test|simulated/i.test(s), `255 ms without its nuance: ${s}`);
+  }
 });
 
-test("the socials and WhatsApp are present", () => {
-  assert.equal(site.contact.instagram.href, "https://instagram.com/kingsleycj_");
-  assert.equal(site.contact.x.href, "https://x.com/kingsleycj8");
-  assert.equal(site.contact.linkedin.href, "https://linkedin.com/in/kingsleycj");
-  assert.match(site.contact.whatsapp.href, /^https:\/\/wa\.me\/234\d{10}$/);
+test("education never shows a grade point average", () => {
+  assert.equal(credits.education.grade, "Second Class (Upper)");
 });
 
-test("education has no grade point average", () => {
-  assert.equal(education.grade, "Second Class (Upper)");
-});
-
-test("every now item and toolkit group is non-empty", () => {
-  assert.ok(now.items.length >= 3);
-  for (const g of toolkit) assert.ok(g.tools.length >= 4, g.id);
-});
-
-test("every timeline project reference resolves", () => {
-  const slugs = new Set(projects.map((p) => p.slug));
-  for (const t of timeline) if (t.project) assert.ok(slugs.has(t.project), t.id);
-  for (const n of now.items) if (n.project) assert.ok(slugs.has(n.project), n.title);
+test("HumStage's desktop status reflects 0.2.0 and unsigned installers, not 'macOS coming'", () => {
+  const hs = JSON.stringify(projects[0]);
+  assert.ok(hs.includes("0.2.0"));
+  assert.ok(/aren’t signed|unsigned/.test(hs));
+  assert.ok(!/macOS (is )?coming/i.test(hs));
+  assert.ok(!/in beta/i.test(projects[0].status.label));
 });

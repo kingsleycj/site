@@ -1,4 +1,4 @@
-/** WCAG 2.x relative luminance and contrast ratio for hex colours. Used by the token test and nowhere at runtime. */
+/** WCAG 2.x relative luminance and contrast ratio for hex colours. Used by the token test only. */
 
 export function hexToRgb(hex: string): [number, number, number] {
   const h = hex.replace("#", "");

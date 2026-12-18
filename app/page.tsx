@@ -1,10 +1,14 @@
-import { HomePanel } from "@/components/panels/HomePanel";
-import { Shell } from "@/components/shell/Shell";
+import { StageHero } from "@/components/stage/StageHero";
+import { Reel } from "@/components/reel/Reel";
+import { ContactCue } from "@/components/pages/ContactCue";
+import { reelItems } from "@/lib/media";
 
-export default function HomePage() {
+export default function Home() {
   return (
-    <Shell panel="home">
-      <HomePanel />
-    </Shell>
+    <>
+      <StageHero />
+      <Reel items={reelItems()} variant="section" />
+      <ContactCue />
+    </>
   );
 }

@@ -1,0 +1,124 @@
+/**
+ * Server-side shaping of screens into the slim objects the reel and the board send to the client.
+ * The full screens module (all alt text for every capture) never ships to the browser.
+ */
+import { projects } from "@/content/projects";
+import { clusterScreens, screens } from "@/content/screens";
+import type { LinkKind, Screen, StatusKind } from "@/content/types";
+
+import type { Frame } from "./frame";
+export type { Frame } from "./frame";
+export { srcSet } from "./frame";
+
+const FULL_ASPECT = 3.2;
+
+export function frame(slug: string, s: Screen): Frame {
+  const name = s.file.split("/").pop()!.replace(/\.webp$/, "");
+  const srcs: Frame["srcs"] = [];
+  for (const w of [600, 1200]) {
+    if (s.kind === "full" || w < s.width) srcs.push({ w: Math.min(w, s.width), src: `/screens/board/${slug}/w${w}/${name}.webp` });
+  }
+  if (s.kind !== "full") srcs.push({ w: s.width, src: s.file });
+  const height = s.kind === "full" ? Math.min(s.height, Math.round(s.width * FULL_ASPECT)) : s.height;
+  return { srcs, alt: s.alt, width: s.width, height, device: s.device, kind: s.kind, page: s.page, url: s.url };
+}
+
+
+export interface ReelItem {
+  slug: string;
+  name: string;
+  sector: string;
+  line: string;
+  role?: string;
+  year: string;
+  period?: string;
+  status: { kind: StatusKind; label: string };
+  link?: { label: string; href: string; kind: LinkKind };
+  /** The live feed: strongest desktop frames, anchor first. Empty for typeset plates. */
+  feed: Frame[];
+  /** Facts for a typeset plate when there's no strong visual. */
+  plate?: string[];
+}
+
+/** A contract address from its explorer link, shortened: 0x0aF4…f378. */
+function contract(links: { kind: LinkKind; href: string }[]): string[] {
+  const addr = links.find((l) => l.kind === "contract")?.href.split("/").pop();
+  return addr && /^0x[0-9a-fA-F]{40}$/.test(addr) ? [`${addr.slice(0, 6)}…${addr.slice(-4)}`] : [];
+}
+
+/** Projects whose own captures are text-heavy lead with a typeset plate instead. */
+const PLATES = new Set(["gngn-token", "early-reel"]);
+
+export function reelItems(): ReelItem[] {
+  return projects.map((p) => {
+    const cluster = screens[p.slug] ? clusterScreens(p.slug) : [];
+    const feed = PLATES.has(p.slug)
+      ? []
+      : cluster
+          .filter((s) => s.device === "desktop" && s.kind !== "full" && (s.pick || s === cluster[0]))
+          .slice(0, 5)
+          .map((s) => frame(p.slug, s));
+    const live = p.links.find((l) => l.kind === "live" || l.kind === "telegram" || l.kind === "extension") ?? p.links[0];
+    const plate = PLATES.has(p.slug)
+      ? p.early
+        ? p.early.map((e) => e.name)
+        : [p.stack.join(" · "), p.status.label, ...contract(p.links)]
+      : undefined;
+    return {
+      slug: p.slug,
+      name: p.name,
+      sector: p.sector,
+      line: p.line,
+      role: p.role,
+      year: p.year,
+      period: p.period,
+      status: { kind: p.status.kind, label: p.status.label },
+      link: live ? { label: live.label, href: live.href, kind: live.kind } : undefined,
+      feed,
+      plate,
+    };
+  });
+}
+
+export interface BoardMeta {
+  slug: string;
+  name: string;
+  sector: string;
+  year: string;
+  period?: string;
+  role?: string;
+  status: { kind: StatusKind; label: string; note: string };
+  stack: string[];
+  live?: { label: string; href: string };
+}
+
+export interface BoardData {
+  clusters: { slug: string; name: string; frames: Frame[]; cards?: { name: string; line: string; href?: string }[] }[];
+  meta: Record<string, BoardMeta>;
+}
+
+/** Everything the board needs, in reel order. */
+export function boardData(): BoardData {
+  const clusters = projects.map((p) => ({
+    slug: p.slug,
+    name: p.name,
+    frames: screens[p.slug] ? clusterScreens(p.slug).map((s) => frame(p.slug, s)) : [],
+    cards: p.early?.map((e) => ({ name: e.name, line: e.line, href: e.href })),
+  }));
+  const meta: Record<string, BoardMeta> = {};
+  for (const p of projects) {
+    const live = p.links.find((l) => l.kind === "live" || l.kind === "telegram" || l.kind === "extension");
+    meta[p.slug] = {
+      slug: p.slug,
+      name: p.name,
+      sector: p.sector,
+      year: p.year,
+      period: p.period,
+      role: p.role,
+      status: p.status,
+      stack: p.stack,
+      live: live ? { label: live.label, href: live.href } : undefined,
+    };
+  }
+  return { clusters, meta };
+}

@@ -3,8 +3,8 @@
 Brief: `docs/rebuild-prompt.md`. This file holds what P0 found, the calls I'm making where the brief leaves room, and the phase status. Unconfirmed answers also go in `SUGGESTIONS.md` once P1 rewrites it.
 
 ## Status
-- [x] P0 Read and plan (2026-12-18): questions asked, waiting on answers and a go-ahead for P1
-- [ ] P1 Foundation
+- [x] P0 Read and plan (2026-12-18). The owner said to build straight through without stopping between phases; the §13 questions are unanswered, so the proposed defaults apply.
+- [ ] P1 Foundation. **Paused at the owner's request, 2026-12-18.** Done so far: v1 refresh and v2 material committed on main; branch `v2` created; `npm ci` run. Alt text: the brief and batch lists are in `.scratch/alt/` (git-ignored via `.git/info/exclude`). 49 of 307 entries are written (`out/imago-a.json` 29 of 59, `out/humstage-b.json` 20 of 44). On resume, restart the six batches and skip entries already written. Next: fonts, tokens, theme, `lib/motion.ts`, the content model and copy, tests, delete v1.
 - [ ] P2 Chrome
 - [ ] P3 The stage
 - [ ] P4 Work (reel, board, case stories, alt text, video loops)

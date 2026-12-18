@@ -3,17 +3,21 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "screens": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/screens-variants.mjs",
+    "predev": "npm run screens",
     "dev": "next dev",
+    "prebuild": "npm run screens",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"tests/**/*.test.ts\"",
-    "check": "npm run typecheck && npm run lint && npm test"
+    "check": "npm run typecheck && npm run lint && npm test",
+    "poster": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/poster.mjs"
   },
   "dependencies": {
     "motion": "^14.3.0",
-    "next": "16.4.2",
+    "next": "^16.5.3",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },
@@ -23,7 +27,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.4.2",
+    "eslint-config-next": "^16.5.3",
     "sharp": "^0.35.5",
     "tailwindcss": "^4",
     "typescript": "^5"

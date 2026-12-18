@@ -42,3 +42,10 @@ next-env.d.ts
 
 # regenerated QA captures
 /.impeccable/review/
+
+# generated screen variants (npm run screens)
+/public/screens/board/*/w600/
+/public/screens/board/*/w1200/
+
+# local scratch
+/.scratch/

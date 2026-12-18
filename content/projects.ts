@@ -1,22 +1,24 @@
-import type { Project, SmallProject } from "./types";
+import type { Project } from "./types.ts";
 
 /**
- * Work, in display order: HumStage leads as the startup, then the projects with real
- * screenshots, then the two that live in a chat window and a block explorer.
- * Every status note is the honest state on 2026-10-17.
+ * The reel, in order: HumStage leads, then products with real website screens, then the
+ * ones that live in a chat window, a block explorer or a desktop, then the early work.
+ * Status notes are the honest state on 2026-12-18.
  */
 export const projects: Project[] = [
   {
     slug: "humstage",
     name: "HumStage",
-    kicker: "Five hundred phones, one room, no login",
-    summary:
-      "An all-in-one platform for events: live Q&A, polls and quizzes, sign-ups and paid tickets, the projector, and a desktop app for the venue's machine.",
+    sector: "Events",
+    line: "An all-in-one platform for events. Sign-ups and tickets, live Q&A and polls, the big screen, and a desktop app for the venue’s computer.",
     period: "02/2026 — Present",
     year: "2026",
-    role: "Co-founder and product engineer",
-    group: "selected",
-    isStartup: true,
+    role: "Co-founder. I build the product.",
+    status: {
+      kind: "live",
+      label: "Live · Pilot",
+      note: "Live, with new events joining through the pilot. Desktop 0.2.0 runs on Windows, Mac and Linux; the installers aren’t signed yet.",
+    },
     stack: [
       "TypeScript",
       "Node.js 22",
@@ -34,53 +36,101 @@ export const projects: Project[] = [
       "Docker",
       "Render",
       "Groq",
-    ],
-    status: {
-      kind: "live",
-      label: "Live · Desktop app in beta",
-      note: "Live, with 633 tests behind the server. The desktop app is in beta.",
-    },
-    problem: [
-      "A room full of people and one microphone. The questions that get asked come from whoever is nearest the aisle, not from what the room actually wants answered. And the moment anyone has to sign up, half the room stops.",
-      "HumStage is an all-in-one platform for events. People scan a code on the screen, ask a question, and vote on other people's; the ones the room wants most go up on the projector behind the speaker. Ask anonymously and it really is anonymous: your name is never stored at all, so there is nothing to leak.",
-    ],
-    hardPart: [
-      "Five hundred phones voting at once, every one of them expecting the board to move now. A vote has to reach every screen in the room before anyone wonders whether it counted.",
-      "Anonymity that is structural rather than a setting. If a name is never written down, no bug, breach or subpoena can give it up later.",
-      "Getting the screen behind the speaker out of a browser tab and into a vision mixer, without a capture card and without a browser window to babysit.",
-    ],
-    built: [
-      "The product: a Fastify and Socket.IO server over PostgreSQL and Redis, a React front end for phones, hosts and the projector, and the dashboard that runs a room.",
-      "Then the rest of an event: sign-ups, paid tickets through Paystack, the emails that go with them, door check-in, live polls and quickfire quizzes.",
-      "HumStage Desktop, an Electron app that puts the projector on HDMI and sends the projector, a lower third or the join corner to a vision mixer as NDI sources.",
-      "Underneath it is one Fastify server in Docker on Render, PostgreSQL for the records, Redis for the realtime fan-out, Cloudflare R2 for media and Paystack for payments.",
-    ],
-    standing: [
-      "Live. 633 tests behind the server. A five-hundred-person event now plays against a production build, and every phone saw a vote inside 255ms with nothing dropped.",
-      "The desktop app is in beta for Windows and Linux. macOS is coming.",
+      "MCP",
     ],
     links: [
-      { label: "Live site", href: "https://humstage.app", kind: "live" },
-      { label: "Download the desktop app", href: "https://humstage.app/download", kind: "download" },
+      { label: "humstage.app", href: "https://humstage.app", kind: "live" },
+      { label: "Desktop downloads", href: "https://humstage.app/download", kind: "download" },
     ],
-    screens: [
-      { src: "/screens/humstage-desktop-dark.webp", alt: "HumStage homepage on desktop: 'Run every part of your event from one place.' above a photo of two people laughing at a phone.", width: 1440, height: 900, device: "desktop", scheme: "dark" },
-      { src: "/screens/humstage-desktop-light.webp", alt: "HumStage homepage on desktop: 'Run every part of your event from one place.' The site has one dark look.", width: 1440, height: 900, device: "desktop", scheme: "light" },
-      { src: "/screens/humstage-mobile-dark.webp", alt: "HumStage on a phone: 'Run every part of your event from one place.' with Create your event and Join with a code.", width: 390, height: 844, device: "mobile", scheme: "dark" },
-      { src: "/screens/humstage-mobile-light.webp", alt: "HumStage on a phone, with Create your event and Join with a code. The site has one dark look.", width: 390, height: 844, device: "mobile", scheme: "light" },
-      { src: "/screens/humstage-download-desktop-dark.webp", alt: "The HumStage Desktop download page: 'HumStage on every screen in the room', with builds for Windows, Mac and Linux.", width: 1440, height: 900, device: "desktop", scheme: "dark" },
+    story: {
+      problem: [
+        "An event has a lot of moving parts and usually a different tool for each: a form for sign-ups, a payment link, a spreadsheet at the door, a microphone passed along the rows, slides on a laptop nobody wants to touch.",
+        "HumStage puts them in one place. Guests sign up and get a QR ticket. In the room they join from any phone with a code, no app and no account, then ask, vote and answer polls. The big screen shows what the room is doing.",
+      ],
+      hardPart: [
+        "Hundreds of phones acting at once. A vote has to reach every screen in the room before the person who cast it looks up.",
+        "Anonymous has to mean anonymous. When someone asks without a name, no name is stored, so there is nothing to leak later.",
+        "The venue’s screen. Production teams want a clean feed into their vision mixer, not a browser window someone has to watch over.",
+      ],
+      built: [
+        "The server: Fastify and Socket.IO over PostgreSQL, with Redis carrying the realtime fan-out. One container on Render, media on Cloudflare R2, payments through Paystack.",
+        "The apps on top, in React: the phone view, the host dashboard and the big screen. Sign-up pages, up to twelve ticket kinds, QR check-in at the door, polls and quickfire quizzes.",
+        "AI where it helps. For the person asking: polish, simplify, speak, and translate into Igbo, Hausa, Yoruba, French and more. For the team: grouping, summaries, screening and a recap afterwards. An MCP server lets Claude or ChatGPT set up an event by chat.",
+        "HumStage Desktop, an Electron app for the venue’s computer. It puts the big screen on HDMI and sends up to eight outputs, such as the screen, a lower third and the join corner, to a vision mixer as NDI sources.",
+      ],
+      standing: [
+        "Live, with new events coming in through the pilot. 633 tests run against the server.",
+        "In a load test, a simulated 500-person event was played against a production build, and every phone saw each vote within 255 ms.",
+        "Desktop 0.2.0 shipped on 10 Dec 2026 for Windows, Mac and Linux. The installers aren’t signed yet, and the download page says so.",
+      ],
+    },
+  },
+  {
+    slug: "deteck",
+    name: "DETECK",
+    sector: "Health",
+    line: "Medicine verification for Nigeria. Check a pack’s serial number against what its manufacturer recorded: its journey, any recall and, in the beta, how the pack should look.",
+    year: "2026",
+    status: {
+      kind: "live",
+      label: "Live · Photo check in beta",
+      note: "Live and free to check. The packaging check is in beta and reporting a suspected fake is switched off for now. It checks records and packaging; it can’t test what is inside a pack.",
+    },
+    stack: [
+      "SvelteKit",
+      "Svelte 5",
+      "TypeScript",
+      "Node.js 24",
+      "PostgreSQL 18",
+      "Drizzle",
+      "Better Auth",
+      "pg-boss",
+      "Cloudflare R2",
+      "Resend",
+      "Claude",
+      "Vitest",
+      "Playwright",
+      "axe",
+      "pnpm workspaces",
     ],
+    links: [
+      { label: "deteck.ng", href: "https://deteck.ng", kind: "live" },
+      { label: "Source", href: "https://github.com/kingsleycj/deteck", kind: "source" },
+    ],
+    story: {
+      problem: [
+        "A pack of medicine in Nigeria can pass through many hands before it reaches a patient. The person holding it has no easy way to know it is what the box says.",
+        "DETECK lets anyone check. Type or scan the serial number and see what the manufacturer recorded about that pack: where it has been, and whether it has been recalled. No account and no fee, in English, Pidgin, Hausa, Yorùbá and Igbo.",
+      ],
+      hardPart: [
+        "The records are only as good as the people keeping them. Manufacturers, distributors and pharmacies each hold a piece, and the DETECK team reviews and corrects what comes in.",
+        "Saying exactly what a check proves. A matching record and matching packaging are evidence, not a lab test, and the site says so plainly.",
+      ],
+      built: [
+        "A SvelteKit app (Svelte 5, adapter-node) in TypeScript that Node 24 runs directly, over Postgres 18 with Drizzle. Background jobs run in a pg-boss worker; the web app, worker and core logic share a pnpm workspace.",
+        "Organisation accounts for manufacturers, distributors and pharmacies through Better Auth, with TOTP two-factor sign-in. Photos go to Cloudflare R2 and email goes out through Resend.",
+        "The beta packaging check, which compares photos of a pack with the manufacturer’s own packaging using Claude.",
+        "Tests in Vitest and Playwright, with axe accessibility checks in the browser runs.",
+      ],
+      standing: [
+        "Live at deteck.ng and free to check. The packaging check is in beta; reporting a suspected fake is switched off for now.",
+        "Being built with partners across Nigeria’s medicine supply chain.",
+      ],
+    },
   },
   {
     slug: "dojopay",
     name: "DojoPay",
-    kicker: "Strangers, real money, and no reason to trust each other",
-    summary:
-      "A marketplace on Solana where people get paid in SOL for small pieces of human judgement. All the difficulty is money that cannot drift.",
+    sector: "Payments",
+    line: "A Solana marketplace that pays people in SOL for small judgement tasks, like picking the best image from a set. Running on devnet.",
     period: "12/2025 — Present",
     year: "2025",
     role: "End to end: ledger, API, contracts, front end",
-    group: "selected",
+    status: {
+      kind: "devnet",
+      label: "Devnet",
+      note: "Devnet only, so no real funds. Payouts are still custodial; the Anchor escrow that moves custody on chain is written and unit-tested, not yet deployed or audited.",
+    },
     stack: [
       "Node.js 22",
       "Express 5",
@@ -94,49 +144,41 @@ export const projects: Project[] = [
       "Anchor (Rust)",
       "Cloudflare R2",
     ],
-    status: {
-      kind: "devnet",
-      label: "Devnet",
-      note: "Devnet, pre-production. Payouts are still custodial; the Anchor escrow program that fixes that is written and building, but not yet deployed or audited.",
+    links: [{ label: "dojopay.vercel.app", href: "https://dojopay.vercel.app", kind: "live" }],
+    story: {
+      problem: [
+        "A creator wants a crowd to pick the sharpest of a set of images and will pay a small, exact amount for each answer. The workers are strangers. Nobody has a reason to trust anyone, the platform included.",
+        "DojoPay funds the task up front, opens exactly as many slots as the budget covers, and pays each worker in SOL when they withdraw.",
+      ],
+      hardPart: [
+        "Money can’t drift. A task’s budget is reserved when the task is created, every balance change is appended and never edited, and two workers racing for the last slot can’t both get it.",
+        "Amounts are lamports: integers all the way through, strings on the wire, never floats. A deposit is credited once per transaction signature, and only after the chain confirms it.",
+      ],
+      built: [
+        "The ledger and API in Express and Prisma over PostgreSQL. The slot limit is enforced when the row is written, so a race has one winner.",
+        "Withdrawals that debit first and restore on failure, authorised by a signed message naming the exact amount and destination so an old signature can’t be replayed for more.",
+        "The Next.js front end, with a ledger on the landing page that reconciles a task to zero as you watch.",
+        "An Anchor program in Rust to hold task funds in escrow on chain.",
+      ],
+      standing: [
+        "Running end to end on devnet. No real money is involved.",
+        "Payouts are custodial for now, and the site says so. The escrow program compiles and passes its unit tests; it isn’t deployed or audited, and mainnet waits for both.",
+      ],
     },
-    problem: [
-      "Someone has fifty images and needs a crowd to pick the sharpest one, and will pay a small, exact amount per answer. Someone else has thirty seconds and a phone. Neither has any reason to trust the other, or me.",
-      "DojoPay is a marketplace on Solana for small pieces of human judgement. Today that means picking the best image out of a set. A creator funds a task, it opens for exactly that many answers, workers answer and withdraw.",
-    ],
-    hardPart: [
-      "All the difficulty is money that cannot drift. A task's budget is set aside the moment the task is created. Every change to a balance is written down and never edited afterwards. Two people going for the last slot can't both get it.",
-      "Lamports are integers end to end, strings on the wire, never floats. A deposit's transaction signature can be credited exactly once, and only after the chain says it succeeded.",
-    ],
-    built: [
-      "The ledger and the API: Express and Prisma on PostgreSQL, with the slot cap enforced on write so a race for the last slot has exactly one winner.",
-      "The withdrawal path: balance debited before the transfer is broadcast, restored if it fails, and a signed message naming the exact amount and destination so an old signature can't be reused for more.",
-      "The front end in Next.js, including a live ledger on the landing page that reconciles a task to zero in front of you.",
-    ],
-    standing: [
-      "Devnet, pre-production. The marketplace works end to end and no real funds are at stake.",
-      "Payouts are still custodial, and the site says so out loud. The Anchor escrow program that moves custody on chain is written, compiling and unit-tested, but not deployed, not audited, and not carrying a single lamport yet. Mainnet waits behind that.",
-    ],
-    links: [
-      { label: "Live site", href: "https://dojopay.vercel.app", kind: "live" },
-      { label: "Source", href: "https://github.com/kingsleycj/dojopay", kind: "source" },
-    ],
-    screens: [
-      { src: "/screens/dojopay-desktop-dark.webp", alt: "DojoPay landing page: 'Small work. Exact pay.' beside a live task ledger reconciling to zero.", width: 1440, height: 900, device: "desktop", scheme: "dark" },
-      { src: "/screens/dojopay-desktop-light.webp", alt: "DojoPay landing page: 'Small work. Exact pay.' The site has one look.", width: 1440, height: 900, device: "desktop", scheme: "light" },
-      { src: "/screens/dojopay-mobile-dark.webp", alt: "DojoPay on a phone: 'Small work. Exact pay.' above a task ledger.", width: 390, height: 844, device: "mobile", scheme: "dark" },
-      { src: "/screens/dojopay-mobile-light.webp", alt: "DojoPay on a phone: 'Small work. Exact pay.' The site has one look.", width: 390, height: 844, device: "mobile", scheme: "light" },
-    ],
   },
   {
     slug: "vibecraft",
     name: "VibeCraft",
-    kicker: "Four AI providers, one interface, zero refactors",
-    summary:
-      "An AI creative suite that builds websites, books, games and art from a conversation. I own the whole backend, sketch to server.",
+    sector: "AI",
+    line: "An AI creative suite that builds websites, books, games and art from a conversation. I’m its only backend engineer.",
     period: "04/2026 — Present",
     year: "2026",
-    role: "Sole backend engineer (TekAIDA Consulting)",
-    group: "selected",
+    role: "Sole backend engineer, TekAIDA Consulting",
+    status: {
+      kind: "live",
+      label: "Live",
+      note: "Live at vibecraft.today. The backend is mine: its design, its code, its deployment and its server.",
+    },
     stack: [
       "TypeScript",
       "Node.js",
@@ -151,167 +193,129 @@ export const projects: Project[] = [
       "OpenAI",
       "Whisper",
     ],
-    status: {
-      kind: "live",
-      label: "Live",
-      note: "Live at vibecraft.today. I own the backend end to end, from the first architecture sketch to the box it runs on.",
+    links: [{ label: "vibecraft.today", href: "https://vibecraft.today", kind: "live" }],
+    story: {
+      problem: [
+        "You describe a bakery’s website, a children’s book or a small browser game, and VibeCraft makes it while you watch, then tells you what it did.",
+        "Behind that sit several model providers, speech and images, and long jobs that have to stream progress to a browser without timing out.",
+      ],
+      hardPart: [
+        "Keeping the providers interchangeable. Groq, Anthropic and OpenAI sit behind one interface, along with speech and image generation, so changing provider is a configuration change rather than a rewrite.",
+        "Deciding when running open models on our own GPUs beats paying per token, and doing the arithmetic either way.",
+      ],
+      built: [
+        "The API in Node, Express and TypeScript over PostgreSQL on Supabase, packaged with Docker Compose and deployed to a VPS alongside the front end.",
+        "The provider routing layer, server-sent events for builds in progress, and a Python FastAPI service for the parts that are better in Python.",
+        "The API reference the front-end team builds against: auth, projects, conversations, streaming and pagination.",
+      ],
+      standing: [
+        "Live. When transcription moved to a cheaper host, nothing else in the system had to change.",
+        "It now produces finished work: illustrated books that export as PDFs, and builds that change when you ask for a change in the chat.",
+      ],
     },
-    problem: [
-      "Describe a bakery website, a bedtime book or a browser game, and VibeCraft builds it in front of you and explains what it did. Underneath, that is several AI providers, speech and images, and a lot of long-running work that has to stream back to a browser without anything timing out.",
-      "I joined as the sole backend engineer and own it end to end: first architecture sketch through to the VPS it runs on.",
-    ],
-    hardPart: [
-      "The interesting problem was never getting a model to answer. It was making it stop mattering which model answered. Groq, Anthropic and OpenAI all sit behind the same interface, and so do speech and images. Swapping one for another is a settings change, not a rewrite.",
-      "Working out whether self-hosting open models on our own GPUs beats paying per token. Sometimes it does, which was the interesting part.",
-    ],
-    built: [
-      "Node, Express and TypeScript over PostgreSQL on Supabase, containerised with Docker Compose and shipped to a VPS, front end and backend both.",
-      "The provider routing layer, SSE streaming for builds in progress, and a Python FastAPI service for the pieces that wanted Python.",
-      "The API reference the front-end team builds against: auth, projects, conversations, SSE streaming, pagination. If it's ambiguous, it's my fault.",
-    ],
-    standing: [
-      "Live. Transcription moved to a cheaper host in an afternoon without anything else noticing, which is the whole point of the routing layer.",
-      "Lately it makes things rather than just answering: illustrated books that come out as finished PDFs, and a follow-up in a build chat that rebuilds the thing instead of replying about it.",
-    ],
-    links: [{ label: "Live site", href: "https://vibecraft.today", kind: "live" }],
-    screens: [
-      { src: "/screens/vibecraft-desktop-dark.webp", alt: "VibeCraft landing page: 'Describe it. Vibe builds it.' above a prompt box for a website, a book, a game or art.", width: 1440, height: 900, device: "desktop", scheme: "dark" },
-      { src: "/screens/vibecraft-desktop-light.webp", alt: "VibeCraft landing page in light mode: 'Describe it. Vibe builds it.' above the prompt box.", width: 1440, height: 900, device: "desktop", scheme: "light" },
-      { src: "/screens/vibecraft-mobile-dark.webp", alt: "VibeCraft on a phone: 'Describe it. Vibe builds it.' with the prompt box.", width: 390, height: 844, device: "mobile", scheme: "dark" },
-      { src: "/screens/vibecraft-mobile-light.webp", alt: "VibeCraft on a phone in light mode, with the prompt box.", width: 390, height: 844, device: "mobile", scheme: "light" },
-    ],
   },
   {
     slug: "imago-dynamics-media",
     name: "Imago Dynamics Media",
-    kicker: "A whole website, from the copy to the DNS",
-    summary:
-      "A brand transformation agency's website, designed and built end to end. 95/100 mobile and 100/100 desktop on PageSpeed Insights.",
+    sector: "Agency",
+    line: "A website for a brand, video and marketing agency in Lagos. I wrote it, designed it, built it and set up everything it runs on.",
     period: "08/2026 — 09/2026",
     year: "2026",
-    role: "Design, build, copy, SEO, deployment",
-    group: "client",
-    stack: ["Next.js", "TypeScript", "Tailwind CSS", "Resend", "Zoho Mail", "DNS"],
+    role: "Copy, design, build, SEO and deployment",
     status: {
       kind: "shipped",
-      label: "Live · Shipped for a client",
-      note: "Live at imagodynamicsmedia.com. 95/100 mobile and 100/100 desktop on PageSpeed Insights.",
+      label: "Shipped",
+      note: "Finished client work, live at imagodynamicsmedia.com. 95/100 on mobile and 100/100 on desktop in PageSpeed Insights.",
     },
-    problem: [
-      "Imago Dynamics Media is a brand, video and marketing agency in Lagos. They needed to look like the thing they sell, with nothing to run or configure afterwards.",
-    ],
-    hardPart: [
-      "Not the code. The whole thing: the copy and the content architecture, the technical SEO, the domain and the mail, and a performance budget I could put a number on.",
-    ],
-    built: [
-      "Wrote the copy and the content architecture, then designed and built the site.",
-      "Technical SEO: sitemaps, canonical URLs, Google indexing.",
-      "Bought and configured the domain, DNS and deployment. Set up Zoho Mail with several business mailboxes. Wired Resend for transactional email.",
-    ],
-    standing: [
-      "Live. 95/100 mobile and 100/100 desktop on PageSpeed Insights, which is the number I hold my own site to.",
-    ],
-    links: [{ label: "Live site", href: "https://imagodynamicsmedia.com", kind: "live" }],
-    screens: [
-      { src: "/screens/imago-desktop-dark.webp", alt: "Imago Dynamics Media homepage: 'Make your brand impossible to overlook.'", width: 1440, height: 900, device: "desktop", scheme: "dark" },
-      { src: "/screens/imago-desktop-light.webp", alt: "Imago Dynamics Media homepage in light mode.", width: 1440, height: 900, device: "desktop", scheme: "light" },
-      { src: "/screens/imago-mobile-dark.webp", alt: "Imago Dynamics Media on a phone: 'Make your brand impossible to overlook.'", width: 390, height: 844, device: "mobile", scheme: "dark" },
-      { src: "/screens/imago-mobile-light.webp", alt: "Imago Dynamics Media on a phone in light mode.", width: 390, height: 844, device: "mobile", scheme: "light" },
-    ],
+    stack: ["Next.js", "TypeScript", "Tailwind CSS", "Resend", "Zoho Mail", "DNS"],
+    links: [{ label: "imagodynamicsmedia.com", href: "https://imagodynamicsmedia.com", kind: "live" }],
+    story: {
+      problem: [
+        "An agency that sells brand and video work needs a site that shows that work, and nothing its team has to maintain or configure afterwards.",
+      ],
+      hardPart: [
+        "Everything around the code: the copy and how the content is organised, technical SEO, the domain and the mailboxes, and a performance target with a number on it.",
+      ],
+      built: [
+        "The copy and the content structure first, then the design and the build.",
+        "Technical SEO: sitemaps, canonical URLs and Google indexing.",
+        "The domain, DNS and deployment. Business mailboxes on Zoho Mail. Transactional email through Resend.",
+      ],
+      standing: ["Live. 95/100 on mobile and 100/100 on desktop in PageSpeed Insights."],
+    },
   },
   {
     slug: "harmonykloud-website",
     name: "HarmonyKloud website",
-    kicker: "The public face of a platform used by 500+ people",
-    summary:
-      "I revamped the HarmonyKloud website, the marketing site for the practice-management platform I work on as a backend developer.",
+    sector: "Healthcare",
+    line: "I revamped the HarmonyKloud website, the public face of the practice-management platform I work on as a backend developer.",
     period: "While at HarmonyKloud",
     year: "2026",
-    role: "Website revamp (Backend Developer, HarmonyKloud)",
-    group: "client",
-    stack: [],
+    role: "Website revamp, alongside my backend role",
     status: {
       kind: "shipped",
-      label: "Live",
-      note: "Live at harmonykloud.com. I keep the claim general on purpose: I revamped the website; what is on it belongs to HarmonyKloud.",
+      label: "Shipped",
+      note: "Live at harmonykloud.com. The claim stays general on purpose: I revamped the website, and what is on it is HarmonyKloud’s.",
     },
-    problem: [
-      "HarmonyKloud is a US practice-management platform for ABA and behavioral health teams: scheduling, clinical documentation, authorizations, billing and payroll, serving 500+ users. Its public website is the first thing a clinic sees.",
-    ],
-    hardPart: [
-      "Being the engineer who also knows the users. I train clients on the product and sit with them on calls, so I knew what a clinic needs to see before it books a demo.",
-    ],
-    built: ["I revamped the HarmonyKloud website."],
-    standing: ["Live at harmonykloud.com."],
-    links: [{ label: "Live site", href: "https://harmonykloud.com", kind: "live" }],
-    screens: [
-      { src: "/screens/harmonykloud-desktop-light.webp", alt: "HarmonyKloud public website: 'Better care, stronger outcomes, all in one platform'.", width: 1440, height: 900, device: "desktop", scheme: "light" },
-      { src: "/screens/harmonykloud-mobile-light.webp", alt: "HarmonyKloud public website on a phone.", width: 390, height: 844, device: "mobile", scheme: "light" },
-    ],
+    stack: [],
+    links: [{ label: "harmonykloud.com", href: "https://harmonykloud.com", kind: "live" }],
+    story: {
+      problem: [
+        "HarmonyKloud is a US practice-management platform for ABA and behavioural health teams, used by 500+ people. Its public website is where a practice decides whether to book a demo.",
+      ],
+      hardPart: [
+        "Knowing the audience. I train clients on the product and join their calls, so I knew what a practice wants to see first.",
+      ],
+      built: ["I revamped the HarmonyKloud website."],
+      standing: ["Live at harmonykloud.com."],
+    },
   },
   {
     slug: "simbi-ai-bot",
     name: "SIMBI-AI Bot",
-    kicker: "A study buddy that lives in Telegram and remembers you",
-    summary:
-      "A Telegram bot that answers students' study questions. Who you are and what you've earned live on a smart contract, so it recognises you without keeping an account for you.",
+    sector: "Education",
+    line: "A Telegram bot that answers students’ study questions. Identity and rewards live on a smart contract, so it knows you without an account.",
     period: "04/2025 — Present",
     year: "2025",
     role: "Smart contracts and bot backend",
-    group: "selected",
-    stack: ["Telegram Bot API", "Solidity", "Smart contracts", "NFTs"],
     status: {
       kind: "live",
       label: "Live on Telegram",
-      note: "Live on Telegram. It answered over 300 questions during its demo run at Learnable.",
+      note: "Live on Telegram. During its demo run at Learnable it answered 300+ questions.",
     },
-    problem: [
-      "Students ask questions at midnight, in Telegram, and they don't want another account. SIMBI answers study questions where they already are.",
-      "Underneath, who you are and what you have earned live on a smart contract, so it recognises you without keeping an account for you.",
-    ],
-    hardPart: [
-      "Identity without an account. Verification, usage tracking, tokens and NFT rewards had to live on chain and still feel instant inside a chat.",
-    ],
-    built: [
-      "The smart-contract backend for identity verification, user access tracking, tokens and NFT rewards, and the bot's wiring to it.",
-    ],
-    standing: [
-      "Live on Telegram. It handled over 300 student queries during the Learnable demo run, the first time I watched strangers use something I had built.",
-    ],
+    stack: ["Telegram Bot API", "Solidity", "Smart contracts", "NFTs"],
     links: [
       { label: "Open in Telegram", href: "https://t.me/simbi_ai_bot", kind: "telegram" },
       { label: "Source", href: "https://github.com/kingsleycj/simbi-bot", kind: "source" },
     ],
-    screens: [],
+    story: {
+      problem: [
+        "Students study late, on their phones, inside Telegram. They don’t want another app or another sign-up.",
+        "SIMBI answers study questions in the chat they already use.",
+      ],
+      hardPart: [
+        "Identity without accounts. Verification, usage tracking, tokens and NFT rewards had to live on chain and still feel instant inside a chat.",
+      ],
+      built: [
+        "The smart contracts for identity verification, usage tracking, tokens and NFT rewards, and the bot backend that talks to them.",
+      ],
+      standing: ["Live on Telegram. 300+ questions answered during the Learnable demo run."],
+    },
   },
   {
     slug: "gngn-token",
     name: "gNGN Token",
-    kicker: "A central bank's rulebook, expressed in Solidity",
-    summary:
-      "A digital naira built to follow Central Bank of Nigeria–style rules rather than whatever was easiest to code. Mint, burn, pause, multi-signature approval.",
+    sector: "Web3",
+    line: "A tokenised naira written to central-bank-style rules: mint, burn, pause and multi-signature approval. On a testnet.",
     period: "05/2025 — 06/2025",
     year: "2025",
-    role: "Contracts and tests (Genesys Tech Hub)",
-    group: "selected",
-    stack: ["Solidity", "Hardhat", "ERC-20", "Multi-signature"],
+    role: "Contracts and tests, Genesys Tech Hub",
     status: {
       kind: "testnet",
       label: "Testnet · Base Sepolia",
-      note: "Deployed to Base Sepolia, which is a testnet. Nothing here has ever moved real money, and it was never meant to.",
+      note: "Deployed to Base Sepolia, a testnet. It has never handled real money and wasn’t built to.",
     },
-    problem: [
-      "What would a tokenised naira look like if it followed the central bank's rules instead of a tutorial? Minting, freezing and destroying money are not things one person should be able to do alone.",
-    ],
-    hardPart: [
-      "Multi-signature approvals for the operations that matter, tested against the rules rather than my assumptions. It mostly held up. The places it didn't were the useful part.",
-    ],
-    built: [
-      "ERC-20 contracts in Solidity and Hardhat for minting, burning and pausing, with multi-signature approval flows modelled on CBN-styled requirements, and the simulations that ran against them.",
-    ],
-    standing: [
-      "Deployed to Base Sepolia, a testnet. Nothing here has ever moved real money, and it was never meant to.",
-    ],
+    stack: ["Solidity", "Hardhat", "ERC-20", "Multi-signature"],
     links: [
       {
         label: "Contract on Basescan",
@@ -320,38 +324,98 @@ export const projects: Project[] = [
       },
       { label: "Source", href: "https://github.com/kingsleycj/gnaira-token", kind: "source" },
     ],
-    screens: [],
+    story: {
+      problem: [
+        "If a digital naira followed Central Bank of Nigeria–style rules, no one person could create, freeze or destroy money alone. What would the contracts look like?",
+      ],
+      hardPart: [
+        "Multi-signature approval on every operation that matters, with tests written from the rules rather than from the code, so they caught what I had assumed.",
+      ],
+      built: [
+        "ERC-20 contracts in Solidity and Hardhat for minting, burning and pausing, with multi-signature approval flows modelled on CBN-style requirements, and the simulations run against them.",
+      ],
+      standing: ["Deployed to Base Sepolia, a testnet. No real money, by design."],
+    },
+  },
+  {
+    slug: "search-beam",
+    name: "Search Beam",
+    sector: "Desktop",
+    line: "A Spotlight-style search popup for GNOME Shell 50. One shortcut opens GNOME’s own search in a box in the middle of the screen.",
+    period: "11/2026",
+    year: "2026",
+    role: "Wrote it and published it",
+    status: {
+      kind: "shipped",
+      label: "Shipped · on extensions.gnome.org",
+      note: "Published on extensions.gnome.org for GNOME 50. Open source.",
+    },
+    stack: ["JavaScript", "GNOME Shell"],
+    links: [
+      { label: "extensions.gnome.org", href: "https://extensions.gnome.org/extension/11602/search-beam/", kind: "extension" },
+      { label: "Source", href: "https://github.com/kingsleycj/search-beam", kind: "source" },
+    ],
+    story: {
+      problem: [
+        "The launcher extension I relied on, Search Light, stopped loading on GNOME 50. So I wrote a replacement.",
+      ],
+      hardPart: [
+        "Starting from scratch against the current GNOME Shell APIs instead of patching the old code, and keeping it entirely keyboard-driven: Enter opens the top result, arrows and Tab move, Esc puts you back in the window you came from.",
+      ],
+      built: [
+        "One shortcut opens GNOME’s own search (apps, settings, files and every search provider) in a centred box. It closes when you open a result, click outside or switch windows.",
+        "Settings for colours, transparency, corner radius, border, font sizes and a blurred-wallpaper background. It works across multiple monitors.",
+        "Optional online answers, off by default: Wiktionary definitions and Wikipedia summaries, readable inside the popup.",
+      ],
+      standing: ["Shipped. Published on extensions.gnome.org for GNOME 50, with the source on GitHub."],
+    },
+  },
+  {
+    slug: "early-reel",
+    name: "Early reel",
+    sector: "Archive",
+    line: "Four early projects: civic identity on chain, a learning platform, a campus media app and digital health records.",
+    year: "Early",
+    status: {
+      kind: "shipped",
+      label: "Shipped · early work",
+      note: "Early work, kept for the record. Source is linked where it is public.",
+    },
+    /** The record doesn't say what each was built with, so no stack is claimed. */
+    stack: [],
+    links: [],
+    story: {
+      problem: [],
+      hardPart: [],
+      built: [],
+      standing: ["Early work, kept for the record."],
+    },
+    early: [
+      {
+        name: "CivicLink",
+        line: "Decentralised civic identity. I wrote the contract functions for creating an identity and controlling access to it. The prototype ran through a full demo week.",
+        href: "https://github.com/kingsleycj/civic-IdentityW3",
+      },
+      {
+        name: "Tutera",
+        line: "A multi-tenant learning platform for institutions and creators. I was on the backend team at Genesys Tech Hub.",
+      },
+      {
+        name: "eBuzz",
+        line: "A campus media app. I built the backend for sign-up, login and posting, and 50+ students used it in its launch week.",
+        href: "https://github.com/esutBuzz/ebuzz-backend",
+      },
+      {
+        name: "Medbloc",
+        line: "Digital health records: API endpoints for patient data, hospital registration and scheduling, with validation and role-based access.",
+        href: "https://github.com/learnable-2022/DPR-4-BE",
+      },
+    ],
   },
 ];
-
-export const smallProjects: SmallProject[] = [
-  {
-    name: "CivicLink",
-    blurb:
-      "Decentralised civic identity. I built the contract functions behind identity creation and secure access; the prototype survived a full demo-week run.",
-    href: "https://github.com/kingsleycj/civic-IdentityW3",
-  },
-  {
-    name: "Tutera",
-    blurb: "A multi-tenant LMS for institutions and creators. I was on the backend team at Genesys Tech Hub.",
-  },
-  {
-    name: "eBuzz",
-    blurb:
-      "A campus media app. I wrote the backend for registration, login and posting, then watched 50+ students use it in launch week.",
-    href: "https://github.com/esutBuzz/ebuzz-backend",
-  },
-  {
-    name: "Medbloc",
-    blurb:
-      "Digital health records. API endpoints for patient data, hospital registration and scheduling, with validation and role-based access throughout.",
-    href: "https://github.com/learnable-2022/DPR-4-BE",
-  },
-];
-
-export const selectedProjects = projects.filter((p) => p.group === "selected");
-export const clientProjects = projects.filter((p) => p.group === "client");
 
 export function getProject(slug: string): Project | undefined {
   return projects.find((p) => p.slug === slug);
 }
+
+export const projectSlugs = projects.map((p) => p.slug);

@@ -1,31 +1,31 @@
-import type { NowItem } from "./types";
+import type { NowItem } from "./types.ts";
 
+/** On deck. October's list until the owner sends this month's; labelled as October on purpose. */
 export const now = {
-  title: "On my desk this month",
+  title: "On deck",
+  plain: "Now",
   month: "October 2026",
+  stale: "Last updated October 2026. This month’s list is on its way.",
   items: [
     {
-      title: "HumStage Desktop, out of beta",
-      body: "It sends a room's screen out to a vision mixer and it works on Windows and Linux. macOS is next.",
-      tag: "HumStage",
+      title: "HumStage Desktop on every platform",
+      body: "In October the desktop app ran on Windows and Linux, and macOS was next.",
       project: "humstage",
+      since: "Since shipped: 0.2.0, 10 Dec 2026, for Windows, Mac and Linux.",
     },
     {
-      title: "Making models a config change",
-      body: "Inside VibeCraft's AI service at TekAIDA: provider routing, transcription, and the arithmetic of self-hosting versus paying per token.",
-      tag: "AI/ML",
+      title: "Provider routing in VibeCraft",
+      body: "Inside VibeCraft at TekAIDA: routing between model providers, transcription, and the cost of self-hosting against paying per token.",
       project: "vibecraft",
     },
     {
-      title: "Learning Rust the hard way",
-      body: "Taking DojoPay's Anchor escrow from written-and-building to actually deployed. It is the step that gets custody out of my hands, and it is teaching me a lot.",
-      tag: "Software",
+      title: "DojoPay’s escrow, on chain",
+      body: "Taking the Anchor escrow program from written and unit-tested to deployed, so custody of task funds moves on chain.",
       project: "dojopay",
     },
     {
-      title: "Healthcare APIs that hold, and the people using them",
-      body: "Ongoing backend work at HarmonyKloud: the endpoints clinicians depend on, the reliability work that keeps them dependable, and the training sessions where I find out what to fix next.",
-      tag: "Software",
+      title: "Backend and training at HarmonyKloud",
+      body: "The endpoints practices depend on, the reliability work behind them, and the training sessions where I learn what to fix next.",
     },
   ] satisfies NowItem[],
 };

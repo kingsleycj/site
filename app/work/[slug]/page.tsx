@@ -1,48 +1,60 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { CaseStudy } from "@/components/work/CaseStudy";
 import { getProject, projects } from "@/content/projects";
-
-type Params = Promise<{ slug: string }>;
+import { Board } from "@/components/board/Board";
+import { BoardList } from "@/components/board/BoardList";
+import { CaseStory } from "@/components/pages/CaseStory";
+import { NextCue, Stage } from "@/components/pages/PageHeader";
+import { boardData } from "@/lib/media";
 
 export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
 }
 
-export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const p = getProject(slug);
   if (!p) return {};
-  const shot = p.screens.find((s) => s.device === "desktop");
   return {
-    title: `${p.name} — ${p.kicker}`,
-    description: `${p.summary} ${p.status.note}`,
+    title: p.name,
+    description: `${p.line} ${p.status.label}.`,
     alternates: { canonical: `/work/${p.slug}` },
-    openGraph: {
-      title: `${p.name} — ${p.kicker}`,
-      description: p.summary,
-      type: "article",
-      ...(shot ? { images: [{ url: shot.src, width: shot.width, height: shot.height, alt: shot.alt }] } : {}),
-    },
   };
 }
 
-async function Resolved({ params }: { params: Params }) {
-  const { slug } = await params;
-  const p = getProject(slug);
-  if (!p) notFound();
-  return <CaseStudy project={p} />;
+/**
+ * A project: the board opens centred on it, and its story is here in the document, server-rendered,
+ * for anyone reading without the board (no JavaScript, crawlers, the list view).
+ * Params are read inside Suspense (Cache Components).
+ */
+export default function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
+  return (
+    <Suspense fallback={null}>
+      <ProjectBody params={params} />
+    </Suspense>
+  );
 }
 
-/**
- * Every slug is prerendered; the Suspense boundary is what Cache Components requires for
- * reading params, and it keeps an unknown slug a real 404 (a cached page cannot).
- */
-export default function CaseStudyPage({ params }: { params: Params }) {
+async function ProjectBody({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const project = getProject(slug);
+  if (!project) notFound();
+  const data = boardData();
+  const stories = Object.fromEntries(projects.map((p) => [p.slug, <CaseStory key={p.slug} project={p} level="h2" compact />]));
+  const own = { ...data, clusters: data.clusters.filter((c) => c.slug === slug) };
   return (
-    <Suspense fallback={<div className="min-h-dvh bg-surface" aria-busy="true" />}>
-      <Resolved params={params} />
-    </Suspense>
+    <>
+      <Board data={data} initial={slug} stories={stories} />
+      <Stage>
+        <CaseStory project={project} />
+        {own.clusters[0]?.frames.length || own.clusters[0]?.cards?.length ? (
+          <div className="mt-16 -mx-5 sm:-mx-8 rail:-mx-12">
+            <BoardList data={own} current={slug} />
+          </div>
+        ) : null}
+        <NextCue from="work" />
+      </Stage>
+    </>
   );
 }

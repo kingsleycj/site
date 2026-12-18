@@ -1,51 +1,70 @@
 import type { Metadata, Viewport } from "next";
-import { MotionProvider } from "@/components/fx/MotionProvider";
-import { JsonLd } from "@/components/JsonLd";
+import { Suspense, type ReactNode } from "react";
 import { site } from "@/content/site";
+import { ui } from "@/content/ui";
 import { fontVariables } from "@/lib/fonts";
-import { THEME_SCRIPT } from "@/lib/theme";
+import { HEAD_SCRIPT } from "@/lib/theme";
+import { Rail } from "@/components/chrome/Rail";
+import { TopBar } from "@/components/chrome/TopBar";
+import { Cursor } from "@/components/chrome/Cursor";
+import { Grille } from "@/components/chrome/Grille";
+import { Preloader } from "@/components/chrome/Preloader";
+import { KeyLegend } from "@/components/chrome/KeyLegend";
+import { JsonLd } from "@/components/chrome/JsonLd";
 import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: site.meta.title, template: `%s · ${site.name}` },
+  title: { default: site.meta.title, template: site.meta.template },
   description: site.meta.description,
   keywords: [...site.meta.keywords],
   authors: [{ name: site.name, url: site.url }],
   creator: site.name,
   openGraph: {
-    type: "profile",
-    siteName: `${site.name} — Portfolio`,
-    locale: "en_GB",
+    type: "website",
     url: site.url,
+    siteName: site.name,
     title: site.meta.title,
     description: site.meta.description,
+    locale: "en_GB",
   },
-  twitter: {
-    card: "summary_large_image",
-    title: site.meta.title,
-    description: site.meta.description,
-  },
-  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
+  twitter: { card: "summary_large_image", title: site.meta.title, description: site.meta.description },
+  alternates: { canonical: "/" },
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#161616" },
-    { media: "(prefers-color-scheme: light)", color: "#f5f5f5" },
+    { media: "(prefers-color-scheme: dark)", color: "#050506" },
+    { media: "(prefers-color-scheme: light)", color: "#050506" },
   ],
   colorScheme: "dark light",
-  width: "device-width",
-  initialScale: 1,
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${fontVariables} h-full`} suppressHydrationWarning>
-      <body className="min-h-full">
-        {/* Sets data-theme before first paint: stored choice, then OS preference, then dark. */}
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-        <MotionProvider>{children}</MotionProvider>
+    <html lang="en-GB" data-theme="dark" className={fontVariables} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: HEAD_SCRIPT }} />
+      </head>
+      <body>
+        <a href="#main" className="sr-only-focusable label fixed left-3 top-3 z-[120] bg-chrome px-3 py-2 text-void">
+          {ui.skip}
+        </a>
+        <Grille />
+        <div className="relative flex min-h-dvh">
+          <Rail />
+          <div className="relative flex min-w-0 flex-1 flex-col">
+            <Suspense fallback={null}>
+              <TopBar />
+            </Suspense>
+            <main id="main" tabIndex={-1} className="relative flex-1 outline-none">
+              {children}
+            </main>
+          </div>
+        </div>
+        <Cursor />
+        <KeyLegend />
+        <Preloader />
         <JsonLd />
       </body>
     </html>

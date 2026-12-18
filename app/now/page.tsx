@@ -1,20 +1,13 @@
 import type { Metadata } from "next";
-import { NowPanel } from "@/components/panels/NowPanel";
-import { Shell } from "@/components/shell/Shell";
-import { panelById } from "@/lib/panels";
+import { NextCue, PageHeader, Stage } from "@/components/pages/PageHeader";
 
-const panel = panelById("now");
-
-export const metadata: Metadata = {
-  title: panel.title,
-  description: "On my desk this month.",
-  alternates: { canonical: panel.path },
-};
+export const metadata: Metadata = { title: "now" };
 
 export default function Page() {
   return (
-    <Shell panel="now">
-      <NowPanel />
-    </Shell>
+    <Stage>
+      <PageHeader id="now" />
+      <NextCue from="now" />
+    </Stage>
   );
 }

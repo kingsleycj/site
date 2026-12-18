@@ -1,137 +1,119 @@
-/** Shared content types. Every word on the site comes from the modules in this folder. */
+/**
+ * Shared content types. Every word and number on the site lives in this folder;
+ * components never hard-code copy.
+ */
 
-export type StatusKind =
-  | "live"
-  | "devnet"
-  | "testnet"
-  | "beta"
-  | "shipped"
-  | "building";
+/** Honest status. Live pulses infrared; beta, devnet, testnet and building sit steady in ultraviolet; shipped is a hollow silver ring. */
+export type StatusKind = "live" | "beta" | "devnet" | "testnet" | "building" | "shipped";
 
-export interface ProjectStatus {
+export interface Status {
   kind: StatusKind;
-  /** Short label for the badge, e.g. "Live", "Devnet", "Testnet · Base Sepolia". */
+  /** Short label, e.g. "Live · Pilot", "Testnet · Base Sepolia". Always shown next to the dot. */
   label: string;
-  /** One or two honest sentences about where it really stands. */
+  /** One or two sentences on where it really stands. */
   note: string;
 }
 
-export type LinkKind = "live" | "source" | "download" | "contract" | "telegram";
+export type LinkKind = "live" | "source" | "download" | "contract" | "telegram" | "extension";
 
-export interface ProjectLink {
+export interface Link {
   label: string;
   href: string;
   kind: LinkKind;
 }
 
-export interface Screen {
-  /** Path under /public, e.g. "/screens/humstage-desktop-hero.webp". */
-  src: string;
-  alt: string;
-  width: number;
-  height: number;
-  device: "desktop" | "mobile";
-  /** Which site theme the capture was taken in; the UI picks the closest match. */
-  scheme: "dark" | "light";
+export interface Story {
+  problem: string[];
+  hardPart: string[];
+  built: string[];
+  standing: string[];
+}
+
+export interface EarlyItem {
+  name: string;
+  line: string;
+  href?: string;
 }
 
 export interface Project {
   slug: string;
   name: string;
-  /** One-line hook shown as the card title on Work, 4–9 words. */
-  kicker: string;
-  /** One or two plain sentences for the detail card. */
-  summary: string;
-  period: string;
+  /** One mono word for the index list: EVENTS, HEALTH, PAYMENTS… */
+  sector: string;
+  /** Two or three lines for the reel's description column. */
+  line: string;
+  /** Unknown periods stay undefined rather than guessed. */
+  period?: string;
   year: string;
-  role: string;
-  group: "selected" | "client";
-  isStartup?: boolean;
+  role?: string;
+  status: Status;
   stack: string[];
-  status: ProjectStatus;
-  problem: string[];
-  hardPart: string[];
-  built: string[];
-  standing: string[];
-  links: ProjectLink[];
-  screens: Screen[];
+  links: Link[];
+  story: Story;
+  /** Only the "Early reel" collection has these. */
+  early?: EarlyItem[];
 }
 
-export interface SmallProject {
-  name: string;
-  blurb: string;
-  href?: string;
-}
-
-export interface TimelineEntry {
+export interface Role {
   id: string;
+  /** Cue number, by start date: Q1 is the first job. */
+  cue: string;
   title: string;
   org: string;
   orgHref?: string;
   place: string;
   period: string;
+  /** "YYYY-MM", used for the span bar on the 2022 → now scale. */
+  start: string;
+  end: string | null;
   current: boolean;
-  /** "Current" for employment, "Building" for HumStage. */
-  badge?: string;
-  bullets: string[];
+  /** One line for the rail when the row opens. */
+  note: string;
+  details: string[];
   award?: { title: string; detail: string; date: string };
-  /** Link to a project slug this role is about. */
   project?: string;
 }
 
-export interface LoopStep {
+export interface ChainStep {
   id: "build" | "test" | "teach" | "listen";
-  verb: string;
-  title: string;
+  label: string;
   body: string;
 }
 
-export interface Education {
-  degree: string;
-  school: string;
-  period: string;
-  grade: string;
+export interface Tool {
+  id: string;
+  label: string;
+  /** Other spellings used in project stacks that mean this tool. */
+  aliases?: string[];
 }
 
-export interface Certificate {
-  title: string;
-  issuer: string;
-}
-
-export interface ToolkitGroup {
+export interface ToolGroup {
   id: string;
   title: string;
-  /** One dry line on what this group is for. */
   line: string;
-  tools: string[];
+  tools: Tool[];
 }
 
 export interface NowItem {
   title: string;
   body: string;
-  tag: string;
-  /** Project slug to link to, if any. */
   project?: string;
+  /** Set when the item has since been done. */
+  since?: string;
 }
 
-export interface Stat {
-  value: number;
-  prefix?: string;
-  suffix?: string;
-  label: string;
-  detail: string;
-  /** Project or org this number belongs to, for the link. */
-  href?: string;
-}
+export type ScreenKind = "frame" | "full" | "artifact";
 
-export interface HeadlineOption {
-  id: string;
-  /** Text before the first chip. */
-  lead: string;
-  /** The filled green chip and the tonal chip, in that order. */
-  chips: [string, string];
-  /** Text after the chips; `accent` is set in the italic serif, like reference-2. */
-  tail: string;
-  accent: string;
-  tailEnd?: string;
+export interface Screen {
+  /** Path under /public. */
+  file: string;
+  page: string;
+  url: string;
+  device: "desktop" | "mobile";
+  scheme: "dark" | "light" | null;
+  kind: ScreenKind;
+  width: number;
+  height: number;
+  alt: string;
+  pick?: true;
 }
