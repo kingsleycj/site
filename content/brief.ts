@@ -126,10 +126,9 @@ export const brief = {
     rate: "That’s a few in a row. Give it a minute and try again.",
   },
 
-  /** The email that arrives. */
+  /** The email's subject (the mailto fallback uses it too). The emails' words are in content/mail.ts. */
   mail: {
     subject: "Brief: {topic} from {name}",
     fallbackSubject: "A brief for Kingsley",
-    heading: "A new brief from the site",
   },
 };

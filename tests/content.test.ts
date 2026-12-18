@@ -8,6 +8,7 @@ import { about } from "../content/about.ts";
 import { now } from "../content/now.ts";
 import { toolGroups, toolkitCopy } from "../content/toolkit.ts";
 import { nav, ui, home, work, board, story, contact, notFound } from "../content/ui.ts";
+import { mail } from "../content/mail.ts";
 
 /** Every string the site can show, except screenshot alt text (which describes other people's pages). */
 function strings(value: unknown, out: string[] = []): string[] {
@@ -16,7 +17,7 @@ function strings(value: unknown, out: string[] = []): string[] {
   else if (value && typeof value === "object") Object.values(value).forEach((v) => strings(v, out));
   return out;
 }
-const copy = strings({ projects, roles, chain, credits, site, about, now, toolGroups, toolkitCopy, nav, ui, home, work, board, story, contact, notFound, brief });
+const copy = strings({ projects, roles, chain, credits, site, about, now, toolGroups, toolkitCopy, nav, ui, home, work, board, story, contact, notFound, brief, mail });
 const all = copy.join("\n");
 const lower = all.toLowerCase();
 

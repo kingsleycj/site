@@ -27,6 +27,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/screens/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=86400" }] },
       { source: "/images/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=2592000" }] },
+      // Talkback's emails load the site's fonts where a mail client allows web fonts (Apple Mail).
+      { source: "/fonts/:path*", headers: [{ key: "Access-Control-Allow-Origin", value: "*" }] },
     ];
   },
   turbopack: {

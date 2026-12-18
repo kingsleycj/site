@@ -20,9 +20,15 @@ What's unconfirmed, where I departed from the brief and why, and what's left for
 14. **LinkedIn**: not read (it hides from logged-out visitors).
 15. **Product-in-use clips**: see "Clips to record" below.
 
-## Talkback (the "Write to me" intake) needs one setting to send directly
+## Talkback (the "Write to me" intake): connect Resend to switch on its emails
 
-Every "Write to me" now opens `/contact/brief`: topic, details, the brief (files up to 4 MB in total, or a link), who they are, then a review. To have briefs arrive in your inbox with attachments, add `RESEND_API_KEY` in Vercel's environment variables (see `.env.example`). Until then the last step hands the finished brief to the visitor's own mail app, and attachments have to be added there by hand. Nothing is stored, and there's spam protection: a hidden field, a minimum fill time and a per-instance rate limit. Tell me if you'd rather use a different provider.
+Every "Write to me" opens `/contact/brief`: topic, details, the brief (files up to 4 MB in total, or a link), who they are, then a review. Once Resend is connected, two emails go out, both in the site's black and silver and built to hold up in every mail client:
+- **The brief, for you:** topic, details, the message, any link, the files attached, who sent it, and buttons to reply or WhatsApp them.
+- **An auto-reply, for the visitor:** "It's in", the topic they picked and when it reached you, and a link to the work. It never repeats what they typed.
+
+**Step by step:** `docs/resend-setup.md`, covering the domain, DNS, the Vercel integration, the settings, a test run, and an optional `hello@` address that works from Gmail. Briefs can reach you with just `RESEND_API_KEY`. The auto-reply needs a domain you own, verified in Resend: `vercel.app` can't be verified.
+
+Until it's connected, the last step hands the finished brief to the visitor's own mail app. Nothing is stored. Spam protection is a hidden field, a minimum fill time, 5 sends per 10 minutes per visitor and one auto-reply per address per half hour.
 
 ## Changes on 2026-12-18 (second round)
 
