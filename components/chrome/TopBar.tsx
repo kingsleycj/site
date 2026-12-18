@@ -6,14 +6,13 @@ import { useEffect, useRef, useState } from "react";
 import { site } from "@/content/site";
 import { ui } from "@/content/ui";
 import { Icon } from "@/components/ui/Icon";
-import { StatusDot } from "@/components/ui/Status";
 import { CueList } from "./CueList";
 import { NavList } from "./Nav";
 import { Timecode } from "./Timecode";
 import { Toggles } from "./Toggles";
 
 /**
- * Below 1200px the rail becomes a top bar (wordmark, timecode, tally, menu) plus a bottom bar
+ * Below 1200px the rail becomes a top bar (wordmark, timecode, menu) plus a bottom bar
  * (run of show, write to me). The menu and the drawer are native <dialog>s: focus is trapped,
  * Esc closes, and the page behind is inert.
  */
@@ -49,11 +48,6 @@ export function TopBar() {
         </Link>
         <div className="flex items-center gap-4">
           <Timecode compact className="hidden sm:block" />
-          <a href={site.humstage.href} target="_blank" rel="noopener" className="topbar-onair label hidden items-center gap-2 text-silver md:inline-flex">
-            <StatusDot kind="live" />
-            {site.humstage.name}
-            <span className="sr-only"> ({ui.external})</span>
-          </a>
           <button
             type="button"
             onClick={openMenu}
@@ -105,14 +99,7 @@ export function TopBar() {
         <nav aria-label={ui.rail.navLabel} className="flex-1 overflow-y-auto px-3 py-6">
           <NavList pathname={pathname} large onNavigate={closeAll} />
         </nav>
-        <div className="grid gap-4 border-t border-seam px-5 pb-6 pt-4 sm:grid-cols-2">
-          <p className="label inline-flex items-center gap-2 text-steel">
-            <StatusDot kind="live" />
-            {ui.rail.onAir}:
-            <a href={site.humstage.href} target="_blank" rel="noopener" className="text-chrome">
-              {site.humstage.name} ↗<span className="sr-only"> ({ui.external})</span>
-            </a>
-          </p>
+        <div className="border-t border-seam px-5 pb-6 pt-4">
           <Toggles />
         </div>
           </>

@@ -22,7 +22,6 @@ export const ui = {
   rail: {
     label: "Kingsley Nweke",
     navLabel: "Pages",
-    onAir: "On air",
     runOfShow: "Run of show",
     runOfShowPlain: "Experience",
     writeToMe: "Write to me",
@@ -109,9 +108,6 @@ export const crawlExtra = {
 
 export const home = {
   title: "The stage",
-  onAir: "On air",
-  tallyTitle: "HumStage",
-  tallyLine: "An all-in-one platform for events. Sign-ups, live Q&A, polls and the big screen.",
   scrollHint: "Scroll for the work",
   contactCue: {
     kicker: "Next cue",

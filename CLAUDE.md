@@ -23,7 +23,7 @@ Read `DESIGN.md` for the design system and `PRODUCT.md` for product truth before
 - Positioning: Kingsley builds whole products end to end (interface, servers, payments, AI, release). Never frame him as backend-only or as building "the parts you never see"; the sample line in `docs/rebuild-prompt.md` §3 is retired. VibeCraft: he built its backend and now owns the front end's look; "sole backend engineer" isn't the headline.
 - Real job titles stay: Backend Developer (TekAIDA Consulting), Backend Developer (HarmonyKloud), Web3 Developer and Backend Engineer (Genesys Tech Hub), Co-founder (HumStage).
 - Never invent facts, metrics, logos, testimonials, clients or traction. Traction numbers only from the record (the content test enforces it). The 255 ms figure always comes with "load test" or "simulated".
-- Never mention a former name of HumStage. Every HumStage mention links to https://humstage.app in a new tab.
+- Never mention a former name of HumStage. Every HumStage mention links to https://humstage.app in a new tab. Keep mentions minimal (the owner, 2026-12-18): the intro, About, the reel, its project page and its run-of-show entry; no on-air chrome, no HumStage topic in the brief form, not in the page title or share image.
 - HarmonyKloud: no client names or individuals, no real app screens, no audit logging or EVV, website claim stays "I revamped the HarmonyKloud website", no stack listed, no video loop.
 - Honest status on every project. Status is always a dot plus a word; colour is never the only signal.
 - v1 copy and design language stay gone (`tests/content.test.ts` bans the lines). Voice: first person, stage-manager calm, UK spelling, no exclamation marks, no buzzwords.

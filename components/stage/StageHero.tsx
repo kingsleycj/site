@@ -7,11 +7,10 @@ import { nobr } from "@/lib/typo";
 import { Breath } from "./Name";
 import { Projection } from "./Projection";
 import { NameFit } from "./NameFit";
-import { TallyCard } from "./TallyCard";
 
 /**
- * The stage. The portrait is projected on the right, the name sits behind his shoulders, the
- * identity line says in plain words who this is, and the tally card says what's on air.
+ * The stage. The portrait is projected on the right, the name sits behind his shoulders, and the
+ * identity line says in plain words who this is.
  */
 export function StageHero() {
   preload(site.photo.poster, { as: "image", fetchPriority: "high" });
@@ -39,7 +38,6 @@ export function StageHero() {
       <NameFit />
 
       <div className="hero-foot">
-        <TallyCard />
         <a href="#reel" className="label mb-1 hidden items-center gap-2 bg-void/70 px-2 py-1 text-steel hover:text-chrome md:flex">
           {home.scrollHint}
           <Icon name="arrow-s" size={12} />

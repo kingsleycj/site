@@ -2,7 +2,6 @@ import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { site } from "@/content/site";
-import { home } from "@/content/ui";
 
 export const alt = site.meta.ogAlt;
 export const size = { width: 1200, height: 630 };
@@ -32,8 +31,7 @@ export default function OpengraphImage() {
         </div>
         <div style={{ position: "absolute", left: 64, bottom: 56, display: "flex", alignItems: "center", gap: 14, fontSize: 22, letterSpacing: 1, color: "#e9ebee" }}>
           <div style={{ width: 14, height: 14, borderRadius: 14, background: "#ff4a1c" }} />
-          <span style={{ color: "#ff4a1c" }}>{home.onAir.toUpperCase()}:</span>
-          <span>HUMSTAGE</span>
+          <span>{site.meta.ogLine.toUpperCase()}</span>
         </div>
       </div>
     ),

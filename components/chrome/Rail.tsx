@@ -2,9 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { site } from "@/content/site";
 import { ui } from "@/content/ui";
-import { ExternalLink } from "@/components/ui/ExternalLink";
 import { Icon } from "@/components/ui/Icon";
-import { StatusDot } from "@/components/ui/Status";
 import { CueList } from "./CueList";
 import { Nav, NavList } from "./Nav";
 import { Timecode } from "./Timecode";
@@ -18,20 +16,6 @@ export function Wordmark({ className }: { className?: string }) {
         {site.wordmark}
       </span>
     </Link>
-  );
-}
-
-export function OnAir({ className }: { className?: string }) {
-  return (
-    <p className={className}>
-      <span className="label inline-flex items-center gap-2 text-steel">
-        <StatusDot kind="live" />
-        <span>{ui.rail.onAir}:</span>
-        <ExternalLink href={site.humstage.href} className="text-chrome hover:text-ir">
-          {site.humstage.name}
-        </ExternalLink>
-      </span>
-    </p>
   );
 }
 
@@ -51,8 +35,8 @@ export function WriteTile({ className }: { className?: string }) {
 
 /**
  * The rail on desktop. RailShell owns tucked, pinned and peeked; this is the full panel it shows.
- * The on-air line hides on the home page (the stage carries it) and the run of show hides on the
- * experience page (the cue sheet carries it), so nothing appears twice on one screen.
+ * The run of show hides on the experience page (the cue sheet carries it), so nothing appears
+ * twice on one screen.
  */
 export function Rail() {
   return (
@@ -64,7 +48,6 @@ export function Rail() {
           <p className="label mt-2 text-steel">{site.roleLine}</p>
         </div>
         <Timecode />
-        <OnAir className="rail-onair" />
       </div>
       <nav aria-label={ui.rail.navLabel} className="mt-6 px-1">
         <Suspense fallback={<NavList pathname={null} />}>

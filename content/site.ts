@@ -14,7 +14,7 @@ export const site = {
   identity:
     "Software engineer in Lagos. I build whole products, from the screen people use to the systems behind it, for teams in the US, the UK and Nigeria, and for HumStage, which I co-founded.",
   /** Plain-language line for the first five seconds, under the name on small screens. */
-  short: "Whole products, end to end: interfaces, servers, payments and AI. Co-founder of HumStage.",
+  short: "Whole products, end to end: interfaces, servers, payments and AI.",
   location: {
     city: "Lagos",
     country: "Nigeria",
@@ -56,11 +56,13 @@ export const site = {
     resume: { label: "Résumé, PDF", href: "/resume/kingsley-resume.pdf" },
   },
   meta: {
-    title: "Kingsley Nweke · Software engineer, building HumStage",
+    title: "Kingsley Nweke · Software engineer in Lagos",
     template: "%s · Kingsley Nweke",
     description:
-      "Software engineer in Lagos. I build whole products, from the interface to the servers, payments and AI behind it, for teams in the US, the UK and Nigeria. Co-founder of HumStage, an all-in-one platform for events.",
-    ogAlt: "Kingsley Nweke, software engineer. On air: HumStage.",
+      "Software engineer in Lagos. I build whole products, from the interface to the servers, payments and AI behind it, for teams in the US, the UK and Nigeria. Co-founder of HumStage.",
+    ogAlt: "Kingsley Nweke, software engineer in Lagos. Whole products, end to end.",
+    /** The share image's bottom line. */
+    ogLine: "Whole products, end to end",
     keywords: [
       "Kingsley Nweke",
       "Software engineer",

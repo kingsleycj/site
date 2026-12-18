@@ -47,14 +47,14 @@ Reduced motion: no preloader, poster instead of the shader, reel as a static lis
 ## Layout
 - ≥1200px: a sticky rail beside the stage. The document scrolls.
   - Tucked by default to a 64px channel strip: monogram, cue keys, scribble strip, fader cap.
-  - The full 272–320px rail (wordmark, timecode and world clocks, on-air line, pages, run of show, write tile, house lights and monitor) lives folded into the strip's right edge. Hovering the cap unfolds it from that edge (a clip growing outward, its contents sliding out a frame apart) and folds it back into the same edge.
+  - The full 272–320px rail (wordmark, timecode and world clocks, pages, run of show, write tile, house lights and monitor) lives folded into the strip's right edge. Hovering the cap unfolds it from that edge (a clip growing outward, its contents sliding out a frame apart) and folds it back into the same edge.
   - Clicking the cap or pressing `\` pins it open: the panel slides the last 64px over the strip as the strip fades. Tucking reverses that.
   - Once per session, the first time the visitor scrolls past half a screen, it opens on its own, holds 1.4 s and folds back into the cap, which lights as it lands; then a caption says how to open it. Never for anyone who has opened it themselves (`rail-known`); caption only under reduced motion.
-- 768–1199px: a top bar (wordmark, timecode, on-air, menu) and a bottom bar (run of show drawer, write to me).
+- 768–1199px: a top bar (wordmark, timecode, menu) and a bottom bar (run of show drawer, write to me).
 - <768px: the same bars; the menu is a full-screen list; everything stacks.
 
 ## Surfaces
-- **Stage** (`/`): the dithered projection (poster first, WebGL after idle, follow spot, scan band, warm-up), safe-area marks at 90% and 93%, the name behind his shoulder, identity line, tally card, crawl. Then the reel and a contact cue.
+- **Stage** (`/`): the dithered projection (poster first, WebGL after idle, follow spot, scan band, warm-up), safe-area marks at 90% and 93%, the name behind his shoulder, identity line, crawl. No on-air card: HumStage is mentioned sparingly (the owner, 2026-12-18). Then the reel and a contact cue.
 - **Reel** (`/work`, home): 3D vertical strip of monitors for fine pointers; a horizontal snap strip on touch and phones; a list under reduced motion. Index list, description column, counter, live feed (video loop or cycling frames), background name with the width transition.
 - **Views** (`/work`): a Reel / Flat / Volumetric switch (native radios, the current one inverted with an infrared tally edge; a 10px CSS-3D slab on Volumetric turns every 5s as a nudge). Flat: cards in a grid, each a scroll-snap carousel of screens with the loop first. Volumetric: thick brushed-aluminium monitor slabs in a dark studio, sides tinted from the screen's average colour, a softbox key and a cool rim, near-black haze in depth, a faint floor reflection, an index strip, a silver hover wipe; a CSS-3D staircase without WebGL or under reduced motion. One 16f dolly between views: the outgoing view exits in place, the incoming arrives from alternating lanes 1f apart, text last.
 - **Board** (`/work/<slug>`): one world of every product on a torus, clusters as contact sheets (anchor at double size, desktop frames, phone strips, full-page strips, artifacts, a stencilled plate), WebGL tiles with a subtle lens bulge and a dither dissolve, a DOM layer for plates and focusable tiles, inertia, pinch and wheel zoom, flights between clusters with URL sync, minimap, project info sheet, list view.

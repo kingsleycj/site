@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { brief as copy, type TopicId } from "@/content/brief";
 import { site } from "@/content/site";
-import { ui } from "@/content/ui";
 import {
   ACCEPT_ATTR,
   LIMITS,
@@ -245,8 +244,6 @@ export function BriefForm() {
   }
 
   const err = (k: string) => (errors[k] ? copy.errors[errors[k]] : null);
-  const hs = copy.details.humstage;
-  const hsNote = hs.note && hs.noteLink ? hs.note.split(hs.noteLink) : null;
 
   return (
     <div className="brief">
@@ -341,15 +338,6 @@ export function BriefForm() {
 
           {stepId === "details" && data.topic ? (
             <div className="flex flex-col gap-6">
-              {data.topic === "humstage" && hsNote ? (
-                <p className="text-silver">
-                  {hsNote[0]}
-                  <a href={site.humstage.href} target="_blank" rel="noopener" className="text-chrome underline decoration-seam-strong underline-offset-4">
-                    {copy.details.humstage.noteLink} ↗<span className="sr-only"> ({ui.external})</span>
-                  </a>
-                  {hsNote[1]}
-                </p>
-              ) : null}
               {detailFields(data.topic).map(([k, spec]) =>
                 spec.options ? (
                   <Chips key={k} id={`f-details.${k}`} label={spec.label} options={spec.options} value={data.details[k] ?? ""} onChange={(v) => setDetail(k, v)} error={err(`details.${k}`)} />

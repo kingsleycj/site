@@ -573,12 +573,6 @@ html[data-cursor-visible] .cursor-layer {
   opacity: 1;
   transform: translate(0, -50%);
 }
-.rail-strip-onair {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 22px;
-}
 .rail-scribble {
   flex: 1;
   min-height: 0;
@@ -787,8 +781,7 @@ html[data-cursor-visible] .cursor-layer {
   border-color: var(--steel);
 }
 
-/* One of each per screen: the stage carries "on air" at home, the cue sheet carries the run of show. */
-:root[data-page="home"] :is(.rail-onair, .rail-strip-onair, .topbar-onair),
+/* One of each per screen: on Experience the cue sheet carries the run of show. */
 :root[data-page="experience"] .rail-ros {
   display: none !important;
 }

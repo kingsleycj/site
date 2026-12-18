@@ -1,6 +1,7 @@
 import { site } from "@/content/site";
+import { roles } from "@/content/experience";
 
-/** Structured data: a Person who works for HumStage. */
+/** Structured data: a Person, with the places he works now. */
 export function JsonLd() {
   const data = {
     "@context": "https://schema.org",
@@ -11,7 +12,9 @@ export function JsonLd() {
     image: `${site.url}${site.photo.poster}`,
     email: `mailto:${site.contact.email}`,
     address: { "@type": "PostalAddress", addressLocality: site.location.city, addressCountry: "NG" },
-    worksFor: { "@type": "Organization", name: site.humstage.name, url: site.humstage.href },
+    worksFor: roles
+      .filter((r) => r.current)
+      .map((r) => ({ "@type": "Organization", name: r.org, ...(r.orgHref ? { url: r.orgHref } : {}) })),
     alumniOf: { "@type": "CollegeOrUniversity", name: "Enugu State University of Science and Technology" },
     sameAs: site.contact.socials.map((s) => s.href),
   };

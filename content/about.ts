@@ -34,8 +34,8 @@ export const about = {
     { label: "Based in", value: "Lagos, Nigeria · WAT, UTC+1" },
     { label: "Building since", value: "2022" },
     { label: "Studied", value: "Computer engineering, Enugu" },
-    { label: "Building now", value: "HumStage", href: "https://humstage.app" },
-  ],
+    { label: "Working with", value: "Teams in the US, the UK and Nigeria" },
+  ] as { label: string; value: string; href?: string }[],
   notesTitle: "Stage manager’s notes",
   notesPlain: "How I work",
   notes: [

@@ -147,9 +147,6 @@ export function RailShell({ children }: { children: ReactNode }) {
         <Link href="/" className="rail-mono" aria-label={site.name}>
           KN
         </Link>
-        <a href={site.humstage.href} target="_blank" rel="noopener" className="rail-strip-onair" aria-label={`${ui.rail.onAir}: ${site.humstage.name} (${ui.external})`} data-tip={`${ui.rail.onAir}: ${site.humstage.name}`}>
-          <span className="status-dot" data-kind="live" aria-hidden="true" />
-        </a>
         <nav aria-label={ui.rail.navLabel} className="rail-keys">
           <ul>
             {nav.map((n) => {

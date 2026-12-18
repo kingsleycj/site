@@ -4,12 +4,10 @@
  * Limits live in lib/brief.ts so the form and the server agree.
  */
 
-export type TopicId = "role" | "project" | "humstage" | "other";
+export type TopicId = "role" | "project" | "other";
 
 interface DetailSpec {
   question: string;
-  note?: string;
-  noteLink?: string;
   fields: Record<string, { label: string; placeholder?: string; optional?: boolean; options?: string[] }>;
 }
 
@@ -35,7 +33,6 @@ export const brief = {
     options: [
       { id: "role", label: "A role", line: "Full-time or contract, remote or hybrid." },
       { id: "project", label: "A project to build", line: "A whole product, or one part of it: an app, a backend, a website." },
-      { id: "humstage", label: "HumStage", line: "An event, the pilot, a partnership." },
       { id: "other", label: "Something else", line: "A question, an idea, a hello." },
     ] as { id: TopicId; label: string; line: string }[],
   },
@@ -58,16 +55,6 @@ export const brief = {
         stage: { label: "Where it stands", options: ["An idea", "Designs or a spec", "A product that needs work", "Not sure"] },
         timeline: { label: "Timeline", options: ["As soon as possible", "Within a month", "In the next quarter", "Flexible"] },
         budget: { label: "Budget, if you have one", placeholder: "Any currency, a range is fine", optional: true },
-      },
-    },
-    humstage: {
-      question: "Tell me about the event.",
-      note: "Event organisers can also join the pilot directly on humstage.app.",
-      noteLink: "humstage.app",
-      fields: {
-        kind: { label: "Kind of event", placeholder: "Conference, service, wedding, class…" },
-        when: { label: "When", placeholder: "A date or a month", optional: true },
-        size: { label: "Roughly how many people", placeholder: "A rough number", optional: true },
       },
     },
     other: {
