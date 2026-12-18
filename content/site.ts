@@ -39,6 +39,9 @@ export const site = {
     poster: "/images/projection/poster.webp",
     thumb: "/images/projection/thumb.webp",
     alt: "Kingsley Nweke in glasses and a black shirt, looking straight at the camera, drawn in silver dots.",
+    /** The light theme shows the colour photograph instead of the projection. */
+    light: "/images/projection/portrait-light.webp",
+    altLight: "Kingsley Nweke in glasses and a black shirt, looking straight at the camera.",
     width: 896,
     height: 1200,
   },

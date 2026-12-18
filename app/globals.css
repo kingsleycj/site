@@ -1092,8 +1092,28 @@ html[data-preload] body {
   object-fit: contain;
   user-select: none;
 }
-:root[data-theme="light"] .projection-poster {
-  filter: invert(1) brightness(0.92);
+/* House lights up: the colour photograph, not a negative of the projection. Hidden images with
+   loading="lazy" aren't fetched, so the dark theme never downloads it. */
+.projection-light {
+  display: none;
+  object-fit: contain;
+  user-select: none;
+}
+:root[data-theme="light"] .projection-light {
+  display: block;
+}
+:root[data-theme="light"] :is(.projection-poster, .projection-canvas) {
+  display: none;
+}
+/* Stacked (phones, portrait tablets): the name overlaps the photo's foot, and black type on the
+   black shirt can't be read, so the shirt fades into the page under it. */
+@media (orientation: portrait), (max-width: 767.98px) {
+  :root[data-theme="light"] .projection-light {
+    -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent 86%), linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+    mask-image: linear-gradient(to bottom, #000 58%, transparent 86%), linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
 }
 .projection-canvas {
   opacity: 0;

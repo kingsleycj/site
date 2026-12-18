@@ -9,6 +9,8 @@ import { cn } from "@/lib/cn";
  * The portrait as a projection. The dithered poster paints first (it's the LCP image); on capable
  * devices the WebGL projection loads after idle, renders the identical dots, and fades in over it.
  * Broadcast safe-area marks frame it: title safe at 90%, action safe at 93%.
+ * With the house lights up it's the colour photograph instead (loaded only then), and the
+ * projection pauses.
  */
 export function Projection({ className }: { className?: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -22,6 +24,7 @@ export function Projection({ className }: { className?: string }) {
     let handle: { destroy(): void; setVisible(v: boolean): void } | null = null;
     let cancelled = false;
     let io: IntersectionObserver | null = null;
+    let themes: MutationObserver | null = null;
     const start = async () => {
       const { startProjection } = await import("@/lib/gl/projection");
       if (cancelled || !canvas.current) return;
@@ -35,8 +38,17 @@ export function Projection({ className }: { className?: string }) {
         return;
       }
       if (handle && box.current) {
-        io = new IntersectionObserver(([e]) => handle?.setVisible(e.isIntersecting), { rootMargin: "100px" });
+        // Renders only while on screen and in the dark theme (the light theme shows the photograph).
+        let onScreen = true;
+        const sync = () => handle?.setVisible(onScreen && document.documentElement.getAttribute("data-theme") !== "light");
+        io = new IntersectionObserver(([e]) => {
+          onScreen = e.isIntersecting;
+          sync();
+        }, { rootMargin: "100px" });
         io.observe(box.current);
+        themes = new MutationObserver(sync);
+        themes.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+        sync();
       }
     };
     const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
@@ -46,6 +58,7 @@ export function Projection({ className }: { className?: string }) {
       if (w.cancelIdleCallback) w.cancelIdleCallback(id);
       else clearTimeout(id);
       io?.disconnect();
+      themes?.disconnect();
       handle?.destroy();
     };
   }, []);
@@ -63,6 +76,16 @@ export function Projection({ className }: { className?: string }) {
         fetchPriority="high"
         decoding="async"
         className="projection-poster absolute inset-0 h-full w-full"
+      />
+      {/* eslint-disable-next-line @next/next/no-img-element -- hidden (and so never fetched) until the house lights go up */}
+      <img
+        src={site.photo.light}
+        alt={site.photo.altLight}
+        width={1120}
+        height={1500}
+        loading="lazy"
+        decoding="async"
+        className="projection-light absolute inset-0 h-full w-full"
       />
       <canvas ref={canvas} aria-hidden="true" className={cn("projection-canvas absolute inset-0 h-full w-full", live && "is-live")} />
     </div>
