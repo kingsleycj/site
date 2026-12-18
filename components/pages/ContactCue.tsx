@@ -15,7 +15,7 @@ export function ContactCue() {
           </h2>
           <p className="max-w-[34rem] text-lg leading-relaxed text-silver">{home.contactCue.line}</p>
         </div>
-        <Link href="/contact" className="label-lg group inline-flex items-center gap-3 self-start rounded-sm bg-ir px-5 py-4 text-on-ir md:self-end">
+        <Link href="/contact/brief" className="label-lg group inline-flex items-center gap-3 self-start rounded-sm bg-ir px-5 py-4 text-on-ir md:self-end">
           {home.contactCue.action}
           <Icon name="arrow-e" className="transition-transform duration-[var(--f4)] group-hover:translate-x-0.5" />
         </Link>

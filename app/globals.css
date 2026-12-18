@@ -2,6 +2,7 @@
 @import "./styles/reel.css";
 @import "./styles/board.css";
 @import "./styles/pages.css";
+@import "./styles/brief.css";
 
 /*
  * Backstage, in black. Stage blacks, flight-case silver, and two accents from just outside
@@ -26,7 +27,7 @@
   --uv: #8b6bff;
   --on-ir: #050506;
   --dot: #222429;
-  --dot-lit: #8a9098;
+  --dot-lit: #4b5057;
   color-scheme: dark;
 }
 /* end tokens:dark */
@@ -46,7 +47,7 @@
   --uv: #5a3fd6;
   --on-ir: #ffffff;
   --dot: #d2d4d8;
-  --dot-lit: #8a9098;
+  --dot-lit: #aeb2b8;
   color-scheme: light;
 }
 /* end tokens:light */
@@ -478,10 +479,15 @@ html[data-cursor-visible] .cursor-layer {
 .grille-lit[data-on] {
   opacity: 1;
 }
+/* Over text, links and fields the light all but goes out, so reading is never fighting a pattern. */
+.grille-lit[data-on][data-dim] {
+  opacity: 0.18;
+  transition-duration: var(--f8);
+}
 .grille-lit-dots {
   position: absolute;
   inset: -8px;
-  background-image: radial-gradient(circle at center, var(--dot-lit) 1.15px, transparent 1.4px);
+  background-image: radial-gradient(circle at center, var(--dot-lit) 1px, transparent 1.25px);
   background-size: 8px 8px;
   background-position: 0 0;
   will-change: transform;
@@ -628,6 +634,11 @@ html[data-preload] body {
 
 /* ---------- The stage (home hero) ---------- */
 
+/*
+ * Stacked (phones, portrait tablets): the portrait comes first, the name overlaps its shoulders,
+ * then the identity line and the tally card. CSS order only; the document order (identity, name)
+ * is what screen readers follow.
+ */
 .hero {
   position: relative;
   isolation: isolate;
@@ -637,26 +648,19 @@ html[data-preload] body {
   flex-direction: column;
   padding-bottom: 44px; /* the crawl */
 }
-.hero-top {
+.hero-portrait {
+  order: 1;
   position: relative;
-  z-index: 3;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  padding: 28px 20px 0;
-}
-.hero-identity {
-  max-width: 30rem;
-  font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.3125rem);
-  line-height: 1.45;
-  color: var(--silver);
-  text-wrap: pretty;
+  z-index: 2;
+  width: min(100%, 560px);
+  margin: 4px auto 0;
 }
 .hero-name {
+  order: 2;
   position: relative;
-  z-index: 1;
+  z-index: 3;
   padding: 0 20px;
-  margin-top: 28px;
+  margin-top: -17cqw;
 }
 .hero-name h1 {
   font-size: 13.6cqw;
@@ -668,21 +672,31 @@ html[data-preload] body {
 .hero-name-l2 {
   padding-left: 0.04em;
 }
-.hero-portrait {
+.hero-top {
+  order: 3;
   position: relative;
-  z-index: 2;
-  width: min(100%, 560px);
-  margin: -12cqw auto 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 26px 20px 0;
+}
+.hero-identity {
+  max-width: 30rem;
+  font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.3125rem);
+  line-height: 1.45;
+  color: var(--silver);
+  text-wrap: pretty;
 }
 .hero-foot {
+  order: 4;
   position: relative;
   z-index: 3;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
-  padding: 0 20px 20px;
-  margin-top: -10cqw;
+  padding: 24px 20px 20px;
 }
 .hero-crawl {
   position: absolute;

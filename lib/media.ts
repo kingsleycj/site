@@ -2,7 +2,7 @@
  * Server-side shaping of screens into the slim objects the reel and the board send to the client.
  * The full screens module (all alt text for every capture) never ships to the browser.
  */
-import { projects } from "@/content/projects";
+import { openSource, reelProjects } from "@/content/projects";
 import { clusterScreens, screens } from "@/content/screens";
 import { videos } from "@/content/videos";
 import type { LinkKind, Screen, StatusKind } from "@/content/types";
@@ -53,7 +53,7 @@ function contract(links: { kind: LinkKind; href: string }[]): string[] {
 const PLATES = new Set(["gngn-token", "early-reel"]);
 
 export function reelItems(): ReelItem[] {
-  return projects.map((p) => {
+  return reelProjects.map((p) => {
     const cluster = screens[p.slug] ? clusterScreens(p.slug) : [];
     const feed = PLATES.has(p.slug)
       ? []
@@ -103,14 +103,14 @@ export interface BoardData {
 
 /** Everything the board needs, in reel order. */
 export function boardData(): BoardData {
-  const clusters = projects.map((p) => ({
+  const clusters = reelProjects.map((p) => ({
     slug: p.slug,
     name: p.name,
     frames: screens[p.slug] ? clusterScreens(p.slug).map((s) => frame(p.slug, s)) : [],
     cards: p.early?.map((e) => ({ name: e.name, line: e.line, href: e.href })),
   }));
   const meta: Record<string, BoardMeta> = {};
-  for (const p of projects) {
+  for (const p of reelProjects) {
     const live = p.links.find((l) => l.kind === "live" || l.kind === "telegram" || l.kind === "extension");
     meta[p.slug] = {
       slug: p.slug,
@@ -125,4 +125,30 @@ export function boardData(): BoardData {
     };
   }
   return { clusters, meta };
+}
+
+export interface OpenSourceItem {
+  slug: string;
+  name: string;
+  line: string;
+  status: { kind: StatusKind; label: string };
+  stack: string[];
+  links: { label: string; href: string; kind: LinkKind }[];
+  thumb?: Frame;
+}
+
+/** The open-source section: each entry with its strongest capture as a thumbnail. */
+export function openSourceItems(): OpenSourceItem[] {
+  return openSource.map((p) => {
+    const first = screens[p.slug] ? clusterScreens(p.slug)[0] : undefined;
+    return {
+      slug: p.slug,
+      name: p.name,
+      line: p.line,
+      status: { kind: p.status.kind, label: p.status.label },
+      stack: p.stack,
+      links: p.links,
+      thumb: first ? frame(p.slug, first) : undefined,
+    };
+  });
 }

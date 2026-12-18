@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Reel } from "@/components/reel/Reel";
 import { Crawl } from "@/components/chrome/Crawl";
 import { NextCue, Stage } from "@/components/pages/PageHeader";
-import { reelItems } from "@/lib/media";
+import { openSourceItems, reelItems } from "@/lib/media";
+import { OpenSource } from "@/components/pages/OpenSource";
 import { work } from "@/content/ui";
 
 export const metadata: Metadata = {
@@ -18,6 +19,9 @@ export default function WorkPage() {
       <Crawl />
       <Stage>
         <p className="max-w-[40rem] text-lg leading-relaxed text-silver">{work.lead}</p>
+        <div className="mt-20">
+          <OpenSource items={openSourceItems()} />
+        </div>
         <NextCue from="work" />
       </Stage>
     </>

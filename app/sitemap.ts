@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { site } from "@/content/site";
 import { nav } from "@/content/ui";
-import { projects } from "@/content/projects";
+import { reelProjects as projects } from "@/content/projects";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const pages = nav.map((n) => ({ url: `${site.url}${n.href === "/" ? "" : n.href}`, changeFrequency: "monthly" as const, priority: n.href === "/" ? 1 : 0.7 }));

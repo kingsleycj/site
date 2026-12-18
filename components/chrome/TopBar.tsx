@@ -80,7 +80,7 @@ export function TopBar() {
           <span>{ui.rail.drawer}</span>
           <Icon name="chev-u" />
         </button>
-        <Link href="/contact" className="label-lg flex items-center gap-2 border-l border-seam bg-carbon px-4 py-3 text-chrome">
+        <Link href="/contact/brief" className="label-lg flex items-center gap-2 border-l border-seam bg-carbon px-4 py-3 text-chrome">
           {ui.rail.writeToMe}
           <Icon name="arrow-e" className="text-ir" />
         </Link>

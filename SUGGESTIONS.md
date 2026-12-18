@@ -20,6 +20,16 @@ What's unconfirmed, where I departed from the brief and why, and what's left for
 14. **LinkedIn**: not read (it hides from logged-out visitors).
 15. **Product-in-use clips**: see "Clips to record" below.
 
+## Talkback (the "Write to me" intake) needs one setting to send directly
+
+Every "Write to me" now opens `/contact/brief`: topic, details, the brief (files up to 4 MB in total, or a link), who they are, then a review. To have briefs arrive in your inbox with attachments, add `RESEND_API_KEY` in Vercel's environment variables (see `.env.example`). Until then the last step hands the finished brief to the visitor's own mail app, and attachments have to be added there by hand. Nothing is stored, and there's spam protection: a hidden field, a minimum fill time and a per-instance rate limit. Tell me if you'd rather use a different provider.
+
+## Changes on 2026-12-18 (second round)
+
+- SIMBI-AI Bot, gNGN Token and Search Beam moved out of the reel and the board into "Public access", the open-source section on `/work`. Their old `/work/<slug>` URLs redirect to their entries there.
+- On phones and portrait tablets the home page shows the portrait first, then the name, the intro and the on-air card.
+- The grille's light is quieter and dims to almost nothing over text, links and fields, so reading never fights the dot pattern.
+
 ## Where I departed from the brief
 
 - **Phone reel goes sideways.** On touch screens and below 768px the reel is a horizontal snap strip (eugenetkv does the same on phones). A vertical swipe reel either traps the page or misfires. Fine pointers keep the vertical 3D reel.

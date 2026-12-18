@@ -1,5 +1,5 @@
 /** Normalises project stack items to canonical tool ids and builds the patch bay's cords. */
-import { projects } from "../content/projects.ts";
+import { projectHref, projects } from "../content/projects.ts";
 import { roles } from "../content/experience.ts";
 import { rolePatches, toolGroups } from "../content/toolkit.ts";
 import type { Tool } from "../content/types.ts";
@@ -25,7 +25,7 @@ export interface Output {
 export const outputs: Output[] = [
   ...projects
     .filter((p) => p.stack.length > 0)
-    .map((p) => ({ id: `p:${p.slug}`, kind: "project" as const, label: p.name, sub: p.sector, href: `/work/${p.slug}` })),
+    .map((p) => ({ id: `p:${p.slug}`, kind: "project" as const, label: p.name, sub: p.sector, href: projectHref(p.slug) })),
   ...roles
     .filter((r) => rolePatches[r.id])
     .map((r) => ({ id: `r:${r.id}`, kind: "role" as const, label: r.org, sub: r.title, href: `/experience#${r.id}` })),

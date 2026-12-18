@@ -224,6 +224,7 @@ export const projects: Project[] = [
   },
   {
     slug: "simbi-ai-bot",
+    section: "open-source",
     name: "SIMBI-AI Bot",
     sector: "Education",
     line: "A Telegram bot that answers students’ study questions. Identity and rewards live on a smart contract, so it knows you without an account.",
@@ -256,6 +257,7 @@ export const projects: Project[] = [
   },
   {
     slug: "gngn-token",
+    section: "open-source",
     name: "gNGN Token",
     sector: "Web3",
     line: "A tokenised naira written to central-bank-style rules: mint, burn, pause and multi-signature approval. On a testnet.",
@@ -291,6 +293,7 @@ export const projects: Project[] = [
   },
   {
     slug: "search-beam",
+    section: "open-source",
     name: "Search Beam",
     sector: "Desktop",
     line: "A Spotlight-style search popup for GNOME Shell 50. One shortcut opens GNOME’s own search in a box in the middle of the screen.",
@@ -366,8 +369,21 @@ export const projects: Project[] = [
   },
 ];
 
+/** The reel and the board: everything not in the open-source section. */
+export const reelProjects = projects.filter((p) => p.section !== "open-source");
+/** Published for anyone to use or build on; listed on /work under "Public access". */
+export const openSource = projects.filter((p) => p.section === "open-source");
+
+/** A reel project with a case page. Open-source entries don't have one. */
 export function getProject(slug: string): Project | undefined {
-  return projects.find((p) => p.slug === slug);
+  return reelProjects.find((p) => p.slug === slug);
 }
 
-export const projectSlugs = projects.map((p) => p.slug);
+/** Slugs with a /work/<slug> page. */
+export const projectSlugs = reelProjects.map((p) => p.slug);
+export const openSourceSlugs = openSource.map((p) => p.slug);
+
+/** Where a project lives: its case page, or its entry in the open-source section. */
+export function projectHref(slug: string): string {
+  return projectSlugs.includes(slug) ? `/work/${slug}` : `/work#${slug}`;
+}

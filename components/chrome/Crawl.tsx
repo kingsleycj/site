@@ -1,4 +1,4 @@
-import { projects } from "@/content/projects";
+import { reelProjects as projects } from "@/content/projects";
 import { crawlExtra } from "@/content/ui";
 import { CrawlTrack, type CrawlItem } from "./CrawlTrack";
 

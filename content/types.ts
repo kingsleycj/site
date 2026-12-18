@@ -52,6 +52,8 @@ export interface Project {
   story: Story;
   /** Only the "Early reel" collection has these. */
   early?: EarlyItem[];
+  /** "open-source" projects sit in their own section on /work, not in the reel or on the board. */
+  section?: "reel" | "open-source";
 }
 
 export interface Role {

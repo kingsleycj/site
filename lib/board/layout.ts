@@ -12,7 +12,7 @@ export const CLUSTER_W = COLS * U + (COLS - 1) * G;
 export const CLUSTER_GAP = 360;
 /** Rows sit further apart so plates can rise above their cluster when zoomed out. */
 export const ROW_GAP = 760;
-export const PER_ROW = 5;
+export const PER_ROW = 3;
 
 export interface ClusterInput {
   slug: string;

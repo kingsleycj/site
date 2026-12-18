@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { experiencePage as copy, roles } from "@/content/experience";
+import { projectHref } from "@/content/projects";
 import { ExternalLink } from "@/components/ui/ExternalLink";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
@@ -109,7 +110,7 @@ export function CueSheet() {
                     </p>
                   ) : null}
                   {r.project ? (
-                    <Link href={`/work/${r.project}`} className={cn("label inline-flex items-center gap-2 text-chrome hover:text-ir")}>
+                    <Link href={projectHref(r.project)} className={cn("label inline-flex items-center gap-2 text-chrome hover:text-ir")}>
                       {copy.project}
                       <Icon name="arrow-e" size={12} />
                     </Link>

@@ -112,7 +112,7 @@ export const home = {
   contactCue: {
     kicker: "Next cue",
     title: "Have a brief?",
-    line: "I work with teams in the US, the UK and Nigeria. Send the brief and I’ll answer from Lagos.",
+    line: "I work with teams in the US, the UK and Nigeria. Send in your brief, let's take a look.",
     action: "Write to me",
   },
 };
@@ -141,6 +141,12 @@ export const work = {
   year: "Year",
   status: "Status",
   noScreens: "No website of its own. What exists is a repository and a contract.",
+  openSource: {
+    plain: "Open source",
+    title: "Public access",
+    lead: "Things I’ve published for anyone to use, read or build on.",
+    stack: "Built with",
+  },
 };
 
 export const board = {

@@ -12,6 +12,8 @@ import { finePointer, prefersReducedMotion } from "@/lib/motion";
  */
 const PITCH = 8;
 const R = 280;
+/** Over anything meant to be read, the light dims so the dots never compete with the words. */
+const READABLE = "p, li, dd, dt, h1, h2, h3, h4, label, input, textarea, select, blockquote, figcaption, td, th, a, button, [data-readable]";
 
 export function Grille() {
   const lit = useRef<HTMLDivElement>(null);
@@ -36,12 +38,19 @@ export function Grille() {
       if (inner.current) inner.current.style.transform = `translate3d(${-mx}px, ${-my}px, 0)`;
     };
 
+    let dim = false;
     const onMove = (e: PointerEvent) => {
       tx = e.clientX;
       ty = e.clientY;
       lastMove = performance.now();
       sweepStart = 0;
       lit.current?.setAttribute("data-on", "");
+      const over = !!(e.target as Element | null)?.closest?.(READABLE);
+      if (over !== dim) {
+        dim = over;
+        if (over) lit.current?.setAttribute("data-dim", "");
+        else lit.current?.removeAttribute("data-dim");
+      }
     };
 
     const frame = (now: number) => {

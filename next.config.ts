@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { projectSlugs } from "./content/projects.ts";
+import { openSourceSlugs, projectSlugs } from "./content/projects.ts";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -9,7 +9,11 @@ const nextConfig: NextConfig = {
   images: { qualities: [75, 90], minimumCacheTTL: 2678400 },
   async redirects() {
     // v1 called the experience page "Path".
-    return [{ source: "/path", destination: "/experience", permanent: true }];
+    return [
+      { source: "/path", destination: "/experience", permanent: true },
+      // Open-source projects moved off the reel into their own section on /work.
+      ...openSourceSlugs.map((slug) => ({ source: `/work/${slug}`, destination: `/work#${slug}`, permanent: false })),
+    ];
   },
   async rewrites() {
     // Unknown project slugs go to a path that doesn't exist, so they get a real 404 rather than

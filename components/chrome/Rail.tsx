@@ -37,7 +37,7 @@ export function OnAir({ className }: { className?: string }) {
 export function WriteTile({ className }: { className?: string }) {
   return (
     <Link
-      href="/contact"
+      href="/contact/brief"
       className={`gloss brushed group flex items-center gap-3 rounded-sm border border-seam p-2 pr-3 transition-colors duration-[var(--f4)] hover:border-seam-strong ${className ?? ""}`}
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- a 6 KB pre-dithered thumbnail; next/image adds nothing here */}

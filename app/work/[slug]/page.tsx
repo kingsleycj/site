@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { getProject, projects } from "@/content/projects";
+import { getProject, reelProjects as projects } from "@/content/projects";
 import { Board } from "@/components/board/Board";
 import { BoardList } from "@/components/board/BoardList";
 import { CaseStory } from "@/components/pages/CaseStory";

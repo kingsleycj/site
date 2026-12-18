@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { now } from "@/content/now";
-import { getProject } from "@/content/projects";
+import { getProject, projectHref } from "@/content/projects";
 import { nav } from "@/content/ui";
 import { NextCue, PageHeader, Stage } from "@/components/pages/PageHeader";
 import { Icon } from "@/components/ui/Icon";
@@ -43,7 +43,7 @@ export default function NowPage() {
                   {it.since ? <p className="label mt-1 text-silver">{it.since}</p> : null}
                 </div>
                 {p ? (
-                  <Link href={`/work/${p.slug}`} className="label inline-flex items-center gap-2 self-start text-chrome hover:text-ir">
+                  <Link href={projectHref(p.slug)} className="label inline-flex items-center gap-2 self-start text-chrome hover:text-ir">
                     <StatusDot kind={p.status.kind} />
                     {p.name}
                     <Icon name="arrow-e" size={12} />

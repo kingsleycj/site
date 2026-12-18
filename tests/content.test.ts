@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { projects } from "../content/projects.ts";
+import { openSource, projectHref, projects, reelProjects } from "../content/projects.ts";
+import { brief } from "../content/brief.ts";
 import { roles, chain, credits } from "../content/experience.ts";
 import { site } from "../content/site.ts";
 import { about } from "../content/about.ts";
@@ -15,7 +16,7 @@ function strings(value: unknown, out: string[] = []): string[] {
   else if (value && typeof value === "object") Object.values(value).forEach((v) => strings(v, out));
   return out;
 }
-const copy = strings({ projects, roles, chain, credits, site, about, now, toolGroups, toolkitCopy, nav, ui, home, work, board, story, contact, notFound });
+const copy = strings({ projects, roles, chain, credits, site, about, now, toolGroups, toolkitCopy, nav, ui, home, work, board, story, contact, notFound, brief });
 const all = copy.join("\n");
 const lower = all.toLowerCase();
 
@@ -172,4 +173,12 @@ test("HumStage's desktop status reflects 0.2.0 and unsigned installers, not 'mac
   assert.ok(/aren’t signed|unsigned/.test(hs));
   assert.ok(!/macOS (is )?coming/i.test(hs));
   assert.ok(!/in beta/i.test(projects[0].status.label));
+});
+
+test("open-source projects sit apart from the reel and link to their section", () => {
+  assert.deepEqual(openSource.map((p) => p.slug).sort(), ["gngn-token", "search-beam", "simbi-ai-bot"]);
+  assert.ok(reelProjects.every((p) => p.section !== "open-source"));
+  assert.equal(reelProjects[0].slug, "humstage");
+  assert.equal(projectHref("search-beam"), "/work#search-beam");
+  assert.equal(projectHref("deteck"), "/work/deteck");
 });

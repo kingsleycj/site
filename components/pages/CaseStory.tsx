@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { projects } from "@/content/projects";
+import { reelProjects as projects } from "@/content/projects";
 import type { Project } from "@/content/types";
 import { nav, story, work } from "@/content/ui";
 import { ExternalLink } from "@/components/ui/ExternalLink";
