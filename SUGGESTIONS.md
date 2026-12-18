@@ -30,6 +30,14 @@ Every "Write to me" now opens `/contact/brief`: topic, details, the brief (files
 - On phones and portrait tablets the home page shows the portrait first, then the name, the intro and the on-air card.
 - The grille's light is quieter and dims to almost nothing over text, links and fields, so reading never fights the dot pattern.
 
+## Third round (2026-12-18)
+
+- **The rail tucks into a channel strip by default** on desktop. Monogram, cue keys that still navigate, your name on a vertical scribble strip, and a fader cap: hover it and the full rail slides out beside the strip; click it or press `\` to pin it. A first visit gets one slow peek and a caption. To make pinned the default, change the head script in `lib/theme.ts` (`data-rail`).
+- **Nothing appears twice on one screen.** On the home page "On air: HumStage" lives only in the stage's card (the rail line, top-bar chip and strip light step aside), the ticker left the hero, the reel's link says "humstage.app", and reel cards lost their second clock. On Experience the rail's run of show steps aside for the cue sheet. The frame labels ("Title safe", "Action safe") are gone; the thin frame lines stay.
+- **The last E tucks under the photo.** `components/stage/NameFit.tsx` measures the shoulder's edge from the portrait's silhouette and slides NWEKE so only the E's bottom corner goes behind it, at any width and in either rail state.
+- **The reel scrolls natively.** The old wheel handling could take a trackpad's momentum as a second step and let go after the second project. Now the stage pins inside a section with one 70dvh stretch of scroll per product, so it can't skip, trap or release before the last product.
+- **Prompts for the next big pieces** are in `docs/prompts/`: `3d-scroll-experience.md` (depth and scroll pacing across the site), `portrait-colour-reveal.md` (black and white to colour and back) and `work-view-modes.md` (flat and volumetric views of the work, after Viki Studio's projects page).
+
 ## Where I departed from the brief
 
 - **Phone reel goes sideways.** On touch screens and below 768px the reel is a horizontal snap strip (eugenetkv does the same on phones). A vertical swipe reel either traps the page or misfires. Fine pointers keep the vertical 3D reel.
