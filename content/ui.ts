@@ -116,7 +116,7 @@ export const home = {
   contactCue: {
     kicker: "Next cue",
     title: "Have a brief?",
-    line: "I work with teams in the US, the UK and Nigeria. Send in your brief, let's take a look.",
+    line: "I work with teams in the US, the UK and Nigeria. Send me the brief and I’ll take a look.",
     action: "Write to me",
   },
 };

@@ -12,9 +12,9 @@ export const site = {
   /** Constant on purpose: pages are prerendered. */
   year: 2026,
   identity:
-    "Software engineer in Lagos. I build the parts of a product you never see, for teams in the US, the UK and at home, and lately a company I co-founded: HumStage.",
+    "Software engineer in Lagos. I build whole products, from the screen people use to the systems behind it, for teams in the US, the UK and Nigeria, and for HumStage, which I co-founded.",
   /** Plain-language line for the first five seconds, under the name on small screens. */
-  short: "Backends, realtime systems, payments and AI plumbing. Co-founder of HumStage.",
+  short: "Whole products, end to end: interfaces, servers, payments and AI. Co-founder of HumStage.",
   location: {
     city: "Lagos",
     country: "Nigeria",
@@ -59,15 +59,18 @@ export const site = {
     title: "Kingsley Nweke · Software engineer, building HumStage",
     template: "%s · Kingsley Nweke",
     description:
-      "Software engineer in Lagos. Backends, realtime systems, payments and AI plumbing for teams in the US, the UK and Nigeria. Co-founder of HumStage, an all-in-one platform for events.",
+      "Software engineer in Lagos. I build whole products, from the interface to the servers, payments and AI behind it, for teams in the US, the UK and Nigeria. Co-founder of HumStage, an all-in-one platform for events.",
     ogAlt: "Kingsley Nweke, software engineer. On air: HumStage.",
     keywords: [
       "Kingsley Nweke",
       "Software engineer",
-      "Backend engineer",
+      "Full-stack engineer",
+      "Product engineer",
       "HumStage",
       "Node.js",
       "TypeScript",
+      "React",
+      "Next.js",
       "PostgreSQL",
       "Solana",
       "Lagos",

@@ -9,7 +9,7 @@ export const toolGroups: ToolGroup[] = [
   {
     id: "servers",
     title: "Servers and data",
-    line: "Where most of the hours go.",
+    line: "Behind every screen: data, realtime, queues and the servers they run on.",
     tools: [
       { id: "node", label: "Node.js", aliases: ["Node.js 22", "Node.js 24", "Node.js 26", "Node"] },
       { id: "typescript", label: "TypeScript" },
@@ -42,8 +42,8 @@ export const toolGroups: ToolGroup[] = [
   },
   {
     id: "ai",
-    title: "AI plumbing",
-    line: "The layer under the model: routing, streaming, cost.",
+    title: "AI in the product",
+    line: "The layer that puts models to work: routing, streaming, speech, images and cost.",
     tools: [
       { id: "python", label: "Python" },
       { id: "fastapi", label: "FastAPI" },
@@ -61,7 +61,7 @@ export const toolGroups: ToolGroup[] = [
   {
     id: "front",
     title: "Front ends and delivery",
-    line: "Enough to ship the whole thing, then make it fast and findable.",
+    line: "Web, desktop and the screens in between, then making them fast and easy to find.",
     tools: [
       { id: "react", label: "React", aliases: ["React 19"] },
       { id: "nextjs", label: "Next.js", aliases: ["Next.js 14", "Next.js 16"] },

@@ -34,7 +34,7 @@ export const brief = {
     question: "What’s this about?",
     options: [
       { id: "role", label: "A role", line: "Full-time or contract, remote or hybrid." },
-      { id: "project", label: "A project to build", line: "A product, a backend, an integration, a website." },
+      { id: "project", label: "A project to build", line: "A whole product, or one part of it: an app, a backend, a website." },
       { id: "humstage", label: "HumStage", line: "An event, the pilot, a partnership." },
       { id: "other", label: "Something else", line: "A question, an idea, a hello." },
     ] as { id: TopicId; label: string; line: string }[],
@@ -45,7 +45,7 @@ export const brief = {
       question: "Tell me about the role.",
       fields: {
         company: { label: "Company", placeholder: "Who’s hiring" },
-        title: { label: "Role", placeholder: "e.g. Senior backend engineer" },
+        title: { label: "Role", placeholder: "e.g. Senior software engineer" },
         arrangement: { label: "Arrangement", options: ["Full-time", "Contract", "Part-time", "Not decided"] },
         location: { label: "Where", placeholder: "Remote, hybrid, a city" },
         link: { label: "Job description link", placeholder: "https://", optional: true },

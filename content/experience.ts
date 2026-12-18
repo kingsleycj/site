@@ -15,9 +15,9 @@ export const roles: Role[] = [
     start: "2026-04",
     end: null,
     current: true,
-    note: "Sole backend engineer on VibeCraft, an AI creative suite.",
+    note: "VibeCraft, an AI creative suite: I built its backend, and now its interface is mine too.",
     details: [
-      "The only backend engineer on VibeCraft, TekAIDA’s AI creative suite. Design, code, deployment and the server are all mine.",
+      "On VibeCraft, TekAIDA’s AI creative suite, I built the backend from its design to its server. Now the look of the front end is mine as well.",
       "Node, Express and TypeScript over PostgreSQL on Supabase, in Docker Compose on a VPS.",
       "I wrote the API reference the front-end team builds against: auth, projects, conversations, streaming and pagination.",
       "Costed running open models on our own GPUs against paying per token.",
@@ -54,7 +54,7 @@ export const roles: Role[] = [
     start: "2025-06",
     end: null,
     current: true,
-    note: "Backend for a US practice-management platform used by 500+ people.",
+    note: "Backend, testing and client training for a US practice-management platform used by 500+ people.",
     details: [
       "Backend work on a practice-management platform for ABA and behavioural health teams in the US, used by 500+ people.",
       "APIs for patient data and appointments, and the integrations with Waystar and Office Ally that keep them in step.",

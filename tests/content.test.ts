@@ -81,6 +81,13 @@ test("no buzzwords, no 'I'm a…' openers, no exclamation marks", () => {
   }
 });
 
+test("the backend-only framing stays retired", () => {
+  // The owner, 2026-12-18: he builds whole products, not only what nobody sees.
+  const retired = ["you never see", "out of sight", "ai plumbing", "only backend engineer", "sole backend engineer"];
+  const hay = all.toLowerCase();
+  for (const line of retired) assert.ok(!hay.includes(line), `retired framing found: "${line}"`);
+});
+
 test("v1 copy stays gone", () => {
   const v1 = [
     "Hey, I'm Kingsley",

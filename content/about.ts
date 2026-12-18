@@ -5,17 +5,17 @@ export const about = {
   /** Paragraphs of short lines; each line passes through the reading band on its own. */
   prompter: [
     [
-      "Most of what I build is out of sight.",
-      "Servers, ledgers and queues. The integration that keeps two systems agreeing. The socket that tells a room a vote has landed.",
-      "When it works, nobody thinks about it. That is the job.",
+      "I build whole products.",
+      "The screen someone taps, the server that answers, the payment that has to add up, and the release that puts it all live.",
+      "When it works, people only notice the product. That is the job.",
     ],
     [
       "I started in 2022, on client backends at Genesys Tech Hub in Enugu, and later spent a year there on smart contracts.",
-      "Since then I have built backends for a US healthcare platform from Lagos, become the only backend engineer on a UK consultancy’s AI product, and co-founded HumStage.",
+      "Since then I have worked on a US healthcare platform from Lagos, taken a UK consultancy’s AI product from its server to its interface, built other products end to end, from medicine checks to markets research, and co-founded HumStage.",
     ],
     [
-      "At HarmonyKloud the work doesn’t stop at the API.",
-      "I test what ships, train the clients who use it, and stay on the call when something breaks.",
+      "The work doesn’t stop at the code.",
+      "At HarmonyKloud I test what ships, train the clients who use it, and stay on the call when something breaks.",
     ],
     [
       "I work on Lagos time with teams in Texas and Bedford.",

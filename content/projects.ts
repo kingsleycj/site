@@ -177,14 +177,14 @@ export const projects: Project[] = [
     slug: "vibecraft",
     name: "VibeCraft",
     sector: "AI",
-    line: "An AI creative suite that builds websites, books, games and art from a conversation. I’m its only backend engineer.",
+    line: "An AI creative suite that builds websites, books, games and art from a conversation. I built its backend, and now its interface is mine too.",
     period: "04/2026 — Present",
     year: "2026",
-    role: "Sole backend engineer, TekAIDA Consulting",
+    role: "Backend and interface, TekAIDA Consulting",
     status: {
       kind: "live",
       label: "Live",
-      note: "Live at vibecraft.today. The backend is mine: its design, its code, its deployment and its server.",
+      note: "Live at vibecraft.today. The backend is mine from its design to its server, and now the look of the front end is too.",
     },
     stack: [
       "TypeScript",
@@ -214,6 +214,7 @@ export const projects: Project[] = [
         "The API in Node, Express and TypeScript over PostgreSQL on Supabase, packaged with Docker Compose and deployed to a VPS alongside the front end.",
         "The provider routing layer, server-sent events for builds in progress, and a Python FastAPI service for the parts that are better in Python.",
         "The API reference the front-end team builds against: auth, projects, conversations, streaming and pagination.",
+        "Now the look of the front end as well: the studio where people describe what they want and watch it being made.",
       ],
       standing: [
         "Live. When transcription moved to a cheaper host, nothing else in the system had to change.",

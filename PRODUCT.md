@@ -9,10 +9,10 @@ Web. Next.js 16 App Router, TypeScript, Tailwind 4, hand-written WebGL2, deploye
 - Kingsley himself, editing copy in `content/` without touching components.
 
 ## Purpose
-In five seconds a visitor knows he's a software engineer in Lagos who builds the parts of a product you never see, for teams abroad and at home, and that he co-founded HumStage. After that the site rewards curiosity: the projection resolves where the light falls, the reel plays each product live, and the board holds everything he has built.
+In five seconds a visitor knows he's a software engineer in Lagos who builds whole products, from the screen people use to the systems behind it, for teams abroad and at home, and that he co-founded HumStage. After that the site rewards curiosity: the projection resolves where the light falls, the reel plays each product live, and the board holds everything he has built.
 
 ## Positioning
-Software engineer first. The co-founder line is always visible (the rail's on-air line, the stage's tally card). Range is shown as proof: the reel, the run of show, the patch bay. Works remotely with international teams; Lagos stays home.
+Software engineer who builds whole products: the interface, the servers, payments, AI and the release. Backend is where he started, not the boundary, so the copy never frames him as backend-only (the owner, 2026-12-18). Real job titles stay in the run of show as facts. The co-founder line is always visible (the rail's on-air line, the stage's tally card). Range is shown as proof: the reel, the run of show, the patch bay. Works remotely with international teams; Lagos stays home.
 
 ## Constraints (from the record)
 - Titles: Backend Developer (TekAIDA Consulting, Bedford, remote, 04/2026–present), Co-founder (HumStage, 02/2026–present), Backend Developer (HarmonyKloud, Texas, remote, 06/2025–present), Web3 Developer (Genesys Tech Hub, 12/2024–12/2025), Backend Engineer (Genesys Tech Hub, 03/2022–07/2023).
@@ -23,12 +23,12 @@ Software engineer first. The co-founder line is always visible (the rail's on-ai
 - Education: B.Eng Computer Engineering, ESUT, 2018–2023, Second Class (Upper). Never a grade point average.
 
 ## Projects, in reel order
-HumStage · DETECK · VibeCraft · Imago Dynamics Media · HarmonyKloud website · SIMBI-AI Bot · gNGN Token · Search Beam · Early reel (CivicLink, Tutera, eBuzz, Medbloc).
+HumStage · DETECK · MktPulz · VibeCraft · Imago Dynamics Media · HarmonyKloud website · SIMBI-AI Bot · gNGN Token · Search Beam · Early reel (CivicLink, Tutera, eBuzz, Medbloc).
 
 DojoPay was retired from the site on 2026-12-18 (its interface is out of date). More projects are in progress; they'll be added when the owner says they're ready.
 
 ## Evidence on hand
-- 290 captures of the live sites (2026-12-18) in `public/screens/board/` with alt text in `content/screens.ts`; four silent scroll-through loops in `public/video/`.
+- 290 captures of the live sites (2026-12-18) in `public/screens/board/` with alt text in `content/screens.ts`; five silent scroll-through loops in `public/video/`. MktPulz isn't deployed; its captures and loop come from a local build with sample content.
 - Portraits: `public/images/kingsley-dark.png` (the projection's source) and `kingsley-colored.png`.
 - Résumé: `public/resume/kingsley-resume.pdf`.
 - Absent, never fabricate: client logos, testimonials, traction for HumStage or DETECK, install counts for Search Beam, results of the HarmonyKloud website revamp.
