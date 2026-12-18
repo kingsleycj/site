@@ -38,9 +38,9 @@ Status: live = infrared dot with a 1 Hz pulse · beta/devnet/testnet/building = 
 ## Motion (lib/motion.ts, mirrored as CSS variables)
 Frames at 25 fps: 4f 160ms micro · 8f 320ms UI · 12f 480ms panels · 16f 640ms page and take · 24f 960ms camera · 36f max (preloader). Easing: `dolly` (.65,0,.35,1) for camera and page moves, `settle` (.16,1,.3,1) for arrivals, `cut` = steps(1). No bounce.
 
-Signature moves: the **cut** (one-frame infrared hairline, then content settles 8px over 8f) · **halftone dissolve** for DOM images, **dither dissolve** in WebGL · the **take** (reel card grows into the board's anchor tile, FLIP, 16f) · **specular sweep** · **width breath** · **ticks** (timecode at 25 fps; scramble only for the email, ≤8f) · **tally pulse**.
+Signature moves: the **cut** (one-frame infrared hairline, then content settles 8px over 8f) · **halftone dissolve** for DOM images, **dither dissolve** in WebGL · the **take** (reel card grows into the board's anchor tile, FLIP, 16f) · **specular sweep** · **width breath** · **ticks** (timecode at 25 fps; scramble only for the email, ≤8f) · **tally pulse** · the **colour reveal** (the portrait's dots melt into a photograph, colour blooms from the eyes outward with the separations landing, then drains back to the face; lib/reveal.ts).
 
-Reduced motion: no preloader, poster instead of the shader, reel as a static list, board as the list view, crawl static, cursor without lag, no breath, teleprompter as a column, steady tally dots.
+Reduced motion: no preloader, poster instead of the shader, reel as a static list, board as the list view, crawl static, cursor without lag, no breath, teleprompter as a column, steady tally dots, the portrait's colour only by the Colour control (8f crossfade).
 
 ## Layout
 - ≥1200px: a sticky 272–320px rail (wordmark, timecode and world clocks, on-air line, pages, run of show, write tile, house lights and monitor) beside the stage. The document scrolls.
@@ -48,7 +48,7 @@ Reduced motion: no preloader, poster instead of the shader, reel as a static lis
 - <768px: the same bars; the menu is a full-screen list; everything stacks.
 
 ## Surfaces
-- **Stage** (`/`): the dithered projection (poster first, WebGL after idle, follow spot, scan band, warm-up), safe-area marks at 90% and 93%, the name behind his shoulder, identity line, tally card, crawl. Then the reel and a contact cue.
+- **Stage** (`/`): the dithered projection (poster first, WebGL after idle, follow spot, scan band, warm-up, a colour reveal: 60f up, 7 s held, 72f back, 12 s at rest; hover, focus or the Colour control brings it up at once; below the name on phones it stays a projection), safe-area marks at 90% and 93%, the name behind his shoulder, identity line, tally card, crawl. Then the reel and a contact cue.
 - **Reel** (`/work`, home): 3D vertical strip of monitors for fine pointers; a horizontal snap strip on touch and phones; a list under reduced motion. Index list, description column, counter, live feed (video loop or cycling frames), background name with the width transition.
 - **Views** (`/work`): a Reel / Flat / Volumetric switch (native radios, the current one inverted with an infrared tally edge; a 10px CSS-3D slab on Volumetric turns every 5s as a nudge). Flat: cards in a grid, each a scroll-snap carousel of screens with the loop first. Volumetric: thick brushed-aluminium monitor slabs in a dark studio, sides tinted from the screen's average colour, a softbox key and a cool rim, near-black haze in depth, a faint floor reflection, an index strip, a silver hover wipe; a CSS-3D staircase without WebGL or under reduced motion. One 16f dolly between views: the outgoing view exits in place, the incoming arrives from alternating lanes 1f apart, text last.
 - **Board** (`/work/<slug>`): one world of every product on a torus, clusters as contact sheets (anchor at double size, desktop frames, phone strips, full-page strips, artifacts, a stencilled plate), WebGL tiles with a subtle lens bulge and a dither dissolve, a DOM layer for plates and focusable tiles, inertia, pinch and wheel zoom, flights between clusters with URL sync, minimap, project info sheet, list view.

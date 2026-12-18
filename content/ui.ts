@@ -113,6 +113,11 @@ export const home = {
   tallyTitle: "HumStage",
   tallyLine: "An all-in-one platform for events. Sign-ups, live Q&A, polls and the big screen.",
   scrollHint: "Scroll for the work",
+  /** The portrait's colour control: the only switch under reduced motion, and a hold for everyone else. */
+  colour: {
+    label: "Colour",
+    hint: "Shows the portrait as the colour photograph. Press again to go back to the projection.",
+  },
   contactCue: {
     kicker: "Next cue",
     title: "Have a brief?",
