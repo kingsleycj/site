@@ -28,6 +28,12 @@ export const ui = {
     writeToMe: "Write to me",
     present: "now",
     drawer: "Run of show",
+    open: "Open the rail",
+    tuck: "Tuck the rail away",
+    pin: "Pin the rail open",
+    handle: "Rail",
+    hint: "Pull here to open the rail, or press \\",
+    write: "Write to me",
   },
   toggles: {
     lights: { label: "House lights", down: "Down", up: "Up", hint: "Switch between the dark and light theme" },
@@ -57,6 +63,7 @@ export const ui = {
         keys: [
           ["?", "Open this legend"],
           ["T", "Bars and tone (sound only if the monitor is on)"],
+          ["\\", "Open or tuck the rail"],
           ["G then W", "Go to the work"],
         ],
       },
@@ -104,10 +111,7 @@ export const home = {
   title: "The stage",
   onAir: "On air",
   tallyTitle: "HumStage",
-  tallySource: "Src 01",
   tallyLine: "An all-in-one platform for events. Sign-ups, live Q&A, polls and the big screen.",
-  safeTitle: "Title safe",
-  safeAction: "Action safe",
   scrollHint: "Scroll for the work",
   contactCue: {
     kicker: "Next cue",
@@ -128,9 +132,8 @@ export const work = {
   source: "Src",
   openBoard: "Open the board",
   open: "Open",
-  onAirAt: "On air at",
   links: {
-    live: "On air at",
+    live: "Live site",
     source: "Source",
     download: "Downloads",
     contract: "Contract",

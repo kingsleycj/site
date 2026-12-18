@@ -49,7 +49,7 @@ export function TopBar() {
         </Link>
         <div className="flex items-center gap-4">
           <Timecode compact className="hidden sm:block" />
-          <a href={site.humstage.href} target="_blank" rel="noopener" className="label hidden items-center gap-2 text-silver md:inline-flex">
+          <a href={site.humstage.href} target="_blank" rel="noopener" className="topbar-onair label hidden items-center gap-2 text-silver md:inline-flex">
             <StatusDot kind="live" />
             {site.humstage.name}
             <span className="sr-only"> ({ui.external})</span>

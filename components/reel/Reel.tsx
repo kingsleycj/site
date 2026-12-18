@@ -11,7 +11,6 @@ import { cn } from "@/lib/cn";
 import { StatusDot } from "@/components/ui/Status";
 import { Icon } from "@/components/ui/Icon";
 import { Feed, Plate } from "./Feed";
-import { CardClock } from "./CardClock";
 
 /** The 3D reel needs a fine pointer, room, and motion. Everything else gets the strip or the list. */
 const Q3D = "(hover: hover) and (pointer: fine) and (min-width: 768px) and (prefers-reduced-motion: no-preference)";
@@ -21,6 +20,11 @@ const typing = (el: EventTarget | null) =>
   el instanceof HTMLElement && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
 
 const pad = (n: number) => String(n).padStart(2, "0");
+
+/** One product's stretch of scroll in the 3D reel, as a share of the viewport (matches reel.css). */
+const SEGMENT = 0.7;
+const segment = () => window.innerHeight * SEGMENT;
+const topBar = () => (window.innerWidth >= 1200 ? 0 : 56);
 
 /**
  * The reel. One product in focus at a time, an index list, a description column, and a click that
@@ -36,8 +40,9 @@ export function Reel({ items, variant }: { items: ReelItem[]; variant: "page" | 
   const router = useRouter();
   const count = items.length;
 
-  const go = useCallback(
-    (i: number, from?: "strip") => {
+  /** Sets the active product (from scroll position, the strip, or a direct call). */
+  const cue = useCallback(
+    (i: number) => {
       const next = Math.max(0, Math.min(count - 1, i));
       const cur = activeRef.current;
       if (cur === next) return;
@@ -50,12 +55,32 @@ export function Reel({ items, variant }: { items: ReelItem[]; variant: "page" | 
       if (ae?.dataset.card !== undefined && ae.dataset.card !== String(next)) {
         stage.current?.querySelector<HTMLElement>(`[data-card="${next}"]`)?.focus({ preventScroll: true });
       }
-      if (from !== "strip" && strip.current && !matchMedia(Q3D).matches) {
+    },
+    [count],
+  );
+
+  /** Where product i sits in the page when the 3D reel is pinned. */
+  const offsetFor = useCallback((i: number) => {
+    const el = stage.current;
+    if (!el) return window.scrollY;
+    return el.getBoundingClientRect().top + window.scrollY - topBar() + i * segment();
+  }, []);
+
+  /** Moves to product i: in the 3D reel by scrolling to its stretch, in the strip by centring it. */
+  const go = useCallback(
+    (i: number, from?: "strip") => {
+      const next = Math.max(0, Math.min(count - 1, i));
+      if (matchMedia(Q3D).matches) {
+        window.scrollTo({ top: offsetFor(next), behavior: "smooth" });
+        return;
+      }
+      cue(next);
+      if (from !== "strip" && strip.current) {
         const li = strip.current.querySelectorAll("li")[next] as HTMLElement | undefined;
         li?.scrollIntoView({ behavior: matchMedia(QSTRIP).matches ? "smooth" : "auto", inline: "center", block: "nearest" });
       }
     },
-    [count],
+    [count, cue, offsetFor],
   );
 
   // Return from the board lands on the same product: /work#slug.
@@ -66,54 +91,47 @@ export function Reel({ items, variant }: { items: ReelItem[]; variant: "page" | 
       activeRef.current = i;
       requestAnimationFrame(() => {
         setActive(i);
+        if (matchMedia(Q3D).matches) {
+          window.scrollTo({ top: offsetFor(i), behavior: "auto" });
+          return;
+        }
         const li = strip.current?.querySelectorAll("li")[i] as HTMLElement | undefined;
-        if (!matchMedia(Q3D).matches) li?.scrollIntoView({ behavior: "auto", inline: "center", block: "nearest" });
+        li?.scrollIntoView({ behavior: "auto", inline: "center", block: "nearest" });
         if (variant === "section") stage.current?.scrollIntoView({ behavior: "auto", block: "start" });
       });
     }
-  }, [items, variant]);
+  }, [items, offsetFor, variant]);
 
-  /** The reel holds the screen when its top sits at the top of the viewport (below the top bar). */
-  const engaged = useCallback(() => {
+  /** The pinned stage holds the screen while the section's top has passed and its bottom hasn't. */
+  const pinned = useCallback(() => {
     const el = stage.current;
     if (!el) return false;
-    const top = el.getBoundingClientRect().top;
-    const bar = window.innerWidth >= 1200 ? 0 : 56;
-    return Math.abs(top - bar) < 24;
+    const r = el.getBoundingClientRect();
+    return r.top <= topBar() + 2 && r.bottom >= window.innerHeight - 2;
   }, []);
 
-  // Wheel and trackpad: one product per gesture, release at the ends.
+  // 3D reel: native scrolling through a tall section; each product owns one stretch of it.
+  // Nothing intercepts the wheel, so nothing can skip, trap or let go early.
   useEffect(() => {
-    const el = stage.current;
-    if (!el) return;
-    let lock = 0;
-    let lastMag = 0;
-    let lastT = 0;
-    let acc = 0;
-    let idx = 0;
-    const onWheel = (e: WheelEvent) => {
-      if (!matchMedia(Q3D).matches || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-      const dir = Math.sign(e.deltaY);
-      idx = activeRef.current;
-      const atEdge = (dir > 0 && idx >= count - 1) || (dir < 0 && idx <= 0);
-      if (atEdge || !engaged()) return;
-      e.preventDefault();
-      const now = performance.now();
-      const mag = Math.abs(e.deltaY);
-      const quiet = now - lastT > 140;
-      const harder = mag > lastMag * 1.6 + 6 && now - lock > 260;
-      lastT = now;
-      lastMag = mag;
-      if (now < lock && !quiet && !harder) return;
-      acc += e.deltaY * (e.deltaMode === 1 ? 16 : 1);
-      if (Math.abs(acc) < 24 && !quiet) return;
-      acc = 0;
-      lock = now + 420;
-      go(idx + dir);
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const el = stage.current;
+      if (!el || !matchMedia(Q3D).matches) return;
+      const progress = (topBar() - el.getBoundingClientRect().top) / segment();
+      cue(Math.round(progress));
     };
-    el.addEventListener("wheel", onWheel, { passive: false });
-    return () => el.removeEventListener("wheel", onWheel);
-  }, [count, engaged, go]);
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [cue]);
 
   const open = useCallback(
     (i: number, card?: HTMLElement | null) => {
@@ -135,7 +153,7 @@ export function Reel({ items, variant }: { items: ReelItem[]; variant: "page" | 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || typing(e.target) || document.querySelector("dialog[open]")) return;
-      if (!engaged() && !stage.current?.contains(document.activeElement)) return;
+      if (!pinned() && !stage.current?.contains(document.activeElement)) return;
       const i = activeRef.current;
       if (e.key === "ArrowDown" && i < count - 1) {
         e.preventDefault();
@@ -151,7 +169,7 @@ export function Reel({ items, variant }: { items: ReelItem[]; variant: "page" | 
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [count, engaged, go, open]);
+  }, [count, go, open, pinned]);
 
   // Strip: the centred card is the active one.
   useEffect(() => {
@@ -172,7 +190,7 @@ export function Reel({ items, variant }: { items: ReelItem[]; variant: "page" | 
             best = i;
           }
         });
-        go(best, "strip");
+        cue(best);
       });
     };
     sc.addEventListener("scroll", onScroll, { passive: true });
@@ -180,30 +198,11 @@ export function Reel({ items, variant }: { items: ReelItem[]; variant: "page" | 
       sc.removeEventListener("scroll", onScroll);
       cancelAnimationFrame(raf);
     };
-  }, [go]);
+  }, [cue]);
 
-  // Mouse drag on the 3D reel: drag up or down to cue.
-  const drag = useRef<{ y: number; moved: boolean } | null>(null);
-  const onPointerDown = (e: React.PointerEvent) => {
-    if (e.pointerType !== "mouse" || e.button !== 0 || !matchMedia(Q3D).matches) return;
-    drag.current = { y: e.clientY, moved: false };
-  };
-  const onPointerMove = (e: React.PointerEvent) => {
-    const d = drag.current;
-    if (!d) return;
-    const dy = e.clientY - d.y;
-    if (Math.abs(dy) > 70) {
-      d.moved = true;
-      d.y = e.clientY;
-      go(activeRef.current + (dy < 0 ? 1 : -1));
-    }
-  };
-  const onPointerUp = () => {
-    setTimeout(() => (drag.current = null), 0);
-  };
-
+  // (No drag handlers: on desktop the page scrolls natively through the reel.)
   const it = items[active];
-  const cue = nav.find((n) => n.id === "work")!;
+  const navCue = nav.find((n) => n.id === "work")!;
   const Heading = variant === "page" ? "h1" : "h2";
 
   return (
@@ -213,14 +212,12 @@ export function Reel({ items, variant }: { items: ReelItem[]; variant: "page" | 
       className="reel"
       data-variant={variant}
       aria-labelledby={`reel-title-${variant}`}
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={onPointerUp}
-      onPointerLeave={onPointerUp}
+      style={{ "--n": count } as CSSProperties}
     >
+      <div className="reel-stage">
       <div className="reel-head">
         <div className="flex items-center gap-3">
-          <span className="label border border-seam-strong px-1.5 py-0.5 text-chrome">{cue.cue}</span>
+          <span className="label border border-seam-strong px-1.5 py-0.5 text-chrome">{navCue.cue}</span>
           <Heading id={`reel-title-${variant}`} className="label text-steel">
             {work.plain} · <span className="text-silver">{work.title}</span>
           </Heading>
@@ -258,10 +255,6 @@ export function Reel({ items, variant }: { items: ReelItem[]; variant: "page" | 
                   className="reel-card"
                   onFocus={() => go(i)}
                   onClick={(e) => {
-                    if (drag.current?.moved) {
-                      e.preventDefault();
-                      return;
-                    }
                     if (e.metaKey || e.ctrlKey || e.shiftKey) return;
                     e.preventDefault();
                     if (i !== active && matchMedia(Q3D).matches) {
@@ -280,7 +273,6 @@ export function Reel({ items, variant }: { items: ReelItem[]; variant: "page" | 
                     <span className="label reel-src">
                       {work.source} {pad(i + 1)}: {item.name}
                     </span>
-                    {i === active ? <CardClock className="label reel-tc" /> : null}
                     <span className="label reel-open">
                       {work.open} <Icon name="return" size={12} />
                     </span>
@@ -334,7 +326,7 @@ export function Reel({ items, variant }: { items: ReelItem[]; variant: "page" | 
           </button>
           {it.link ? (
             <a href={it.link.href} target="_blank" rel="noopener" data-cursor="newtab" className="label inline-flex items-center gap-1.5 text-silver hover:text-chrome">
-              {it.link.kind === "live" ? `${work.links.live} ${it.link.label}` : work.links[it.link.kind]}
+              {it.link.kind === "live" ? it.link.label : work.links[it.link.kind]}
               <Icon name="arrow-ne" size={12} />
               <span className="sr-only"> ({ui.external})</span>
             </a>
@@ -358,6 +350,7 @@ export function Reel({ items, variant }: { items: ReelItem[]; variant: "page" | 
           ))}
         </ol>
       </nav>
+      </div>
     </section>
   );
 }

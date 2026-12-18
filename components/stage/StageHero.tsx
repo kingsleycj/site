@@ -2,11 +2,11 @@ import { Suspense } from "react";
 import { preload } from "react-dom";
 import { site } from "@/content/site";
 import { home, nav } from "@/content/ui";
-import { Crawl } from "@/components/chrome/Crawl";
 import { Icon } from "@/components/ui/Icon";
 import { nobr } from "@/lib/typo";
 import { Breath } from "./Name";
 import { Projection } from "./Projection";
+import { NameFit } from "./NameFit";
 import { TallyCard } from "./TallyCard";
 
 /**
@@ -36,6 +36,7 @@ export function StageHero() {
       <Suspense fallback={null}>
         <Projection className="hero-portrait" />
       </Suspense>
+      <NameFit />
 
       <div className="hero-foot">
         <TallyCard />
@@ -45,9 +46,6 @@ export function StageHero() {
         </a>
       </div>
 
-      <Suspense fallback={null}>
-        <Crawl className="hero-crawl" />
-      </Suspense>
     </section>
   );
 }

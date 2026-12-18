@@ -9,11 +9,14 @@
 .reel {
   position: relative;
   z-index: 1;
+}
+.reel-stage {
   display: flex;
   flex-direction: column;
   gap: 20px;
   padding: 32px 0 40px;
 }
+
 .reel-head {
   display: flex;
   flex-wrap: wrap;
@@ -286,23 +289,24 @@ li[data-active] .reel-frame {
 
 /* ======================== 3D (fine pointer, room, motion) ======================== */
 
-@media (hover: hover) and (pointer: fine) and (min-width: 768px) and (prefers-reduced-motion: no-preference) {
-  html:has(.reel) {
-    scroll-snap-type: y proximity;
-  }
-  .hero {
-    scroll-snap-align: start;
-  }
-}
 
 @media (hover: hover) and (pointer: fine) and (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  /*
+   * The section is as tall as its products: one 70dvh stretch of scroll each (SEGMENT in Reel.tsx),
+   * with the stage pinned while you scroll through it. Native scrolling, so it can't skip or trap,
+   * and the page carries on after the last product.
+   */
   .reel {
+    height: calc(max(640px, 100dvh - var(--topbar)) + (var(--n) - 1) * 70dvh);
+  }
+  .reel-stage {
+    position: sticky;
+    top: var(--topbar);
     display: block;
     height: max(640px, calc(100dvh - var(--topbar)));
     padding: 0;
     overflow: clip;
     container: reel / size;
-    scroll-snap-align: start;
     user-select: none;
   }
   .reel-head {

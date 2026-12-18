@@ -54,7 +54,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <Grille />
         </Suspense>
         <div className="relative flex min-h-dvh">
-          <Rail />
+          <Suspense fallback={null}>
+            <Rail />
+          </Suspense>
           <div className="relative flex min-w-0 flex-1 flex-col">
             <Suspense fallback={null}>
               <TopBar />

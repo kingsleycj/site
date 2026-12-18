@@ -19,7 +19,6 @@ export function TallyCard({ className }: { className?: string }) {
           <StatusDot kind="live" />
           {home.onAir}
         </span>
-        <span className="tnum">{home.tallySource}</span>
       </span>
       <span className="mt-3 block font-display text-[1.5rem] font-[760] uppercase leading-none text-chrome [font-stretch:118%]">{home.tallyTitle}</span>
       <span className="mt-2 block text-[0.875rem] leading-snug text-silver">{home.tallyLine}</span>

@@ -11,8 +11,9 @@ export type Lights = "down" | "up";
 const LIGHTS_KEY = "house-lights";
 const MONITOR_KEY = "monitor";
 export const PRELOAD_KEY = "program-started";
+export const RAIL_KEY = "rail";
 
-export const HEAD_SCRIPT = `(function(){var d=document.documentElement;try{var l=localStorage.getItem("${LIGHTS_KEY}");d.setAttribute("data-theme",l==="up"?"light":"dark");d.setAttribute("data-monitor",localStorage.getItem("${MONITOR_KEY}")==="on"?"on":"off");if(!sessionStorage.getItem("${PRELOAD_KEY}")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){d.setAttribute("data-preload","")}}catch(e){d.setAttribute("data-theme","dark")}d.classList.add("js")})();`;
+export const HEAD_SCRIPT = `(function(){var d=document.documentElement;try{var l=localStorage.getItem("${LIGHTS_KEY}");d.setAttribute("data-theme",l==="up"?"light":"dark");d.setAttribute("data-monitor",localStorage.getItem("${MONITOR_KEY}")==="on"?"on":"off");d.setAttribute("data-rail",localStorage.getItem("${RAIL_KEY}")==="pinned"?"pinned":"tucked");var p=location.pathname.split("/")[1]||"home";d.setAttribute("data-page",p);if(!sessionStorage.getItem("${PRELOAD_KEY}")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){d.setAttribute("data-preload","")}}catch(e){d.setAttribute("data-theme","dark")}d.classList.add("js")})();`;
 
 const listeners = new Set<() => void>();
 const subscribe = (cb: () => void) => {

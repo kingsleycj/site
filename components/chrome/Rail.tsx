@@ -9,6 +9,7 @@ import { CueList } from "./CueList";
 import { Nav, NavList } from "./Nav";
 import { Timecode } from "./Timecode";
 import { Toggles } from "./Toggles";
+import { RailShell } from "./RailShell";
 
 export function Wordmark({ className }: { className?: string }) {
   return (
@@ -49,15 +50,13 @@ export function WriteTile({ className }: { className?: string }) {
 }
 
 /**
- * The fixed left rail on desktop: wordmark, timecode and world clocks, the tally line, the pages,
- * the run of show, and the write tile with the two toggles. Sticky at 100dvh; the document scrolls.
+ * The rail on desktop. RailShell owns tucked, pinned and peeked; this is the full panel it shows.
+ * The on-air line hides on the home page (the stage carries it) and the run of show hides on the
+ * experience page (the cue sheet carries it), so nothing appears twice on one screen.
  */
 export function Rail() {
   return (
-    <aside
-      aria-label={ui.rail.label}
-      className="sticky top-0 hidden h-dvh w-[var(--rail)] shrink-0 flex-col border-r border-seam bg-satin rail:flex"
-    >
+    <RailShell>
       <div aria-hidden="true" className="brushed pointer-events-none absolute inset-y-0 right-0 w-[3px] opacity-80" />
       <div className="flex flex-col gap-5 px-5 pt-6">
         <div>
@@ -65,14 +64,14 @@ export function Rail() {
           <p className="label mt-2 text-steel">{site.roleLine}</p>
         </div>
         <Timecode />
-        <OnAir />
+        <OnAir className="rail-onair" />
       </div>
       <nav aria-label={ui.rail.navLabel} className="mt-6 px-1">
         <Suspense fallback={<NavList pathname={null} />}>
           <Nav />
         </Suspense>
       </nav>
-      <section aria-labelledby="rail-ros" className="mt-6 flex min-h-0 flex-1 flex-col px-5">
+      <section aria-labelledby="rail-ros" className="rail-ros mt-6 flex min-h-0 flex-1 flex-col px-5">
         <h2 id="rail-ros" className="label flex items-baseline justify-between border-b border-seam pb-2 text-steel">
           <span>{ui.rail.runOfShow}</span>
           <span className="text-steel">{ui.rail.runOfShowPlain}</span>
@@ -81,10 +80,10 @@ export function Rail() {
           <CueList />
         </div>
       </section>
-      <div className="flex flex-col gap-3 border-t border-seam px-5 pb-5 pt-4">
+      <div className="mt-auto flex flex-col gap-3 border-t border-seam px-5 pb-5 pt-4">
         <WriteTile />
         <Toggles />
       </div>
-    </aside>
+    </RailShell>
   );
 }

@@ -51,7 +51,7 @@ export function OpenSource({ items }: { items: OpenSourceItem[] }) {
               <div className="mt-auto flex flex-wrap gap-x-5 gap-y-2 pt-2">
                 {it.links.map((l) => (
                   <ExternalLink key={l.href} href={l.href} className="label text-chrome hover:text-ir">
-                    {l.kind === "source" ? work.links.source : l.kind === "live" ? `${work.links.live} ${l.label}` : work.links[l.kind]}
+                    {l.kind === "source" ? work.links.source : l.kind === "live" ? l.label : work.links[l.kind]}
                   </ExternalLink>
                 ))}
               </div>

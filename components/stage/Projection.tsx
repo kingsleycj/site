@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { site } from "@/content/site";
-import { home } from "@/content/ui";
 import { canUseGL } from "@/lib/gl";
 import { cn } from "@/lib/cn";
 
@@ -53,12 +52,8 @@ export function Projection({ className }: { className?: string }) {
 
   return (
     <div ref={box} className={cn("projection relative aspect-[1120/1500]", className)}>
-      <span aria-hidden="true" className="safe safe-action">
-        <span className="safe-label">{home.safeAction}</span>
-      </span>
-      <span aria-hidden="true" className="safe safe-title">
-        <span className="safe-label">{home.safeTitle}</span>
-      </span>
+      <span aria-hidden="true" className="safe safe-action" />
+      <span aria-hidden="true" className="safe safe-title" />
       {/* eslint-disable-next-line @next/next/no-img-element -- a pre-dithered lossless poster; resizing it would smear the dots */}
       <img
         src={site.photo.poster}
