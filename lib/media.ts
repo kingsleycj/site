@@ -2,14 +2,15 @@
  * Server-side shaping of screens into the slim objects the reel and the board send to the client.
  * The full screens module (all alt text for every capture) never ships to the browser.
  */
-import { openSource, reelProjects } from "@/content/projects";
-import { clusterScreens, screens } from "@/content/screens";
-import { videos } from "@/content/videos";
-import type { LinkKind, Screen, StatusKind } from "@/content/types";
+// Relative imports with extensions, so the tests can load this module under plain Node.
+import { openSource, reelProjects } from "../content/projects.ts";
+import { clusterScreens, screens } from "../content/screens.ts";
+import { videos } from "../content/videos.ts";
+import type { LinkKind, Screen, StatusKind } from "../content/types.ts";
 
-import type { Frame } from "./frame";
-export type { Frame } from "./frame";
-export { srcSet } from "./frame";
+import type { Frame } from "./frame.ts";
+export type { Frame } from "./frame.ts";
+export { srcSet } from "./frame.ts";
 
 const FULL_ASPECT = 3.2;
 

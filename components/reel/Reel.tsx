@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { work, nav, ui } from "@/content/ui";
 import type { ReelItem } from "@/lib/media";
 import { setTake } from "@/lib/board/take";
@@ -31,7 +31,19 @@ const topBar = () => (window.innerWidth >= 1200 ? 0 : 56);
  * opens the board. Wheel or trackpad moves one product per gesture; at either end the page scrolls
  * on, so nothing is ever trapped. ↑/↓, 1–9 and Enter work while the reel holds the screen.
  */
-export function Reel({ items, variant }: { items: ReelItem[]; variant: "page" | "section" }) {
+export function Reel({
+  items,
+  variant,
+  extra,
+  frozen,
+}: {
+  items: ReelItem[];
+  variant: "page" | "section";
+  /** Sits in the head between the title and the hint: the view switch on /work, links home. */
+  extra?: ReactNode;
+  /** Holds its place and ignores scroll and keys while another view takes over. */
+  frozen?: boolean;
+}) {
   const [active, setActive] = useState(0);
   const [prev, setPrev] = useState<number | null>(null);
   const activeRef = useRef(0);
@@ -113,6 +125,7 @@ export function Reel({ items, variant }: { items: ReelItem[]; variant: "page" | 
   // 3D reel: native scrolling through a tall section; each product owns one stretch of it.
   // Nothing intercepts the wheel, so nothing can skip, trap or let go early.
   useEffect(() => {
+    if (frozen) return;
     let raf = 0;
     const update = () => {
       raf = 0;
@@ -126,12 +139,14 @@ export function Reel({ items, variant }: { items: ReelItem[]; variant: "page" | 
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
+    // Arriving mid-section (from another view at the same depth), start on the product in front.
+    onScroll();
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
-  }, [cue]);
+  }, [cue, frozen]);
 
   const open = useCallback(
     (i: number, card?: HTMLElement | null) => {
@@ -151,6 +166,7 @@ export function Reel({ items, variant }: { items: ReelItem[]; variant: "page" | 
 
   // Keys while the reel holds the screen.
   useEffect(() => {
+    if (frozen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || typing(e.target) || document.querySelector("dialog[open]")) return;
       if (!pinned() && !stage.current?.contains(document.activeElement)) return;
@@ -169,7 +185,7 @@ export function Reel({ items, variant }: { items: ReelItem[]; variant: "page" | 
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [count, go, open, pinned]);
+  }, [count, frozen, go, open, pinned]);
 
   // Strip: the centred card is the active one.
   useEffect(() => {
@@ -222,6 +238,7 @@ export function Reel({ items, variant }: { items: ReelItem[]; variant: "page" | 
             {work.plain} · <span className="text-silver">{work.title}</span>
           </Heading>
         </div>
+        {extra}
         <p className="label reel-hint text-steel">
           <span className="reel-hint-fine">{work.hint}</span>
           <span className="reel-hint-touch">{work.hintTouch}</span>

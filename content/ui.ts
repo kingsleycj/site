@@ -144,6 +144,39 @@ export const work = {
   year: "Year",
   status: "Status",
   noScreens: "No website of its own. What exists is a repository and a contract.",
+  /** Three ways to look at the same projects. Plain words; each with a one-line hint. */
+  views: {
+    label: "View",
+    also: "Also as",
+    reel: {
+      label: "Reel",
+      hint: "Scroll to cue the next one. Enter to open.",
+      hintTouch: "Swipe to cue the next one. Tap to open.",
+    },
+    flat: {
+      label: "Flat",
+      hint: "Every project as a card. Its arrows show more screens.",
+      hintTouch: "Every project as a card. Swipe a card for more screens.",
+    },
+    volumetric: {
+      label: "Volumetric",
+      hint: "Scroll to move through the set. Enter to open.",
+      hintTouch: "Swipe to move through the set. Tap a screen to open.",
+    },
+  },
+  flat: {
+    screens: "screens",
+    slide: "Slide",
+    of: "of",
+    prev: "Previous screen",
+    next: "Next screen",
+    loop: "A silent scroll-through of the live site",
+  },
+  volume: {
+    strip: "Projects in the set",
+    every: "Every project, as a list",
+    now: "Now showing",
+  },
   openSource: {
     plain: "Open source",
     title: "Public access",

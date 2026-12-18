@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useSyncExternalStore } from "react";
+import { VIEW_KEY } from "./views";
 
 /**
  * House lights (theme) and the monitor (UI sounds). Dark is the default: house lights down.
@@ -13,7 +14,7 @@ const MONITOR_KEY = "monitor";
 export const PRELOAD_KEY = "program-started";
 export const RAIL_KEY = "rail";
 
-export const HEAD_SCRIPT = `(function(){var d=document.documentElement;try{var l=localStorage.getItem("${LIGHTS_KEY}");d.setAttribute("data-theme",l==="up"?"light":"dark");d.setAttribute("data-monitor",localStorage.getItem("${MONITOR_KEY}")==="on"?"on":"off");d.setAttribute("data-rail",localStorage.getItem("${RAIL_KEY}")==="pinned"?"pinned":"tucked");var p=location.pathname.split("/")[1]||"home";d.setAttribute("data-page",p);if(!sessionStorage.getItem("${PRELOAD_KEY}")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){d.setAttribute("data-preload","")}}catch(e){d.setAttribute("data-theme","dark")}d.classList.add("js")})();`;
+export const HEAD_SCRIPT = `(function(){var d=document.documentElement;try{var l=localStorage.getItem("${LIGHTS_KEY}");d.setAttribute("data-theme",l==="up"?"light":"dark");d.setAttribute("data-monitor",localStorage.getItem("${MONITOR_KEY}")==="on"?"on":"off");d.setAttribute("data-rail",localStorage.getItem("${RAIL_KEY}")==="pinned"?"pinned":"tucked");var p=location.pathname.split("/")[1]||"home";d.setAttribute("data-page",p);if(p==="work"&&location.pathname.split("/").length<3){var q=new URLSearchParams(location.search).get("view"),v=q==="reel"||q==="flat"||q==="volumetric"?q:localStorage.getItem("${VIEW_KEY}");if(v==="flat"||v==="volumetric")d.setAttribute("data-work-view",v)}if(!sessionStorage.getItem("${PRELOAD_KEY}")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){d.setAttribute("data-preload","")}}catch(e){d.setAttribute("data-theme","dark")}d.classList.add("js")})();`;
 
 const listeners = new Set<() => void>();
 const subscribe = (cb: () => void) => {

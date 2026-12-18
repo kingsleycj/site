@@ -38,6 +38,31 @@ Every "Write to me" now opens `/contact/brief`: topic, details, the brief (files
 - **The reel scrolls natively.** The old wheel handling could take a trackpad's momentum as a second step and let go after the second project. Now the stage pins inside a section with one 70dvh stretch of scroll per product, so it can't skip, trap or release before the last product.
 - **Prompts for the next big pieces** are in `docs/prompts/`: `3d-scroll-experience.md` (depth and scroll pacing across the site), `portrait-colour-reveal.md` (black and white to colour and back) and `work-view-modes.md` (flat and volumetric views of the work, after Viki Studio's projects page).
 
+## Three views of the work (2026-12-18)
+
+`/work` has a switch in its head: **Reel** (as before), **Flat** and **Volumetric**. The choice is remembered and shows in the URL (`/work?view=flat`, `/work?view=volumetric`). The home page keeps the reel and links to the other two. Built from `docs/prompts/work-view-modes.md`.
+
+- **Flat** is a grid of cards, two columns from 900px. Each card is a swipeable carousel of the product's screens, its loop first, with prev/next and a counter. Clicking a screen opens the board.
+- **Volumetric** is hand-written WebGL2 (`lib/gl/volume.ts`, 8.6 KB gzipped, loaded only when chosen). Every product is a thick monitor slab in a dark studio, alternating either side of a centre line, with about four in the clear and the next ones coming out of the haze. The page scrolls natively and the camera follows. The strip on the right is the index. Keys: ↑/↓, 1–9, Tab through the strip, Enter to open.
+- **Fallbacks.** Reduced motion, no WebGL2, fewer than four cores or the data-saver setting get a static CSS-3D staircase with the same strip. Under forced colours Volumetric is hidden and shows the cards.
+- **Measured** on the production build (M1 Pro, 1440×900):
+  - 60 fps while scrolling the set, with no long tasks.
+  - `/work` first-load JS +2.6 KB gzipped.
+  - Lighthouse on `/work`: 87 mobile, 100 desktop; Volumetric 97 on desktop.
+  - Accessibility, best practices and SEO 100; CLS 0.
+
+What I cut or read differently:
+
+- **No filters.** With seven projects, Products / Client sites / Early work would leave one to four per view, and the brief marked them optional. They're easy to add later with a `group` on each project.
+- **"Forced colours: Flat only"** I read as: Volumetric is hidden and `?view=volumetric` shows the cards. The reel stays, since it's plain DOM.
+- **A click on any visible slab opens it**, not only the one in front. A click on a strip thumbnail flies there first; a second click (or Enter) opens.
+- **Names behind a nearer slab are hidden**, so a label never floats over another product's screen.
+- **At most two loops play in the set** at once (one on phones), and only in the clear.
+- **No worker or OffscreenCanvas.** Measured first: frames stay under 16.7 ms on the main thread, so a worker would add moving parts without a gain.
+- **Flat opened from a cold link on a phone** scores 82–84 in Lighthouse (LCP about 5 s). The view is chosen after hydration so the page stays prerendered, and its screens can't start before then. The default `/work` scores 87. A faster cold Flat would need the server to render it, which means a dynamic route.
+
+Also: `motion` is still in `package.json` dependencies from v1, though nothing imports it. Remove it when convenient; the rule is `next`, `react` and `react-dom` only.
+
 ## Where I departed from the brief
 
 - **Phone reel goes sideways.** On touch screens and below 768px the reel is a horizontal snap strip (eugenetkv does the same on phones). A vertical swipe reel either traps the page or misfires. Fine pointers keep the vertical 3D reel.

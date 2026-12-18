@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Reel } from "@/components/reel/Reel";
+import { WorkViews } from "@/components/work/WorkViews";
 import { Crawl } from "@/components/chrome/Crawl";
 import { NextCue, Stage } from "@/components/pages/PageHeader";
 import { openSourceItems, reelItems } from "@/lib/media";
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default function WorkPage() {
   return (
     <>
-      <Reel items={reelItems()} variant="page" />
+      <WorkViews items={reelItems()} />
       <Crawl />
       <Stage>
         <p className="max-w-[40rem] text-lg leading-relaxed text-silver">{work.lead}</p>

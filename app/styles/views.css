@@ -1,0 +1,745 @@
+/*
+ * The three views of the work: the switch, Flat, Volumetric (the WebGL set and its CSS-3D staircase),
+ * and the one 16f transition between them. Decided by media queries and after mount, never by
+ * branching server markup: the server always sends the reel.
+ */
+
+/* ---------- The switch ---------- */
+
+.vswitch {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--seam-strong);
+  background: color-mix(in srgb, var(--satin) 82%, transparent);
+}
+.vswitch-opt {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px 5px 11px;
+  color: var(--steel);
+  cursor: pointer;
+  transition: color var(--f4) linear, background-color var(--f4) linear;
+}
+.vswitch-opt + .vswitch-opt {
+  border-left: 1px solid var(--seam-strong);
+}
+.vswitch-opt:hover {
+  color: var(--chrome);
+}
+.vswitch-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.vswitch-opt:has(.vswitch-input:checked) {
+  background: var(--chrome);
+  color: var(--void);
+}
+/* The tally edge, as on the index rows. */
+.vswitch-opt:has(.vswitch-input:checked)::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--ir);
+}
+.vswitch-opt:has(.vswitch-input:focus-visible) {
+  outline: 2px solid var(--chrome);
+  outline-offset: 2px;
+  z-index: 1;
+}
+
+/* The nudge: a 16×10 slab, 10px deep, that lifts and turns every 5s while Volumetric isn't chosen. */
+.vslab {
+  display: inline-block;
+  width: 16px;
+  height: 10px;
+  perspective: 70px;
+}
+.vslab-body {
+  position: relative;
+  display: block;
+  width: 16px;
+  height: 10px;
+  transform-style: preserve-3d;
+  transform: rotateX(-16deg) rotateY(-28deg);
+  animation: vslab-turn 5s var(--dolly) 1.2s infinite;
+}
+.vslab-body > i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 16px;
+  height: 10px;
+  background: color-mix(in srgb, currentColor 42%, transparent);
+}
+.vslab-f {
+  transform: translateZ(5px);
+  background: currentColor !important;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, currentColor 60%, var(--void));
+}
+.vslab-b {
+  transform: rotateY(180deg) translateZ(5px);
+}
+.vslab-t {
+  transform: rotateX(90deg) translateZ(5px);
+  background: color-mix(in srgb, currentColor 70%, transparent) !important;
+}
+.vslab-d {
+  transform: rotateX(-90deg) translateZ(5px);
+}
+.vslab-l,
+.vslab-r {
+  width: 10px !important;
+  left: 3px !important;
+}
+.vslab-l {
+  transform: rotateY(-90deg) translateZ(8px);
+}
+.vslab-r {
+  transform: rotateY(90deg) translateZ(8px);
+}
+.vswitch:is(:hover, :focus-within) .vslab-body {
+  animation-play-state: paused;
+}
+.vswitch-opt:has(.vswitch-input:checked) .vslab-body {
+  animation: none;
+}
+@keyframes vslab-turn {
+  0%,
+  70% {
+    transform: rotateX(-16deg) rotateY(-28deg);
+  }
+  84% {
+    transform: translateY(-3px) rotateX(-16deg) rotateY(152deg);
+  }
+  100% {
+    transform: rotateX(-16deg) rotateY(332deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vslab {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  .vswitch-opt[data-opt="volumetric"] {
+    display: none;
+  }
+  .vswitch-opt:has(.vswitch-input:checked) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
+/* The home page's reel points to the other views. */
+.vlinks {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.vlinks-a {
+  color: var(--silver);
+  border-bottom: 1px solid var(--seam-strong);
+  transition: color var(--f4) linear, border-color var(--f4) linear;
+}
+.vlinks-a:hover {
+  color: var(--chrome);
+  border-color: var(--chrome);
+}
+
+/* In the reel's head the switch sits beside the title; the hint keeps the far end. */
+.reel-head > :is(.vswitch, .vlinks) {
+  margin-right: auto;
+}
+.reel-head {
+  column-gap: 20px;
+}
+
+/* ---------- The views and the transition ---------- */
+
+.views {
+  position: relative;
+}
+/* A returning visitor's chosen view replaces the reel before anything shows (head script + mount). */
+.views[data-hold],
+:root[data-work-view] .views {
+  visibility: hidden;
+}
+:root[data-work-view] .views {
+  animation: views-reveal 0s 3s forwards;
+}
+@keyframes views-reveal {
+  to {
+    visibility: visible;
+  }
+}
+.views-slot[data-leaving] {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Out: the reel recedes in depth, cards slide down 24px and fade, the set's DOM fades first. */
+  .views-slot[data-leaving] .reel-track {
+    animation: views-recede var(--f16) var(--dolly) forwards;
+  }
+  .views-slot[data-leaving] :is(.reel-head, .views-head) {
+    animation: views-fade-out var(--f4) linear forwards;
+  }
+  .views-slot[data-leaving] :is(.reel-name, .reel-counter, .reel-caption, .reel-index, .vol-labels, .vol-strip) {
+    animation: views-fade-out var(--f8) linear forwards;
+  }
+  .views-slot[data-leaving] :is(.flat-grid, .stairs) > li {
+    animation: views-drop var(--f12) var(--dolly) forwards;
+    animation-delay: calc(var(--i, 0) * var(--f1));
+  }
+
+  /* In: alternating lanes, half rising and half dropping, 1f apart. Text arrives last. */
+  .views-slot[data-entering] :is(.reel-track, .flat-grid, .stairs) > li {
+    animation: views-lane var(--f16) var(--dolly) both;
+    animation-delay: calc(var(--i, var(--ao, 0)) * var(--f1));
+  }
+  .views-slot[data-entering] .reel-track > li:nth-child(odd),
+  .views-slot[data-entering] :is(.flat-grid, .stairs) > li:nth-child(odd) {
+    --lane: 56px;
+  }
+  .views-slot[data-entering] .reel-track > li:nth-child(even),
+  .views-slot[data-entering] :is(.flat-grid, .stairs) > li:nth-child(even) {
+    --lane: -56px;
+  }
+  .views-slot[data-entering] :is(.reel-name, .reel-counter, .reel-caption, .reel-index, .flat-foot, .vol-labels, .vol-strip, .stair-label, .views-hint, .reel-hint) {
+    animation: views-text var(--f8) linear both;
+    animation-delay: calc(var(--f12) + var(--i, 0) * var(--f1));
+  }
+}
+@keyframes views-recede {
+  to {
+    transform: translate3d(0, 0, -700px);
+    opacity: 0;
+  }
+}
+@keyframes views-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes views-drop {
+  to {
+    translate: 0 24px;
+    opacity: 0;
+  }
+}
+@keyframes views-lane {
+  from {
+    translate: 0 var(--lane, 0);
+    opacity: 0;
+  }
+}
+@keyframes views-text {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- Shared head (Flat, Volumetric) ---------- */
+
+.views-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  padding: 28px 32px;
+}
+.views-head > .vswitch {
+  margin-right: auto;
+}
+.hint-touch {
+  display: none;
+}
+@media (hover: none), (pointer: coarse), (max-width: 767px) {
+  .hint-fine {
+    display: none;
+  }
+  .hint-touch {
+    display: inline;
+  }
+}
+@media (max-width: 767px) {
+  .views-head {
+    padding: 24px 20px;
+  }
+}
+
+/* ---------- Flat ---------- */
+
+.flat {
+  position: relative;
+  z-index: 1;
+  padding-bottom: 72px;
+}
+.flat-grid {
+  list-style: none;
+  display: grid;
+  gap: 56px 32px;
+  padding: 4px 32px 0;
+}
+@media (min-width: 900px) {
+  .flat-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 767px) {
+  .flat-grid {
+    gap: 44px;
+    padding: 4px 20px 0;
+  }
+}
+.flat-card {
+  min-width: 0;
+}
+.flat-reel {
+  /* The slides' offsetParent, so offsetLeft is a scroll position. */
+  position: relative;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  border-radius: 2px;
+  outline-offset: 4px;
+}
+.flat-track {
+  list-style: none;
+  display: flex;
+  gap: 10px;
+}
+.flat-slide {
+  position: relative;
+  flex: 0 0 88%;
+  aspect-ratio: 16 / 10;
+  overflow: clip;
+  scroll-snap-align: start;
+  border-radius: 2px;
+  background: var(--carbon);
+  box-shadow: inset 0 0 0 1px var(--seam);
+  container-type: inline-size;
+}
+.flat-slide:only-child {
+  flex-basis: 100%;
+}
+.flat-slide:last-child:not(:only-child) {
+  scroll-snap-align: end;
+}
+.flat-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  user-select: none;
+}
+.flat-img[data-artifact] {
+  object-fit: contain;
+  object-position: center;
+  background: var(--graphite);
+}
+.flat-video {
+  opacity: 0;
+  transition: opacity var(--f8) linear;
+}
+.flat-video[data-on] {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .flat-video {
+    display: none;
+  }
+}
+.flat-card[data-kind="live"] {
+  --tally: var(--ir);
+}
+.flat-card:is([data-kind="beta"], [data-kind="devnet"], [data-kind="testnet"], [data-kind="building"]) {
+  --tally: var(--uv);
+}
+.flat-card[data-kind="shipped"] {
+  --tally: var(--silver);
+}
+.flat-reel:hover .flat-slide {
+  box-shadow: inset 0 0 0 1px var(--seam-strong);
+}
+.flat-reel:hover .flat-slide:first-child {
+  box-shadow: inset 0 0 0 1px var(--tally);
+}
+.flat-foot {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "name name ctl"
+    "sector status year";
+  align-items: center;
+  gap: 8px 16px;
+  padding-top: 14px;
+}
+.flat-name {
+  grid-area: name;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 760;
+  font-stretch: 115%;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--chrome);
+}
+.flat-name a:hover {
+  color: var(--silver);
+}
+.flat-sector {
+  grid-area: sector;
+}
+.flat-status {
+  grid-area: status;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.flat-ctl {
+  grid-area: ctl;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.flat-btn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--seam-strong);
+  color: var(--silver);
+  transition: color var(--f4) linear, border-color var(--f4) linear, opacity var(--f4) linear;
+}
+.flat-btn:hover:not(:disabled) {
+  color: var(--chrome);
+  border-color: var(--steel);
+}
+.flat-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.flat-count {
+  min-width: 5.5ch;
+  margin-left: 8px;
+  text-align: right;
+}
+.flat-year {
+  grid-area: year;
+  text-align: right;
+}
+
+/* ---------- Volumetric: the pinned set ---------- */
+
+.vol {
+  position: relative;
+  z-index: 1;
+  --botbar: 0px;
+}
+@media (max-width: 74.99rem) {
+  .vol {
+    --botbar: 46px;
+  }
+}
+/* One 70dvh stretch of scroll per product, as in the reel, with the stage pinned throughout. */
+.vol[data-mode="gl"] {
+  height: calc(max(640px, 100dvh - var(--topbar)) + (var(--n) - 1) * 70dvh);
+}
+.vol-stage {
+  position: sticky;
+  top: var(--topbar);
+  height: max(640px, calc(100dvh - var(--topbar)));
+  overflow: clip;
+  user-select: none;
+}
+.vol-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.vol[data-mode="gl"] .views-head {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}
+.vol[data-mode="gl"] .views-head > * {
+  pointer-events: auto;
+}
+.vol-labels {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.vol-label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  white-space: nowrap;
+}
+.vol-labels > .vol-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding-top: 14px;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.vol-label-name {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 760;
+  font-stretch: 115%;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--chrome);
+}
+
+/* The index strip: right-hand column at 1200px and up, a row along the bottom below. */
+.vol-strip {
+  position: absolute;
+  z-index: 3;
+  right: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.vol-strip ol {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.vol-thumb {
+  position: relative;
+  display: block;
+  width: 96px;
+  aspect-ratio: 16 / 10;
+  overflow: clip;
+  border-radius: 2px;
+  background: var(--carbon);
+  box-shadow: inset 0 0 0 1px var(--seam-strong);
+  opacity: 0.4;
+  transition: opacity var(--f4) linear, box-shadow var(--f4) linear;
+}
+.vol-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+.vol-thumb:hover,
+.vol-thumb:focus-visible {
+  opacity: 0.8;
+}
+.vol-thumb[aria-current] {
+  opacity: 1;
+  box-shadow: 0 0 0 1px var(--chrome);
+}
+.vol-thumb[aria-current]::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--ir);
+}
+.vol-thumb-plate {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 4px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--silver);
+}
+@media (max-width: 74.99rem) {
+  .vol-strip {
+    top: auto;
+    right: 0;
+    left: 0;
+    bottom: calc(var(--botbar) + 14px);
+    transform: none;
+    display: flex;
+    justify-content: center;
+  }
+  .vol-strip ol {
+    flex-direction: row;
+    max-width: 100%;
+    padding: 4px 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .vol-thumb {
+    width: 72px;
+  }
+}
+@media (max-width: 767px) {
+  .vol-thumb {
+    width: 46px;
+  }
+  .vol-thumb-plate {
+    font-size: 7px;
+  }
+  .vol-label-name {
+    font-size: 1rem;
+  }
+}
+
+/* ---------- Volumetric: the static staircase (reduced motion, no WebGL2, weak devices) ---------- */
+
+.vol[data-mode="stairs"] {
+  padding-bottom: 32px;
+}
+.stairs {
+  list-style: none;
+  display: grid;
+  gap: clamp(28px, 7vh, 72px);
+  padding: 16px 32px 56px;
+}
+.stairs > li {
+  width: min(48%, 620px);
+}
+.stairs > li[data-side="l"] {
+  justify-self: start;
+  margin-left: 7%;
+}
+.stairs > li[data-side="r"] {
+  justify-self: end;
+  margin-right: 9%;
+}
+/* The viewer stands on the centre line: to the right of a left-hand slab, to the left of a right-hand one. */
+.stair {
+  display: block;
+  perspective: 1800px;
+}
+li[data-side="l"] .stair {
+  perspective-origin: 150% 50%;
+}
+li[data-side="r"] .stair {
+  perspective-origin: -50% 50%;
+}
+.stair-slab {
+  position: relative;
+  display: block;
+  transform-style: preserve-3d;
+}
+li[data-side="l"] .stair-slab {
+  transform: rotateY(18deg);
+}
+li[data-side="r"] .stair-slab {
+  transform: rotateY(-18deg);
+}
+.stair-face {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: clip;
+  border: 9px solid #1c1d21;
+  border-radius: 5px;
+  background: var(--carbon);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06), 0 36px 70px -36px rgb(0 0 0 / 0.85);
+  container-type: inline-size;
+}
+.stair-face img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+/* The slab's thickness: a brushed aluminium side, on the edge that faces the centre line. */
+.stair-slab::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  width: 16px;
+  border-radius: 2px;
+  background: var(--brushed), linear-gradient(90deg, #2b2d32, #73787f 45%, #3a3d43);
+}
+li[data-side="l"] .stair-slab::after {
+  right: 0;
+  transform-origin: right center;
+  transform: rotateY(-90deg);
+}
+li[data-side="r"] .stair-slab::after {
+  left: 0;
+  transform-origin: left center;
+  transform: rotateY(90deg);
+}
+.stair-label {
+  padding-top: 14px;
+}
+.stair:hover .stair-face,
+.stair:focus-visible .stair-face {
+  border-color: #2b2d32;
+}
+.vol[data-mode="stairs"] .vol-strip {
+  position: sticky;
+  top: auto;
+  bottom: calc(var(--botbar) + 14px);
+  right: auto;
+  transform: none;
+  display: flex;
+  justify-content: center;
+}
+.vol[data-mode="stairs"] .vol-strip ol {
+  flex-direction: row;
+  padding: 6px 8px;
+  background: color-mix(in srgb, var(--satin) 88%, transparent);
+  border: 1px solid var(--seam);
+}
+.vol[data-mode="stairs"] .vol-thumb {
+  width: 72px;
+}
+@media (max-width: 767px) {
+  .stairs {
+    padding: 8px 20px 40px;
+  }
+  .stairs > li {
+    width: 78%;
+  }
+  .stairs > li[data-side] {
+    margin-inline: 4%;
+  }
+  .vol[data-mode="stairs"] .vol-thumb {
+    width: 46px;
+  }
+}
+@media (forced-colors: active) {
+  .stair-slab {
+    transform: none !important;
+  }
+  .stair-slab::after {
+    display: none;
+  }
+}
