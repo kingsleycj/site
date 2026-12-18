@@ -61,7 +61,6 @@ What I cut or read differently:
 - **No worker or OffscreenCanvas.** Measured first: frames stay under 16.7 ms on the main thread, so a worker would add moving parts without a gain.
 - **Flat opened from a cold link on a phone** scores 82–84 in Lighthouse (LCP about 5 s). The view is chosen after hydration so the page stays prerendered, and its screens can't start before then. The default `/work` scores 87. A faster cold Flat would need the server to render it, which means a dynamic route.
 
-Also: `motion` is still in `package.json` dependencies from v1, though nothing imports it. Remove it when convenient; the rule is `next`, `react` and `react-dom` only.
 
 ## Where I departed from the brief
 
