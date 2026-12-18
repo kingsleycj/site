@@ -38,6 +38,14 @@ function load(v: Lazy): Promise<Loaded> {
   return pending[v];
 }
 
+// The head script marks a cold /work?view=flat (or a remembered choice) on <html> before the first
+// paint. Fetch that view's code as soon as this module runs, alongside hydration, not after it;
+// the layout effect below picks up the same promise.
+if (typeof document !== "undefined") {
+  const early = document.documentElement.getAttribute("data-work-view");
+  if (early === "flat" || early === "volumetric") load(early).catch(() => {});
+}
+
 /** The reel's 3D layout (pinned, one 70dvh stretch per product), as in Reel.tsx. */
 const Q3D = "(hover: hover) and (pointer: fine) and (min-width: 768px) and (prefers-reduced-motion: no-preference)";
 const topBar = () => (window.innerWidth >= 1200 ? 0 : 56);

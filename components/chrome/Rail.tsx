@@ -25,8 +25,9 @@ export function WriteTile({ className }: { className?: string }) {
       href="/contact/brief"
       className={`gloss brushed group flex items-center gap-3 rounded-sm border border-seam p-2 pr-3 transition-colors duration-[var(--f4)] hover:border-seam-strong ${className ?? ""}`}
     >
+      {/* Lazy: an eager <img> this early gets a preload from React, and phones (no rail) would fetch it in the first load. */}
       {/* eslint-disable-next-line @next/next/no-img-element -- a 6 KB pre-dithered thumbnail; next/image adds nothing here */}
-      <img src={site.photo.thumb} alt="" width={40} height={50} className="h-[50px] w-[40px] shrink-0 bg-void object-cover" />
+      <img src={site.photo.thumb} alt="" width={40} height={50} loading="lazy" decoding="async" className="h-[50px] w-[40px] shrink-0 bg-void object-cover" />
       <span className="label-lg flex-1 text-chrome">{ui.rail.writeToMe}</span>
       <Icon name="arrow-e" className="text-steel transition-transform duration-[var(--f4)] group-hover:translate-x-0.5 group-hover:text-ir" />
     </Link>
