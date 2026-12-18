@@ -64,11 +64,11 @@ export const projects: Project[] = [
       { label: "Download the desktop app", href: "https://humstage.app/download", kind: "download" },
     ],
     screens: [
-      { src: "/screens/humstage-desktop-dark.webp", alt: "HumStage landing page on desktop: a room code join field and the line 'Your whole live event, in one place'.", width: 1440, height: 900, device: "desktop", scheme: "dark" },
-      { src: "/screens/humstage-desktop-light.webp", alt: "HumStage landing page on desktop in light mode.", width: 1440, height: 900, device: "desktop", scheme: "light" },
-      { src: "/screens/humstage-mobile-dark.webp", alt: "HumStage on a phone: join a room with a code.", width: 390, height: 844, device: "mobile", scheme: "dark" },
-      { src: "/screens/humstage-mobile-light.webp", alt: "HumStage on a phone in light mode.", width: 390, height: 844, device: "mobile", scheme: "light" },
-      { src: "/screens/humstage-download-desktop-dark.webp", alt: "The HumStage Desktop download page listing Windows and Linux builds, with the note that installers are not yet signed.", width: 1440, height: 900, device: "desktop", scheme: "dark" },
+      { src: "/screens/humstage-desktop-dark.webp", alt: "HumStage homepage on desktop: 'Run every part of your event from one place.' above a photo of two people laughing at a phone.", width: 1440, height: 900, device: "desktop", scheme: "dark" },
+      { src: "/screens/humstage-desktop-light.webp", alt: "HumStage homepage on desktop: 'Run every part of your event from one place.' The site has one dark look.", width: 1440, height: 900, device: "desktop", scheme: "light" },
+      { src: "/screens/humstage-mobile-dark.webp", alt: "HumStage on a phone: 'Run every part of your event from one place.' with Create your event and Join with a code.", width: 390, height: 844, device: "mobile", scheme: "dark" },
+      { src: "/screens/humstage-mobile-light.webp", alt: "HumStage on a phone, with Create your event and Join with a code. The site has one dark look.", width: 390, height: 844, device: "mobile", scheme: "light" },
+      { src: "/screens/humstage-download-desktop-dark.webp", alt: "The HumStage Desktop download page: 'HumStage on every screen in the room', with builds for Windows, Mac and Linux.", width: 1440, height: 900, device: "desktop", scheme: "dark" },
     ],
   },
   {
@@ -122,9 +122,9 @@ export const projects: Project[] = [
     ],
     screens: [
       { src: "/screens/dojopay-desktop-dark.webp", alt: "DojoPay landing page: 'Small work. Exact pay.' beside a live task ledger reconciling to zero.", width: 1440, height: 900, device: "desktop", scheme: "dark" },
-      { src: "/screens/dojopay-desktop-light.webp", alt: "DojoPay landing page in light mode.", width: 1440, height: 900, device: "desktop", scheme: "light" },
-      { src: "/screens/dojopay-mobile-dark.webp", alt: "DojoPay on a phone.", width: 390, height: 844, device: "mobile", scheme: "dark" },
-      { src: "/screens/dojopay-mobile-light.webp", alt: "DojoPay on a phone in light mode.", width: 390, height: 844, device: "mobile", scheme: "light" },
+      { src: "/screens/dojopay-desktop-light.webp", alt: "DojoPay landing page: 'Small work. Exact pay.' The site has one look.", width: 1440, height: 900, device: "desktop", scheme: "light" },
+      { src: "/screens/dojopay-mobile-dark.webp", alt: "DojoPay on a phone: 'Small work. Exact pay.' above a task ledger.", width: 390, height: 844, device: "mobile", scheme: "dark" },
+      { src: "/screens/dojopay-mobile-light.webp", alt: "DojoPay on a phone: 'Small work. Exact pay.' The site has one look.", width: 390, height: 844, device: "mobile", scheme: "light" },
     ],
   },
   {
@@ -175,10 +175,10 @@ export const projects: Project[] = [
     ],
     links: [{ label: "Live site", href: "https://vibecraft.today", kind: "live" }],
     screens: [
-      { src: "/screens/vibecraft-desktop-dark.webp", alt: "VibeCraft landing page: 'Describe it. Vibe builds it.' with a chat beside a live preview of a built website.", width: 1440, height: 900, device: "desktop", scheme: "dark" },
-      { src: "/screens/vibecraft-desktop-light.webp", alt: "VibeCraft landing page in light mode.", width: 1440, height: 900, device: "desktop", scheme: "light" },
-      { src: "/screens/vibecraft-mobile-dark.webp", alt: "VibeCraft on a phone.", width: 390, height: 844, device: "mobile", scheme: "dark" },
-      { src: "/screens/vibecraft-mobile-light.webp", alt: "VibeCraft on a phone in light mode.", width: 390, height: 844, device: "mobile", scheme: "light" },
+      { src: "/screens/vibecraft-desktop-dark.webp", alt: "VibeCraft landing page: 'Describe it. Vibe builds it.' above a prompt box for a website, a book, a game or art.", width: 1440, height: 900, device: "desktop", scheme: "dark" },
+      { src: "/screens/vibecraft-desktop-light.webp", alt: "VibeCraft landing page in light mode: 'Describe it. Vibe builds it.' above the prompt box.", width: 1440, height: 900, device: "desktop", scheme: "light" },
+      { src: "/screens/vibecraft-mobile-dark.webp", alt: "VibeCraft on a phone: 'Describe it. Vibe builds it.' with the prompt box.", width: 390, height: 844, device: "mobile", scheme: "dark" },
+      { src: "/screens/vibecraft-mobile-light.webp", alt: "VibeCraft on a phone in light mode, with the prompt box.", width: 390, height: 844, device: "mobile", scheme: "light" },
     ],
   },
   {
@@ -215,7 +215,7 @@ export const projects: Project[] = [
     screens: [
       { src: "/screens/imago-desktop-dark.webp", alt: "Imago Dynamics Media homepage: 'Make your brand impossible to overlook.'", width: 1440, height: 900, device: "desktop", scheme: "dark" },
       { src: "/screens/imago-desktop-light.webp", alt: "Imago Dynamics Media homepage in light mode.", width: 1440, height: 900, device: "desktop", scheme: "light" },
-      { src: "/screens/imago-mobile-dark.webp", alt: "Imago Dynamics Media on a phone.", width: 390, height: 844, device: "mobile", scheme: "dark" },
+      { src: "/screens/imago-mobile-dark.webp", alt: "Imago Dynamics Media on a phone: 'Make your brand impossible to overlook.'", width: 390, height: 844, device: "mobile", scheme: "dark" },
       { src: "/screens/imago-mobile-light.webp", alt: "Imago Dynamics Media on a phone in light mode.", width: 390, height: 844, device: "mobile", scheme: "light" },
     ],
   },
