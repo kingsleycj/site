@@ -13,8 +13,18 @@ const LIGHTS_KEY = "house-lights";
 const MONITOR_KEY = "monitor";
 export const PRELOAD_KEY = "program-started";
 export const RAIL_KEY = "rail";
+/**
+ * Temporary flag for the 3D prototypes (docs/prompts/3d-scroll-experience.md): `?depth=1` turns them
+ * on for this browser, `?depth=0` turns them off. The head script sets `data-depth` on <html>.
+ */
+export const DEPTH_KEY = "depth-proto";
 
-export const HEAD_SCRIPT = `(function(){var d=document.documentElement;try{var l=localStorage.getItem("${LIGHTS_KEY}");d.setAttribute("data-theme",l==="up"?"light":"dark");d.setAttribute("data-monitor",localStorage.getItem("${MONITOR_KEY}")==="on"?"on":"off");d.setAttribute("data-rail",localStorage.getItem("${RAIL_KEY}")==="pinned"?"pinned":"tucked");var p=location.pathname.split("/")[1]||"home";d.setAttribute("data-page",p);if(p==="work"&&location.pathname.split("/").length<3){var q=new URLSearchParams(location.search).get("view"),v=q==="reel"||q==="flat"||q==="volumetric"?q:localStorage.getItem("${VIEW_KEY}");if(v==="flat"||v==="volumetric")d.setAttribute("data-work-view",v)}if(!sessionStorage.getItem("${PRELOAD_KEY}")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){d.setAttribute("data-preload","")}}catch(e){d.setAttribute("data-theme","dark")}d.classList.add("js")})();`;
+/** True when the 3D prototypes are on (client only; CSS reads `:root[data-depth]`). */
+export function depthOn(): boolean {
+  return typeof document !== "undefined" && document.documentElement.hasAttribute("data-depth");
+}
+
+export const HEAD_SCRIPT = `(function(){var d=document.documentElement;try{var l=localStorage.getItem("${LIGHTS_KEY}");d.setAttribute("data-theme",l==="up"?"light":"dark");d.setAttribute("data-monitor",localStorage.getItem("${MONITOR_KEY}")==="on"?"on":"off");d.setAttribute("data-rail",localStorage.getItem("${RAIL_KEY}")==="pinned"?"pinned":"tucked");var q=/[?&]depth=([01])/.exec(location.search);if(q){q[1]==="1"?localStorage.setItem("${DEPTH_KEY}","on"):localStorage.removeItem("${DEPTH_KEY}")}if(localStorage.getItem("${DEPTH_KEY}")==="on")d.setAttribute("data-depth","");var p=location.pathname.split("/")[1]||"home";d.setAttribute("data-page",p);if(p==="work"&&location.pathname.split("/").length<3){var q=new URLSearchParams(location.search).get("view"),v=q==="reel"||q==="flat"||q==="volumetric"?q:localStorage.getItem("${VIEW_KEY}");if(v==="flat"||v==="volumetric")d.setAttribute("data-work-view",v)}if(!sessionStorage.getItem("${PRELOAD_KEY}")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){d.setAttribute("data-preload","")}}catch(e){d.setAttribute("data-theme","dark")}d.classList.add("js")})();`;
 
 const listeners = new Set<() => void>();
 const subscribe = (cb: () => void) => {

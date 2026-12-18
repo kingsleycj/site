@@ -3,8 +3,9 @@
  *  - poster.webp: the portrait as a Bayer 8×8 ordered dither of silver dots, with the silhouette
  *    filled in stage black so it hides whatever sits behind it. First paint and the LCP image.
  *  - thumb.webp: a small dithered crop of the face for the rail tile.
- *  - cells.png: one pixel per dither cell (R = tone-mapped luminance, A = alpha). The WebGL
- *    projection samples this with NEAREST filtering, so its dots land exactly where the poster's do.
+ *  - cells.png: one pixel per dither cell (R = tone-mapped luminance, G = depth, A = alpha). The
+ *    WebGL projection samples this with NEAREST filtering, so its dots land exactly where the
+ *    poster's do. Depth only matters to the 3D stage's point field.
  *  - photo.webp: the continuous-tone portrait (tone-mapped) the follow spot resolves towards.
  * Run: node scripts/poster.mjs
  */
@@ -88,11 +89,72 @@ await sharp(thumb.buf, { raw: { width: thumb.W, height: thumb.H, channels: 4 } }
   .webp({ lossless: true, effort: 6 })
   .toFile(`${OUT}/thumb.webp`);
 
-// One texel per cell for the shader.
+/** Separable box blur, run three times (close to a gaussian). */
+function blur(src, w, h, r) {
+  let a = Float32Array.from(src);
+  let b = new Float32Array(w * h);
+  for (let pass = 0; pass < 3; pass++) {
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) {
+        let s = 0, n = 0;
+        for (let k = -r; k <= r; k++) {
+          const xx = x + k;
+          if (xx >= 0 && xx < w) {
+            s += a[y * w + xx];
+            n++;
+          }
+        }
+        b[y * w + x] = s / n;
+      }
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) {
+        let s = 0, n = 0;
+        for (let k = -r; k <= r; k++) {
+          const yy = y + k;
+          if (yy >= 0 && yy < h) {
+            s += b[yy * w + x];
+            n++;
+          }
+        }
+        a[y * w + x] = s / n;
+      }
+  }
+  return a;
+}
+
+/**
+ * Depth for the stage's point field (0 = the silhouette's edge plane, 1 = the nose). Three parts:
+ *  - a dome from the heavily blurred silhouette, so the body rounds away towards its edges;
+ *  - a head volume centred on the face (eyes around x 0.47, y 0.36), nose a little lower;
+ *  - relief from the lightly blurred luminance: the lit forehead, nose, cheekbones and lips.
+ * Edges sit at 0 so they never move when the camera turns: the name's tuck behind the shoulder holds.
+ */
+function depthMap(L, A, w, h) {
+  const dome = blur(A, w, h, 16);
+  const relief = blur(L, w, h, 2);
+  const D = new Float32Array(w * h);
+  let max = 0;
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x;
+      if (A[i] < 0.02) continue;
+      const u = x / w, v = y / h;
+      const head = Math.exp(-(((u - 0.475) / 0.2) ** 2 + ((v - 0.37) / 0.2) ** 2));
+      const nose = Math.exp(-(((u - 0.48) / 0.06) ** 2 + ((v - 0.41) / 0.07) ** 2));
+      const d = Math.max(0, (dome[i] - 0.5) * 2) * 0.42 + head * 0.36 + nose * 0.12 + relief[i] * head * 0.22;
+      D[i] = d * Math.min(1, A[i] * 2);
+      max = Math.max(max, D[i]);
+    }
+  for (let i = 0; i < D.length; i++) D[i] /= max || 1;
+  return D;
+}
+
+// One texel per cell for the shader: R = tone, G = depth (the 3D stage), A = alpha.
+const depth = depthMap(poster.L, poster.A, CELLS_X, CELLS_Y);
 const tex = Buffer.alloc(CELLS_X * CELLS_Y * 4);
 for (let i = 0; i < CELLS_X * CELLS_Y; i++) {
   tex[i * 4] = Math.round(poster.L[i] * 255);
-  tex[i * 4 + 1] = tex[i * 4];
+  tex[i * 4 + 1] = Math.round(depth[i] * 255);
   tex[i * 4 + 2] = tex[i * 4];
   tex[i * 4 + 3] = Math.round(poster.A[i] * 255);
 }

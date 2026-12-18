@@ -28,13 +28,16 @@ export function NextCue({ from }: { from: NavId }) {
   const i = nav.findIndex((n) => n.id === from);
   const next = nav[(i + 1) % nav.length];
   return (
-    <nav aria-label={ui.next.label} className="mt-24 border-t border-seam pt-6">
+    <nav aria-label={ui.next.label} className="next-cue mt-24 border-t border-seam pt-6">
+      <span aria-hidden="true" className="next-cue-ghost">
+        {next.cue}
+      </span>
       <Link href={next.href} className="group flex items-end justify-between gap-6 py-2">
         <span className="flex flex-col gap-3">
           <span className="label text-steel">
             {ui.next.label} · {next.cue} · {next.label}
           </span>
-          <span className="display chrome-text text-[clamp(2rem,6vw,4.5rem)]">{next.title}</span>
+          <span className="next-cue-title display chrome-text text-[clamp(2rem,6vw,4.5rem)]">{next.title}</span>
         </span>
         <span className="mb-2 flex h-12 w-12 shrink-0 items-center justify-center border border-seam-strong text-chrome transition-colors duration-[var(--f4)] group-hover:border-ir group-hover:bg-ir group-hover:text-on-ir">
           <Icon name="arrow-e" size={20} />

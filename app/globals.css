@@ -4,6 +4,7 @@
 @import "./styles/board.css";
 @import "./styles/pages.css";
 @import "./styles/brief.css";
+@import "./styles/depth.css";
 
 /*
  * Backstage, in black. Stage blacks, flight-case silver, and two accents from just outside

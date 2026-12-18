@@ -10,6 +10,7 @@ import { Cursor } from "@/components/chrome/Cursor";
 import { Grille } from "@/components/chrome/Grille";
 import { Preloader } from "@/components/chrome/Preloader";
 import { KeyLegend } from "@/components/chrome/KeyLegend";
+import { Scrubber } from "@/components/chrome/Scrubber";
 import { JsonLd } from "@/components/chrome/JsonLd";
 import "./globals.css";
 
@@ -71,6 +72,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </Suspense>
         <Suspense fallback={null}>
           <KeyLegend />
+        </Suspense>
+        <Suspense fallback={null}>
+          <Scrubber />
         </Suspense>
         <Suspense fallback={null}>
           <Preloader />

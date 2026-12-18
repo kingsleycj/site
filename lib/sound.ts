@@ -38,5 +38,27 @@ function blip(freq: number, dur: number, gain: number, type: OscillatorType = "s
 export const tick = () => blip(2400, 0.03, 0.035, "triangle");
 /** A low click on the take. */
 export const take = () => blip(140, 0.09, 0.12, "sine");
+/** The slate's clapper: a short crack of filtered noise over a low knock. */
+export function clap() {
+  const a = audio();
+  if (!a) return;
+  const t = a.currentTime;
+  const len = Math.round(a.sampleRate * 0.07);
+  const buf = a.createBuffer(1, len, a.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+  const src = a.createBufferSource();
+  src.buffer = buf;
+  const bp = a.createBiquadFilter();
+  bp.type = "bandpass";
+  bp.frequency.value = 1900;
+  bp.Q.value = 0.8;
+  const g = a.createGain();
+  g.gain.setValueAtTime(0.16, t);
+  src.connect(bp).connect(g).connect(a.destination);
+  src.start(t);
+  blip(170, 0.07, 0.1, "sine");
+}
+
 /** Reference tone for bars and tone: 1 kHz, gently, for a second. */
 export const tone = () => blip(1000, 1.0, 0.05, "sine");

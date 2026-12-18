@@ -9,18 +9,21 @@ export default function NotFound() {
   return (
     <Stage>
       <div className="flex min-h-[70dvh] flex-col justify-center gap-10">
-        <div className="overflow-hidden rounded-sm border border-seam" aria-hidden="true">
-          <div className="flex h-[min(34vh,260px)]">
-            {BARS.map((c) => (
-              <span key={c} className="flex-1" style={{ background: c }} />
-            ))}
-            <span className="flex-1 bg-ir" />
-            <span className="flex-1 bg-uv" />
+        <div className="crt overflow-hidden rounded-sm border border-seam" aria-hidden="true">
+          <div className="crt-picture">
+            <div className="flex h-[min(34vh,260px)]">
+              {BARS.map((c) => (
+                <span key={c} className="flex-1" style={{ background: c }} />
+              ))}
+              <span className="flex-1 bg-ir" />
+              <span className="flex-1 bg-uv" />
+            </div>
+            <div className="label flex items-center justify-between bg-carbon px-4 py-2.5 text-silver">
+              <span>{notFound.frozen}</span>
+              <span className="tnum text-chrome">00:00:00:00</span>
+            </div>
           </div>
-          <div className="label flex items-center justify-between bg-carbon px-4 py-2.5 text-silver">
-            <span>{notFound.frozen}</span>
-            <span className="tnum text-chrome">00:00:00:00</span>
-          </div>
+          <span className="crt-glow" />
         </div>
         <div className="flex flex-col gap-4">
           <p className="label text-steel">404</p>

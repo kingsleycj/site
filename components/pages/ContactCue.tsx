@@ -7,7 +7,7 @@ import { Stage } from "./PageHeader";
 export function ContactCue() {
   return (
     <Stage>
-      <section aria-labelledby="contact-cue" className="mt-10 grid gap-8 border-t border-seam pt-10 md:grid-cols-[1fr_auto] md:items-end">
+      <section aria-labelledby="contact-cue" className="contact-cue mt-10 grid gap-8 border-t border-seam pt-10 md:grid-cols-[1fr_auto] md:items-end">
         <div className="flex flex-col gap-4">
           <p className="label text-steel">{home.contactCue.kicker}</p>
           <h2 id="contact-cue" className="display chrome-text text-[clamp(2.5rem,7vw,6rem)]">

@@ -1,0 +1,749 @@
+/*
+ * Depth (docs/prompts/3d-scroll-experience.md). Everything here is scoped to :root[data-depth],
+ * the temporary flag the head script sets from ?depth=1, so the site without the flag is unchanged.
+ * DOM text stays DOM: depth comes from CSS 3D transforms, scroll-driven animations where supported
+ * (static elsewhere), and a few small client pieces (the cable, the cords, the prompter's glass).
+ * Reduced motion keeps the static depth (bevels, tilts) and drops every move.
+ */
+
+/* ======================== Experience: the rack ======================== */
+
+:root[data-depth] .cue-sheet {
+  position: relative;
+  /* Rows mid-swing project wider than the sheet; keep that inside (the rails sit in the margin). */
+  overflow-x: clip;
+  overflow-clip-margin: 24px;
+}
+@media (max-width: 767px) {
+  :root[data-depth] .cue-sheet {
+    overflow-clip-margin: 0px;
+  }
+}
+/* Rack rails with their screw holes, either side of the cue sheet. */
+:root[data-depth] .cue-sheet::before,
+:root[data-depth] .cue-sheet::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 10px;
+  background:
+    radial-gradient(circle at 50% 50%, var(--void) 0 2px, transparent 2.6px) 0 10px / 10px 22px repeat-y,
+    linear-gradient(90deg, var(--seam-strong), var(--graphite) 45%, var(--seam) 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+  pointer-events: none;
+}
+:root[data-depth] .cue-sheet::before {
+  left: -22px;
+}
+:root[data-depth] .cue-sheet::after {
+  right: -22px;
+}
+@media (max-width: 767px) {
+  :root[data-depth] .cue-sheet::before,
+  :root[data-depth] .cue-sheet::after {
+    display: none;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Each row swings down into the rack from 70°, hinged on its top edge, as it enters view. */
+    :root[data-depth] .cue-sheet {
+      perspective: 1400px;
+      perspective-origin: 50% 0%;
+    }
+    :root[data-depth] .cue-row {
+      transform-origin: 50% 0;
+      animation: rack-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+  }
+}
+@keyframes rack-in {
+  from {
+    transform: rotateX(70deg);
+    opacity: 0;
+  }
+  45% {
+    opacity: 1;
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* The signal chain's nodes as rack units: a lit top edge, a bottom face, rack ears. */
+:root[data-depth] .chain-node {
+  position: relative;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.09),
+    0 1px 0 var(--void),
+    0 8px 0 -1px var(--satin),
+    0 8px 0 0 var(--seam-strong),
+    0 26px 30px -16px rgb(0 0 0 / 0.9);
+}
+:root[data-depth] .chain-node.is-on {
+  box-shadow:
+    inset 3px 0 0 var(--ir),
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    0 1px 0 var(--void),
+    0 8px 0 -1px var(--satin),
+    0 8px 0 0 var(--seam-strong),
+    0 26px 30px -16px rgb(0 0 0 / 0.9);
+}
+:root[data-depth] .chain-node::before,
+:root[data-depth] .chain-node::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 35%, var(--steel), var(--seam-strong) 70%);
+  box-shadow: 0 0 0 1px var(--void);
+}
+:root[data-depth] .chain-node::before {
+  right: 8px;
+}
+:root[data-depth] .chain-node::after {
+  right: 8px;
+  top: auto;
+  bottom: 8px;
+}
+/* The return feed becomes a cable hanging in front of the units (drawn by SignalChain). */
+.chain-cable {
+  display: none;
+}
+@media (min-width: 768px) {
+  :root[data-depth] .chain-rig {
+    padding-bottom: 168px;
+  }
+  :root[data-depth] .chain-wire-return {
+    display: none;
+  }
+  :root[data-depth] .chain-cable {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+    z-index: 2;
+  }
+  :root[data-depth] .chain-return {
+    bottom: 0;
+    background: transparent;
+  }
+  :root[data-depth] .chain-pulse {
+    animation-name: chain-pulse-forward;
+  }
+}
+.chain-cable-line {
+  fill: none;
+  stroke: var(--steel);
+  stroke-width: 3.5px;
+  stroke-linecap: round;
+}
+.chain-cable-sheen {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.22);
+  stroke-width: 1px;
+  stroke-linecap: round;
+  transform: translateY(-1px);
+}
+.chain-cable-shadow {
+  fill: none;
+  stroke: #000;
+  stroke-width: 6px;
+  opacity: 0.55;
+  filter: blur(4px);
+}
+.chain-cable-plug {
+  fill: var(--graphite);
+  stroke: var(--seam-strong);
+}
+.chain-cable-pulse {
+  fill: var(--ir);
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* The cable hangs in front, so it slides against the units (and its shadow) as you scroll. */
+    :root[data-depth] .chain-cable-front {
+      animation: cable-parallax linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+    :root[data-depth] .chain-cable-shadow {
+      animation: cable-shadow linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+  }
+}
+@keyframes cable-parallax {
+  from {
+    transform: translateY(22px);
+  }
+  to {
+    transform: translateY(-14px);
+  }
+}
+@keyframes cable-shadow {
+  from {
+    transform: translate(6px, 30px);
+  }
+  to {
+    transform: translate(6px, 4px);
+  }
+}
+@keyframes chain-pulse-forward {
+  0% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+  55% {
+    transform: translate(92cqw, 0);
+    opacity: 1;
+  }
+  57%,
+  100% {
+    transform: translate(92cqw, 0);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chain-cable-pulse {
+    display: none;
+  }
+}
+
+/* End credits on a slight backward tilt, like a crawl seen from the audience. */
+:root[data-depth] .credits {
+  perspective: 900px;
+  perspective-origin: 50% 100%;
+}
+:root[data-depth] .credits-list {
+  transform: rotateX(20deg);
+  transform-origin: 50% 100%;
+}
+
+/* ======================== Toolkit: a patch panel you could touch ======================== */
+
+@media (min-width: 1024px) {
+  /* The panel is far taller than the screen, so its tilt pivots on the middle of the screen
+   * (below), and its parent clips the slight widening of the part nearest you. */
+  :root[data-depth] :has(> .bay) {
+    overflow-x: clip;
+    overflow-clip-margin: 12px;
+  }
+  :root[data-depth] .bay {
+    transform: perspective(2200px) rotateX(9deg);
+    transform-origin: 50% 40vh;
+    padding: 28px 28px 36px;
+    border: 1px solid var(--seam-strong);
+    background-color: var(--satin);
+    background-image: var(--brushed);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.07),
+      0 2px 0 var(--void),
+      0 14px 0 -2px var(--carbon),
+      0 40px 60px -30px rgb(0 0 0 / 0.9);
+  }
+  /* Cords are drawn in the panel's own (untilted) space, so the sticky output column steps aside. */
+  :root[data-depth] .bay-outs {
+    position: static;
+  }
+  :root[data-depth] .bay-cord {
+    stroke-linecap: round;
+  }
+  :root[data-depth] .bay .bay-cord.is-lit {
+    stroke-width: 2.25px;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (min-width: 1024px) {
+    :root[data-depth] .bay {
+      animation: bay-pivot linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+  }
+}
+/* From -50vh to 100% + 50vh over the cover range: the pivot stays on the screen's centre line. */
+@keyframes bay-pivot {
+  from {
+    transform-origin: 50% -50vh;
+  }
+  to {
+    transform-origin: 50% calc(100% + 50vh);
+  }
+}
+
+/* Bevelled sockets: a dark hole, a lit rim, a ring of metal. */
+:root[data-depth] .bay-jack {
+  width: 14px;
+  height: 14px;
+  background:
+    radial-gradient(circle at 50% 50%, #000 0 26%, #24262b 31% 40%, transparent 44%),
+    radial-gradient(circle at 34% 28%, #6d737b 0%, #2a2c31 46%, #0d0e10 72%);
+  box-shadow:
+    0 0 0 1px #000,
+    0 1px 0 1px rgb(255 255 255 / 0.06),
+    inset 0 1px 1px rgb(255 255 255 / 0.25);
+}
+:root[data-depth] .is-lit .bay-jack {
+  background:
+    radial-gradient(circle at 50% 50%, #000 0 24%, var(--ir) 30% 40%, transparent 44%),
+    radial-gradient(circle at 34% 28%, #6d737b 0%, #2a2c31 46%, #0d0e10 72%);
+  box-shadow:
+    0 0 0 1px #000,
+    0 0 10px color-mix(in srgb, var(--ir) 55%, transparent),
+    inset 0 1px 1px rgb(255 255 255 / 0.25);
+}
+
+/* ======================== About: the teleprompter's glass ======================== */
+
+.prompter-glass {
+  display: none;
+}
+:root[data-depth] .prompter-glass {
+  display: block;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1.05em;
+  height: 2.1em;
+  font-size: clamp(1.4rem, 1rem + 1.6vw, 2.4rem);
+  line-height: 1.22;
+  perspective: 520px;
+  perspective-origin: 50% 0%;
+  pointer-events: none;
+}
+/* The hood: dark lips above and below the reading line, lit on their inner edges. */
+:root[data-depth] .prompter-glass::before,
+:root[data-depth] .prompter-glass::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0.5em;
+  pointer-events: none;
+}
+:root[data-depth] .prompter-glass::before {
+  top: -0.32em;
+  background: linear-gradient(180deg, transparent, rgb(0 0 0 / 0.55));
+  border-bottom: 1px solid color-mix(in srgb, var(--steel) 35%, transparent);
+  transform: rotateX(-50deg);
+  transform-origin: 50% 100%;
+}
+:root[data-depth] .prompter-glass::after {
+  bottom: -0.32em;
+  background: linear-gradient(0deg, transparent, rgb(0 0 0 / 0.55));
+  border-top: 1px solid color-mix(in srgb, var(--steel) 25%, transparent);
+  transform: rotateX(50deg);
+  transform-origin: 50% 0%;
+}
+/* The beam splitter: a plane at 45° behind the line, carrying the monitor's mirrored image of it. */
+.prompter-pane {
+  position: absolute;
+  inset: 0;
+  transform: translateZ(-60px) rotateX(45deg);
+  transform-origin: 50% 50%;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.035), rgb(255 255 255 / 0.01) 55%, rgb(255 255 255 / 0.05));
+  border-top: 1px solid rgb(255 255 255 / 0.06);
+  border-bottom: 1px solid rgb(255 255 255 / 0.04);
+  overflow: clip;
+}
+.prompter-mirror {
+  display: block;
+  white-space: nowrap;
+  color: var(--steel);
+  opacity: 0.22;
+  transform: scaleY(-1);
+  filter: blur(0.4px);
+  transition: opacity var(--f8) linear;
+}
+.prompter-mirror:empty {
+  opacity: 0;
+}
+:root[data-theme="light"] .prompter-glass::before,
+:root[data-theme="light"] .prompter-glass::after {
+  background: none;
+}
+
+/* ======================== Contact: the slate ======================== */
+
+.slate-stick,
+.slate-board {
+  display: none;
+}
+:root[data-depth] .slate {
+  position: relative;
+  margin-top: 30px;
+}
+:root[data-depth] .slate-board,
+:root[data-depth] .slate-stick {
+  display: block;
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 22px;
+  background: repeating-linear-gradient(-55deg, var(--chrome) 0 16px, var(--void) 16px 32px);
+  box-shadow: inset 0 0 0 1px var(--void);
+  pointer-events: none;
+}
+:root[data-depth] .slate-board {
+  top: -22px;
+}
+:root[data-depth] .slate-stick {
+  top: -46px;
+  border-radius: 1px;
+  transform: rotate(-13deg);
+  transform-origin: 6px 100%;
+  transition: transform var(--f4) var(--dolly);
+}
+/* The hinge pin. */
+:root[data-depth] .slate-stick::after {
+  content: "";
+  position: absolute;
+  left: 1px;
+  bottom: -3px;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 35%, var(--chrome), var(--steel) 60%, var(--seam-strong));
+}
+:root[data-depth] .slate:active .slate-stick,
+:root[data-depth] .slate[data-clap] .slate-stick {
+  transform: rotate(0deg);
+  transition-duration: 80ms;
+  transition-timing-function: cubic-bezier(0.7, 0, 1, 0.6);
+}
+@media (forced-colors: active) {
+  .slate-stick,
+  .slate-board {
+    display: none !important;
+  }
+}
+
+/* ======================== Contact: Talkback as a shallow carousel ======================== */
+
+.brief-ghost {
+  display: none;
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  :root[data-depth] .brief {
+    overflow-x: clip;
+  }
+  :root[data-depth] .brief-panel {
+    position: relative;
+    perspective: 1600px;
+  }
+  :root[data-depth] .brief-panel > section {
+    position: relative;
+    z-index: 1;
+    padding: 28px 30px 32px;
+    margin: -28px -30px 0;
+    background: color-mix(in srgb, var(--void) 92%, transparent);
+    border: 1px solid var(--seam);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 40px 60px -40px #000;
+    transform-origin: 50% 50% -600px;
+  }
+  /* The neighbouring steps wait on the cylinder, turned away and dimmed. Purely visual. */
+  :root[data-depth] .brief-ghost {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    position: absolute;
+    top: -28px;
+    width: 46%;
+    height: min(420px, 100%);
+    padding: 20px 22px;
+    border: 1px solid var(--seam);
+    background: var(--carbon);
+    background-image: var(--brushed);
+    color: var(--steel);
+    opacity: 0.55;
+    pointer-events: none;
+    z-index: 0;
+  }
+  :root[data-depth] .brief-ghost[data-side="next"] {
+    right: -16%;
+    width: 40%;
+    transform: rotateY(-52deg) translateZ(-140px);
+    transform-origin: 100% 50%;
+  }
+  /* The step list holds the left; the previous card only shows in the turn itself. */
+  :root[data-depth] .brief-ghost[data-side="prev"] {
+    display: none;
+  }
+  :root[data-depth] .brief-ghost:empty {
+    display: none;
+  }
+}
+
+/* ======================== 404: a CRT ======================== */
+
+:root[data-depth] .crt {
+  position: relative;
+  border: 0;
+  border-radius: 22px / 34px;
+  overflow: clip;
+  background: #000;
+  box-shadow:
+    0 0 0 12px #0c0d0f,
+    0 0 0 13px var(--seam-strong),
+    0 0 0 24px #08090a,
+    0 40px 80px -30px #000;
+  margin: 24px;
+}
+/* Curved glass: the corners fall away and the picture bows outward. */
+:root[data-depth] .crt-picture {
+  transform: perspective(700px) translateZ(14px);
+  -webkit-mask-image: radial-gradient(140% 120% at 50% 50%, #000 62%, transparent 72%);
+  mask-image: radial-gradient(140% 120% at 50% 50%, #000 62%, transparent 72%);
+}
+:root[data-depth] .crt::before,
+:root[data-depth] .crt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+/* Scanlines. */
+:root[data-depth] .crt::before {
+  background: repeating-linear-gradient(0deg, rgb(0 0 0 / 0.32) 0 1px, transparent 1px 3px);
+  mix-blend-mode: multiply;
+}
+/* The glass: a soft reflection up top left and a vignette into the bezel. */
+:root[data-depth] .crt::after {
+  background:
+    radial-gradient(60% 45% at 28% 18%, rgb(255 255 255 / 0.1), transparent 70%),
+    radial-gradient(120% 120% at 50% 50%, transparent 55%, rgb(0 0 0 / 0.7) 100%);
+}
+.crt-glow {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-depth] .crt-picture {
+    animation: crt-on calc(var(--f16) + var(--f4)) var(--dolly) both;
+  }
+  /* Phosphor afterglow: the beam's line lingers and fades after the picture comes up. */
+  :root[data-depth] .crt-glow {
+    display: block;
+    position: absolute;
+    left: 10%;
+    right: 10%;
+    top: 50%;
+    height: 2px;
+    margin-top: -1px;
+    z-index: 3;
+    background: #fff;
+    box-shadow: 0 0 18px 4px rgb(255 255 255 / 0.5);
+    opacity: 0;
+    animation: crt-glow 1.8s linear var(--f12) both;
+    pointer-events: none;
+  }
+}
+@keyframes crt-on {
+  0% {
+    transform: perspective(700px) translateZ(14px) scale(0.5, 0.004);
+    filter: brightness(4);
+  }
+  35% {
+    transform: perspective(700px) translateZ(14px) scale(1, 0.004);
+    filter: brightness(3);
+  }
+  70% {
+    transform: perspective(700px) translateZ(14px) scale(1, 1);
+    filter: brightness(1.4);
+  }
+  100% {
+    transform: perspective(700px) translateZ(14px);
+    filter: none;
+  }
+}
+@keyframes crt-glow {
+  0% {
+    opacity: 0.55;
+    transform: scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(0.3);
+  }
+}
+
+/* ======================== Pacing: every set rises into place ======================== */
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* The next set waits lower, further back and dimmed in the bottom of the screen. */
+    :root[data-depth] :is(.chain, .credits, .contact-cue, .next-cue, #open-source) {
+      transform-origin: 50% 0;
+      animation: set-arrive linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 75%;
+    }
+    /* The next page's title is flown in from the grid above, with its cue far behind it. */
+    :root[data-depth] .next-cue-title {
+      animation: fly-in linear both;
+      animation-timeline: view();
+      /* entry, not cover: the next cue sits at the foot of the page and must finish its move there. */
+      animation-range: entry 10% entry 100%;
+      transform-origin: 50% 0;
+    }
+    :root[data-depth] .next-cue-ghost {
+      animation: ghost-drift linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+  }
+}
+@keyframes set-arrive {
+  from {
+    transform: perspective(1400px) translate3d(0, 7vh, -240px) rotateX(9deg);
+    opacity: 0.45;
+  }
+}
+@keyframes fly-in {
+  from {
+    transform: perspective(900px) translateY(-90px) rotateX(-38deg);
+    opacity: 0;
+  }
+  60% {
+    opacity: 1;
+  }
+}
+@keyframes ghost-drift {
+  from {
+    transform: perspective(900px) translate3d(0, 60px, -320px);
+  }
+  to {
+    transform: perspective(900px) translate3d(0, -40px, -320px);
+  }
+}
+.next-cue-ghost {
+  display: none;
+}
+:root[data-depth] .next-cue {
+  position: relative;
+  isolation: isolate;
+}
+:root[data-depth] .next-cue-ghost {
+  display: block;
+  position: absolute;
+  z-index: -1;
+  right: 4%;
+  bottom: -10px;
+  font-family: var(--font-display);
+  font-weight: 820;
+  font-stretch: 125%;
+  font-size: clamp(6rem, 22vw, 18rem);
+  line-height: 0.8;
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--steel) 45%, transparent);
+  transform: perspective(900px) translateZ(-320px);
+  pointer-events: none;
+  user-select: none;
+}
+/* ======================== Pacing: the programme timecode on the right edge ======================== */
+
+.scrubber {
+  display: none;
+}
+@media (min-width: 75rem) and (hover: hover) and (pointer: fine) {
+  :root[data-depth] .scrubber {
+    display: block;
+    position: fixed;
+    z-index: 30;
+    right: 10px;
+    top: 14vh;
+    bottom: 14vh;
+    width: 12px;
+    pointer-events: none;
+  }
+  :root[data-depth] .scrubber-mark::before {
+    content: "";
+    position: absolute;
+    right: -4px;
+    top: -8px;
+    width: 22px;
+    height: 17px;
+  }
+  :root[data-depth]:has(dialog[open]) .scrubber {
+    display: none;
+  }
+}
+.scrubber-track {
+  position: absolute;
+  right: 5px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--seam-strong);
+}
+.scrubber-fill {
+  position: absolute;
+  right: 5px;
+  top: 0;
+  width: 1px;
+  height: 100%;
+  background: var(--steel);
+  transform-origin: 50% 0;
+  transform: scaleY(var(--p, 0));
+}
+.scrubber-mark {
+  position: absolute;
+  right: 0;
+  width: 11px;
+  height: 1px;
+  background: var(--steel);
+  pointer-events: auto;
+  cursor: pointer;
+}
+.scrubber-mark > span {
+  position: absolute;
+  right: 18px;
+  top: -6px;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--steel);
+  opacity: 0;
+  transition: opacity var(--f4) linear;
+}
+.scrubber-mark:hover > span {
+  opacity: 1;
+}
+.scrubber-mark[data-on] {
+  background: var(--chrome);
+}
+.scrubber-head {
+  position: absolute;
+  right: 2px;
+  top: 0;
+  width: 7px;
+  height: 7px;
+  margin-top: -3px;
+  background: var(--chrome);
+  transform: translateY(var(--y, 0px)) rotate(45deg);
+}
+.scrubber-tc {
+  position: absolute;
+  right: 0;
+  top: -26px;
+  writing-mode: vertical-rl;
+  transform: translateY(calc(var(--y, 0px) + 30px)) rotate(180deg);
+  transform-origin: 50% 0;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  color: var(--silver);
+}

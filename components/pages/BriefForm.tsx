@@ -22,9 +22,21 @@ import {
 } from "@/lib/brief";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
+import { EASE_CSS, FRAME } from "@/lib/motion";
+import { depthOn } from "@/lib/theme";
 
 const KEY = "talkback-brief";
 type Status = "editing" | "sending" | "done" | "fallback" | "error";
+
+/**
+ * 3D prototype: the steps sit on a shallow carousel, and a change of step turns it by one card
+ * (the section swings in about an axis behind it, from the side it's coming from). Visual only:
+ * the DOM, the focus order and the live region are the same as without it.
+ */
+function turn(el: Element | null | undefined, dir: number) {
+  if (!el || !dir || !depthOn() || !matchMedia("(min-width: 1024px) and (prefers-reduced-motion: no-preference)").matches) return;
+  el.animate([{ transform: `rotateY(${dir * 34}deg)`, opacity: 0.15 }, { transform: "none", opacity: 1 }], { duration: 12 * FRAME, easing: EASE_CSS.dolly });
+}
 
 const kb = (n: number) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`);
 
@@ -79,8 +91,10 @@ export function BriefForm() {
   // Only on a real change of step or outcome (dev mode runs effects twice; this stays idempotent).
   useEffect(() => {
     if (shown.current.step === step && shown.current.status === status) return;
+    const dir = Math.sign(step - shown.current.step);
     shown.current = { step, status };
     heading.current?.focus({ preventScroll: true });
+    turn(heading.current?.closest("section"), dir);
     heading.current?.closest("section")?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }, [step, status]);
 
@@ -276,6 +290,22 @@ export function BriefForm() {
         <p className="sr-only" aria-live="polite">
           {copy.steps[step].cue} {copy.steps[step].label}
         </p>
+        <span aria-hidden="true" className="brief-ghost" data-side="prev">
+          {step > 0 ? (
+            <>
+              <span className="label">{copy.steps[step - 1].cue}</span>
+              <span className="label-lg text-silver">{copy.steps[step - 1].label}</span>
+            </>
+          ) : null}
+        </span>
+        <span aria-hidden="true" className="brief-ghost" data-side="next">
+          {step < copy.steps.length - 1 ? (
+            <>
+              <span className="label">{copy.steps[step + 1].cue}</span>
+              <span className="label-lg text-silver">{copy.steps[step + 1].label}</span>
+            </>
+          ) : null}
+        </span>
         {/* A field people never see. Bots fill it in. */}
         <div aria-hidden="true" className="brief-hp">
           <label htmlFor="f-website">Website</label>
