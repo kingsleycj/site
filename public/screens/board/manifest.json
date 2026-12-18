@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-18",
-  "note": "Captured 2026-12-18 with Playwright 1.63 (Chromium 1243). Desktop frames 1440x900 viewport at 2x, saved 1600 wide; mobile 390x844 at 2x, saved 780 wide. frame = one viewport per scroll step from the top (index 00 is the first screen); full = the whole page; artifact = a real public page for a project with no site of its own. pick = one of the visually strongest frames; lead clusters and the reel's live feed with these. Excluded on purpose: HarmonyKloud frames showing product UI or a named testimonial; HumStage home full page (scroll-driven, renders empty); Imago footer-only frames; HarmonyKloud pages with product UI or client names (billing, scheduling, authorization, documentation, receivables, clinicals, reporting, telehealth, partners). Alt text is not written yet. DojoPay was retired from the site on 2026-12-18 at the owner's request; its captures were removed.",
+  "note": "Captured 2026-12-18 with Playwright 1.63 (Chromium 1243). Desktop frames 1440x900 viewport at 2x, saved 1600 wide; mobile 390x844 at 2x, saved 780 wide. frame = one viewport per scroll step from the top (index 00 is the first screen); full = the whole page; artifact = a real public page for a project with no site of its own. pick = one of the visually strongest frames; lead clusters and the reel's live feed with these. Excluded on purpose: HarmonyKloud frames showing product UI or a named testimonial; HumStage home full page (scroll-driven, renders empty); Imago footer-only frames; HarmonyKloud pages with product UI or client names (billing, scheduling, authorization, documentation, receivables, clinicals, reporting, telehealth, partners). Alt text is not written yet. DojoPay was retired from the site on 2026-12-18 at the owner's request; its captures were removed. MktPulz is not deployed: its captures come from a local build of the app with its sample content loaded (every note and calendar entry is marked sample), so they carry no url.",
   "projects": {
     "humstage": {
       "site": "https://humstage.app",
@@ -1642,6 +1642,340 @@
           "index": 0,
           "width": 1600,
           "height": 1000
+        }
+      ]
+    },
+    "mktpulz": {
+      "site": "",
+      "items": [
+        {
+          "file": "/screens/board/mktpulz/home-desktop-dark-00.webp",
+          "page": "home",
+          "url": "",
+          "device": "desktop",
+          "scheme": "dark",
+          "kind": "frame",
+          "index": 0,
+          "pick": true,
+          "width": 1600,
+          "height": 1000
+        },
+        {
+          "file": "/screens/board/mktpulz/home-desktop-dark-01.webp",
+          "page": "home",
+          "url": "",
+          "device": "desktop",
+          "scheme": "dark",
+          "kind": "frame",
+          "index": 1,
+          "pick": true,
+          "width": 1600,
+          "height": 1000
+        },
+        {
+          "file": "/screens/board/mktpulz/home-desktop-dark-02.webp",
+          "page": "home",
+          "url": "",
+          "device": "desktop",
+          "scheme": "dark",
+          "kind": "frame",
+          "index": 2,
+          "width": 1600,
+          "height": 1000
+        },
+        {
+          "file": "/screens/board/mktpulz/home-desktop-dark-03.webp",
+          "page": "home",
+          "url": "",
+          "device": "desktop",
+          "scheme": "dark",
+          "kind": "frame",
+          "index": 3,
+          "pick": true,
+          "width": 1600,
+          "height": 1000
+        },
+        {
+          "file": "/screens/board/mktpulz/home-desktop-dark-04.webp",
+          "page": "home",
+          "url": "",
+          "device": "desktop",
+          "scheme": "dark",
+          "kind": "frame",
+          "index": 4,
+          "width": 1600,
+          "height": 1000
+        },
+        {
+          "file": "/screens/board/mktpulz/home-desktop-dark-full.webp",
+          "page": "home",
+          "url": "",
+          "device": "desktop",
+          "scheme": "dark",
+          "kind": "full",
+          "index": 0,
+          "width": 1200,
+          "height": 3136
+        },
+        {
+          "file": "/screens/board/mktpulz/pricing-desktop-dark-00.webp",
+          "page": "pricing",
+          "url": "",
+          "device": "desktop",
+          "scheme": "dark",
+          "kind": "frame",
+          "index": 0,
+          "pick": true,
+          "width": 1600,
+          "height": 1000
+        },
+        {
+          "file": "/screens/board/mktpulz/pricing-desktop-dark-01.webp",
+          "page": "pricing",
+          "url": "",
+          "device": "desktop",
+          "scheme": "dark",
+          "kind": "frame",
+          "index": 1,
+          "width": 1600,
+          "height": 1000
+        },
+        {
+          "file": "/screens/board/mktpulz/pricing-desktop-dark-02.webp",
+          "page": "pricing",
+          "url": "",
+          "device": "desktop",
+          "scheme": "dark",
+          "kind": "frame",
+          "index": 2,
+          "width": 1600,
+          "height": 1000
+        },
+        {
+          "file": "/screens/board/mktpulz/research-desktop-dark-00.webp",
+          "page": "research",
+          "url": "",
+          "device": "desktop",
+          "scheme": "dark",
+          "kind": "frame",
+          "index": 0,
+          "pick": true,
+          "width": 1600,
+          "height": 1000
+        },
+        {
+          "file": "/screens/board/mktpulz/research-desktop-dark-01.webp",
+          "page": "research",
+          "url": "",
+          "device": "desktop",
+          "scheme": "dark",
+          "kind": "frame",
+          "index": 1,
+          "width": 1600,
+          "height": 1000
+        },
+        {
+          "file": "/screens/board/mktpulz/article-desktop-dark-00.webp",
+          "page": "article",
+          "url": "",
+          "device": "desktop",
+          "scheme": "dark",
+          "kind": "frame",
+          "index": 0,
+          "pick": true,
+          "width": 1600,
+          "height": 1000
+        },
+        {
+          "file": "/screens/board/mktpulz/article-desktop-dark-01.webp",
+          "page": "article",
+          "url": "",
+          "device": "desktop",
+          "scheme": "dark",
+          "kind": "frame",
+          "index": 1,
+          "width": 1600,
+          "height": 1000
+        },
+        {
+          "file": "/screens/board/mktpulz/article-desktop-dark-full.webp",
+          "page": "article",
+          "url": "",
+          "device": "desktop",
+          "scheme": "dark",
+          "kind": "full",
+          "index": 0,
+          "width": 1200,
+          "height": 1535
+        },
+        {
+          "file": "/screens/board/mktpulz/calendar-desktop-dark-00.webp",
+          "page": "calendar",
+          "url": "",
+          "device": "desktop",
+          "scheme": "dark",
+          "kind": "frame",
+          "index": 0,
+          "pick": true,
+          "width": 1600,
+          "height": 1000
+        },
+        {
+          "file": "/screens/board/mktpulz/calendar-desktop-dark-01.webp",
+          "page": "calendar",
+          "url": "",
+          "device": "desktop",
+          "scheme": "dark",
+          "kind": "frame",
+          "index": 1,
+          "width": 1600,
+          "height": 1000
+        },
+        {
+          "file": "/screens/board/mktpulz/markets-desktop-dark-00.webp",
+          "page": "markets",
+          "url": "",
+          "device": "desktop",
+          "scheme": "dark",
+          "kind": "frame",
+          "index": 0,
+          "width": 1600,
+          "height": 1000
+        },
+        {
+          "file": "/screens/board/mktpulz/markets-desktop-dark-01.webp",
+          "page": "markets",
+          "url": "",
+          "device": "desktop",
+          "scheme": "dark",
+          "kind": "frame",
+          "index": 1,
+          "width": 1600,
+          "height": 1000
+        },
+        {
+          "file": "/screens/board/mktpulz/signup-desktop-dark-00.webp",
+          "page": "signup",
+          "url": "",
+          "device": "desktop",
+          "scheme": "dark",
+          "kind": "frame",
+          "index": 0,
+          "width": 1600,
+          "height": 1000
+        },
+        {
+          "file": "/screens/board/mktpulz/about-desktop-dark-00.webp",
+          "page": "about",
+          "url": "",
+          "device": "desktop",
+          "scheme": "dark",
+          "kind": "frame",
+          "index": 0,
+          "width": 1600,
+          "height": 1000
+        },
+        {
+          "file": "/screens/board/mktpulz/home-desktop-light-00.webp",
+          "page": "home",
+          "url": "",
+          "device": "desktop",
+          "scheme": "light",
+          "kind": "frame",
+          "index": 0,
+          "pick": true,
+          "width": 1600,
+          "height": 1000
+        },
+        {
+          "file": "/screens/board/mktpulz/home-mobile-00.webp",
+          "page": "home",
+          "url": "",
+          "device": "mobile",
+          "scheme": "dark",
+          "kind": "frame",
+          "index": 0,
+          "pick": true,
+          "width": 780,
+          "height": 1688
+        },
+        {
+          "file": "/screens/board/mktpulz/home-mobile-01.webp",
+          "page": "home",
+          "url": "",
+          "device": "mobile",
+          "scheme": "dark",
+          "kind": "frame",
+          "index": 1,
+          "width": 780,
+          "height": 1688
+        },
+        {
+          "file": "/screens/board/mktpulz/home-mobile-02.webp",
+          "page": "home",
+          "url": "",
+          "device": "mobile",
+          "scheme": "dark",
+          "kind": "frame",
+          "index": 2,
+          "width": 780,
+          "height": 1688
+        },
+        {
+          "file": "/screens/board/mktpulz/home-mobile-03.webp",
+          "page": "home",
+          "url": "",
+          "device": "mobile",
+          "scheme": "dark",
+          "kind": "frame",
+          "index": 3,
+          "width": 780,
+          "height": 1688
+        },
+        {
+          "file": "/screens/board/mktpulz/pricing-mobile-00.webp",
+          "page": "pricing",
+          "url": "",
+          "device": "mobile",
+          "scheme": "dark",
+          "kind": "frame",
+          "index": 0,
+          "width": 780,
+          "height": 1688
+        },
+        {
+          "file": "/screens/board/mktpulz/pricing-mobile-01.webp",
+          "page": "pricing",
+          "url": "",
+          "device": "mobile",
+          "scheme": "dark",
+          "kind": "frame",
+          "index": 1,
+          "pick": true,
+          "width": 780,
+          "height": 1688
+        },
+        {
+          "file": "/screens/board/mktpulz/research-mobile-00.webp",
+          "page": "research",
+          "url": "",
+          "device": "mobile",
+          "scheme": "dark",
+          "kind": "frame",
+          "index": 0,
+          "width": 780,
+          "height": 1688
+        },
+        {
+          "file": "/screens/board/mktpulz/calendar-mobile-00.webp",
+          "page": "calendar",
+          "url": "",
+          "device": "mobile",
+          "scheme": "dark",
+          "kind": "frame",
+          "index": 0,
+          "width": 780,
+          "height": 1688
         }
       ]
     },

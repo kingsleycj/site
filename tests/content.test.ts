@@ -125,7 +125,9 @@ test("every project has an honest status, a note and somewhere to go", () => {
     assert.ok(p.status.label.length > 0, `${p.slug}: label`);
     assert.ok(p.status.note.length > 20, `${p.slug}: note`);
     const hasLink = p.links.length > 0 || (p.early ?? []).some((e) => e.href);
-    assert.ok(hasLink, `${p.slug}: link`);
+    // A project that isn't deployed has nowhere to go yet; its note has to say so.
+    const unreleased = p.status.kind === "building" && /not deployed/i.test(p.status.note);
+    assert.ok(hasLink || unreleased, `${p.slug}: link`);
     if (!p.early) {
       const s = p.story;
       assert.ok(s.problem.length && s.hardPart.length && s.built.length && s.standing.length, `${p.slug}: story`);

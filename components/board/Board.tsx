@@ -10,6 +10,7 @@ import { canUseGL, cssVar, dpr as getDpr, onFrame, rgb, wake } from "@/lib/gl";
 import type { BoardRenderer, DrawTile } from "@/lib/gl/board";
 import { damp, dolly, FRAME } from "@/lib/motion";
 import { take as takeSound, tick } from "@/lib/sound";
+import { depthOn } from "@/lib/theme";
 import { cn } from "@/lib/cn";
 import { Icon } from "@/components/ui/Icon";
 import { StatusDot } from "@/components/ui/Status";
@@ -18,6 +19,13 @@ import { BoardList } from "./BoardList";
 import { Minimap, type MinimapHandle } from "./Minimap";
 
 const Z_MAX = 2.4;
+/** 3D prototype: zoomed out past about 0.4, the world tilts up like a lit table of contact sheets. */
+const TILT_MAX = (35 * Math.PI) / 180;
+const TILT_FLIGHT = (14 * Math.PI) / 180;
+const smooth = (a: number, b: number, x: number) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
 const blockKey = (b: Block) => (b.kind === "plate" ? `plate:${b.slug}` : `card:${b.slug}:${b.card?.name ?? ""}`);
 const mod = (a: number, n: number) => ((a % n) + n) % n;
 
@@ -47,7 +55,12 @@ export function Board({ data, initial, stories }: { data: BoardData; initial: st
 
   const cam = useRef<Cam>({ x: 0, y: 0, z: 1 });
   const vel = useRef({ x: 0, y: 0 });
-  const flight = useRef<null | { from: Cam; to: Cam; start: number; dur: number }>(null);
+  const flight = useRef<null | { from: Cam; to: Cam; start: number; dur: number; arc: number }>(null);
+  // 3D prototype state: is it on, the current tilt (radians) and how lit the table is (0..1).
+  const deep = useRef(false);
+  const tilt = useRef(0);
+  const lit = useRef(0);
+  const arcNow = useRef(0);
   const bulge = useRef(0.026);
   const renderer = useRef<BoardRenderer | null>(null);
   const domEls = useRef(new Map<string, HTMLElement>());
@@ -62,13 +75,29 @@ export function Board({ data, initial, stories }: { data: BoardData; initial: st
 
   const meta = data.meta[current];
   const size = () => ({ vw: window.innerWidth, vh: window.innerHeight });
+  /** Perspective distance for the tilted world, shared by the shader and the DOM layer. */
+  const persp = () => 1.15 * Math.max(700, window.innerHeight);
+  /** Screen point → flat offset from the screen centre, undoing the tilt (identity when flat). */
+  const unproject = useCallback((sx: number, sy: number) => {
+    const { vw, vh } = size();
+    const x0 = sx - vw / 2;
+    const y0 = sy - vh / 2;
+    const th = tilt.current;
+    if (th < 1e-4) return { x: x0, y: y0 };
+    const P = persp();
+    const cos = Math.cos(th);
+    const sin = Math.sin(th);
+    const y = (y0 * P) / Math.max(P * 0.05, P * cos + y0 * sin);
+    return { x: (x0 * (P - y * sin)) / P, y };
+  }, []);
   const homeZoom = useCallback(() => {
     const { vw } = size();
     return Math.min(1.4, (vw * (vw < 768 ? 0.9 : 0.56)) / (2 * 400 + 12));
   }, []);
   const fitZoom = useCallback(() => {
     const { vw, vh } = size();
-    return Math.min(vw / world.w, vh / world.h) * 0.94;
+    // Tilted, the far rows recede and the near ones come forward, so the table can sit closer.
+    return Math.min(vw / world.w, vh / world.h) * (deep.current ? 1.22 : 0.94);
   }, [world]);
   const zMin = useCallback(() => fitZoom() * 0.9, [fitZoom]);
 
@@ -78,6 +107,7 @@ export function Board({ data, initial, stories }: { data: BoardData; initial: st
     dialog.current?.showModal();
     dialog.current?.focus(); // the dialog itself, not the first tile button
     mountedAt.current = performance.now();
+    deep.current = depthOn();
     const wantList = new URLSearchParams(location.search).get("view") === "list";
     const c = byslug.get(initial) ?? world.clusters[0];
     cam.current = { x: c.cx, y: c.cy, z: homeZoom() };
@@ -126,7 +156,11 @@ export function Board({ data, initial, stories }: { data: BoardData; initial: st
         z: Math.max(zMin(), Math.min(Z_MAX, to.z)),
       };
       vel.current = { x: 0, y: 0 };
-      flight.current = { from, to: target, start: performance.now(), dur: frames * FRAME };
+      // Long flights arc: the camera rises mid-flight and settles (3D prototype only).
+      const { vw } = size();
+      const travel = Math.hypot(target.x - from.x, target.y - from.y) * Math.min(from.z, target.z);
+      const arc = deep.current ? Math.min(1, Math.max(0, (travel - vw * 0.5) / (vw * 1.2))) : 0;
+      flight.current = { from, to: target, start: performance.now(), dur: frames * FRAME, arc };
       wake();
     },
     [world, zMin],
@@ -206,11 +240,11 @@ export function Board({ data, initial, stories }: { data: BoardData; initial: st
 
   const toWorld = useCallback(
     (sx: number, sy: number) => {
-      const { vw, vh } = size();
       const c = cam.current;
-      return { x: c.x + (sx - vw / 2) / c.z, y: c.y + (sy - vh / 2) / c.z };
+      const u = unproject(sx, sy);
+      return { x: c.x + u.x / c.z, y: c.y + u.y / c.z };
     },
-    [],
+    [unproject],
   );
   const tileAt = useCallback(
     (sx: number, sy: number) => {
@@ -271,10 +305,15 @@ export function Board({ data, initial, stories }: { data: BoardData; initial: st
       if (f) {
         const t = Math.min(1, (now - f.start) / f.dur);
         const e = dolly(t);
+        const arc = f.arc * Math.sin(Math.PI * e);
+        arcNow.current = arc;
         c.x = f.from.x + (f.to.x - f.from.x) * e;
         c.y = f.from.y + (f.to.y - f.from.y) * e;
-        c.z = Math.exp(Math.log(f.from.z) + (Math.log(f.to.z) - Math.log(f.from.z)) * e);
-        if (t >= 1) flight.current = null;
+        c.z = Math.exp(Math.log(f.from.z) + (Math.log(f.to.z) - Math.log(f.from.z)) * e + Math.log(1 - 0.45 * arc));
+        if (t >= 1) {
+          flight.current = null;
+          arcNow.current = 0;
+        }
         moving = true;
       } else if (!gesture.current && (Math.abs(v.x) > 2 || Math.abs(v.y) > 2) && !infoRef.current) {
         c.x += (v.x * dt) / 1000;
@@ -295,20 +334,46 @@ export function Board({ data, initial, stories }: { data: BoardData; initial: st
       if (Math.abs(nb - bulge.current) > 0.0002) moving = true;
       bulge.current = nb;
 
+      // The tilt follows the zoom (critically damped), plus a lift while a long flight arcs.
+      if (deep.current) {
+        const max = vw < 768 ? TILT_MAX * 0.75 : TILT_MAX;
+        const goal = max * smooth(0.42, 0.26, c.z) + TILT_FLIGHT * arcNow.current;
+        const nt = tilt.current + (goal - tilt.current) * damp(0.14, dt);
+        if (Math.abs(nt - tilt.current) > 1e-4) moving = true;
+        tilt.current = Math.abs(nt - goal) < 1e-4 ? goal : nt;
+        lit.current = Math.min(1, tilt.current / (TILT_MAX * 0.6));
+      }
+      const th = tilt.current;
+      const P = persp();
+      const cos = Math.cos(th);
+      const sin = Math.sin(th);
+      // What the tilted camera can see, as flat offsets from the screen centre.
       const m = 0.22;
+      const unY = (sy: number) => (sy * P) / Math.max(P * 0.05, P * cos + sy * sin);
+      const yTop = unY(-vh * (0.5 + m));
+      const yBot = unY(vh * (0.5 + m));
+      const xHalf = (vw * (0.5 + m) * (P - yTop * sin)) / P;
       const list: (DrawTile & { d: number })[] = [];
       for (const t of world.tiles) {
         const dx = wrap(t.x + t.w / 2 - c.x, world.w);
         const dy = wrap(t.y + t.h / 2 - c.y, world.h);
         const sw = t.w * c.z;
         const sh = t.h * c.z;
-        const sx = vw / 2 + dx * c.z - sw / 2;
-        const sy = vh / 2 + dy * c.z - sh / 2;
-        if (sx > vw * (1 + m) || sx + sw < -vw * m || sy > vh * (1 + m) || sy + sh < -vh * m) continue;
-        list.push({ id: t.id, x: sx, y: sy, w: sw, h: sh, srcs: t.frame.srcs, delay: ripple(t), d: Math.hypot(dx, dy) });
+        const cx = dx * c.z;
+        const cy = dy * c.z;
+        if (cx - sw / 2 > xHalf || cx + sw / 2 < -xHalf || cy - sh / 2 > yBot || cy + sh / 2 < yTop) continue;
+        const ps = th > 1e-4 ? P / (P - cy * sin) : 1;
+        list.push({ id: t.id, x: vw / 2 + cx - sw / 2, y: vh / 2 + cy - sh / 2, w: sw, h: sh, srcs: t.frame.srcs, delay: ripple(t), d: Math.hypot(dx, dy), ps });
       }
       list.sort((a, b) => a.d - b.d);
-      const animating = renderer.current?.frame(list, { vw, vh, dpr: getDpr(), bulge: bulge.current, dim: infoRef.current ? 0.55 : 0, base: baseColor }) ?? false;
+      const depth = deep.current ? { tilt: th, persp: P, lit: lit.current } : undefined;
+      const animating = renderer.current?.frame(list, { vw, vh, dpr: getDpr(), bulge: bulge.current, dim: infoRef.current ? 0.55 : 0, base: baseColor, depth }) ?? false;
+      /** A DOM element at flat offset (x, y) from the centre, lifted off the table by `lift` px. */
+      const place = (x: number, y: number, s: number, lift = 0) =>
+        th > 1e-4 || lift
+          ? `translate(${vw / 2}px, ${vh / 2}px) perspective(${P}px) rotateX(${th}rad) translate3d(${x}px, ${y}px, ${lift}px) scale(${s})`
+          : `translate3d(${vw / 2 + x}px, ${vh / 2 + y}px, 0) scale(${s})`;
+      const reach = th > 1e-4 ? 1.9 : 1.3;
 
       // DOM layer: plates, cards and the current cluster's focus buttons follow the camera.
       // Zoomed out, a plate rises above its cluster and grows to the cluster's width so it stays
@@ -330,8 +395,9 @@ export function Board({ data, initial, stories }: { data: BoardData; initial: st
         }
         const dx = wrap(wx - c.x, world.w);
         const dy = wrap(wy - c.y, world.h);
-        el.style.transform = `translate3d(${vw / 2 + dx * c.z}px, ${vh / 2 + dy * c.z}px, 0) scale(${s})`;
-        el.style.visibility = Math.abs(dx * c.z) > vw * 1.3 || Math.abs(dy * c.z) > vh * 1.3 ? "hidden" : "visible";
+        // Plates float above the table when it tilts, so they shift against the tiles as you move.
+        el.style.transform = place(dx * c.z, dy * c.z, s, b.kind === "plate" ? 70 * lit.current : 0);
+        el.style.visibility = Math.abs(dx * c.z) > vw * reach || Math.abs(dy * c.z) > vh * reach ? "hidden" : "visible";
       }
       for (const t of world.tiles) {
         if (t.slug !== currentRef.current) continue;
@@ -339,7 +405,7 @@ export function Board({ data, initial, stories }: { data: BoardData; initial: st
         if (!el) continue;
         const dx = wrap(t.x - c.x, world.w);
         const dy = wrap(t.y - c.y, world.h);
-        el.style.transform = `translate3d(${vw / 2 + dx * c.z}px, ${vh / 2 + dy * c.z}px, 0)`;
+        el.style.transform = place(dx * c.z, dy * c.z, 1);
         el.style.width = `${t.w * c.z}px`;
         el.style.height = `${t.h * c.z}px`;
       }
@@ -414,10 +480,10 @@ export function Board({ data, initial, stories }: { data: BoardData; initial: st
       if (e.ctrlKey || e.metaKey) {
         const p = toWorld(e.clientX, e.clientY);
         const nz = Math.max(zMin(), Math.min(Z_MAX, c.z * Math.exp(-e.deltaY * k * 0.0025)));
-        const { vw, vh } = size();
+        const u = unproject(e.clientX, e.clientY);
         c.z = nz;
-        c.x = p.x - (e.clientX - vw / 2) / nz;
-        c.y = p.y - (e.clientY - vh / 2) / nz;
+        c.x = p.x - u.x / nz;
+        c.y = p.y - u.y / nz;
       } else {
         c.x += (e.deltaX * k) / c.z;
         c.y += (e.deltaY * k) / c.z;
@@ -427,7 +493,7 @@ export function Board({ data, initial, stories }: { data: BoardData; initial: st
     };
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);
-  }, [mode, toWorld, zMin]);
+  }, [mode, toWorld, unproject, zMin]);
 
   const onPointerDown = (e: React.PointerEvent) => {
     if (infoRef.current || e.button > 0) return;
@@ -456,16 +522,19 @@ export function Board({ data, initial, stories }: { data: BoardData; initial: st
       const my = (a.y + b.y) / 2;
       const p = toWorld(g.pinch.mx, g.pinch.my);
       const nz = Math.max(zMin(), Math.min(Z_MAX, (c.z * d) / g.pinch.d));
-      const { vw, vh } = size();
+      const u = unproject(mx, my);
       c.z = nz;
-      c.x = p.x - (mx - vw / 2) / nz;
-      c.y = p.y - (my - vh / 2) / nz;
+      c.x = p.x - u.x / nz;
+      c.y = p.y - u.y / nz;
       g.pinch = { d, mx, my };
     } else {
       const dx = e.clientX - prev.x;
       const dy = e.clientY - prev.y;
-      c.x -= dx / c.z;
-      c.y -= dy / c.z;
+      // The grabbed point stays under the finger, tilted or not.
+      const a = unproject(prev.x, prev.y);
+      const b = unproject(e.clientX, e.clientY);
+      c.x -= (b.x - a.x) / c.z;
+      c.y -= (b.y - a.y) / c.z;
       g.moved += Math.abs(dx) + Math.abs(dy);
       const now = performance.now();
       g.samples.push({ x: e.clientX, y: e.clientY, t: now });
@@ -725,9 +794,11 @@ export function Board({ data, initial, stories }: { data: BoardData; initial: st
               {c.frames.map((f, i) => (
                 <li key={i}>
                   {f.alt}{" "}
-                  <a href={f.url} target="_blank" rel="noopener" tabIndex={-1}>
-                    {copy.liveSite} ({ui.external})
-                  </a>
+                  {f.url ? (
+                    <a href={f.url} target="_blank" rel="noopener" tabIndex={-1}>
+                      {copy.liveSite} ({ui.external})
+                    </a>
+                  ) : null}
                 </li>
               ))}
             </ul>

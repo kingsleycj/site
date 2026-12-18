@@ -26,3 +26,8 @@ Things learned the hard way:
 - HumStage and DETECK ignore `prefers-color-scheme`. They have one look, so they get one set of captures.
 - HarmonyKloud: public marketing site only. Leave out any frame that shows product UI or names a person (desktop frames 02, 03, 07 and mobile frame 03 on the 2026-12-18 layout). Re-check the frame numbers by eye after every capture; they move when the site changes.
 - Basescan sits behind a bot check and can't be captured headless.
+- MktPulz isn't deployed. Its captures come from a local build on port 3400, with sample content loaded through its `db:sample` script for a signed-up account. Before capturing:
+  - click "Only what's needed" on the cookie banner;
+  - hide `nextjs-portal`, Next's dev badge;
+  - skip the pages that are only empty states (courses, events, videos, booking).
+

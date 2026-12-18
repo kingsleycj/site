@@ -87,6 +87,17 @@ The reel already plays automatic scroll-through loops for HumStage, DETECK, Vibe
 
 Drop them into `public/video/<slug>.mp4` and `.webm` (960×600, 25 fps, under 1.5 MB each) and they replace the scroll-throughs.
 
+## MktPulz, added 2026-12-18: three things to confirm
+
+- **Who it's for.** The role line says "Sole engineer", because you're the only author in its history. Its records mention an owner and counsel. If it's client work (through TekAIDA or otherwise) or your own company, say which and I'll write the role the way VibeCraft's is written.
+- **Showing it before launch.** It isn't deployed, so it has no link. Its status reads "Building · Not launched". The content test now lets a building project go without a link only when its note says it isn't deployed. The screens and the loop come from a local build with its sample content loaded, and every note and calendar entry in them is marked as a sample. A few frames show the Premium price. If that price isn't final, I'll swap those frames out.
+- **When it goes live:**
+  - add a `live` link in `content/projects.ts`;
+  - recapture from the live site.
+
+  Its manifest entries carry an empty `url` for now, and the board's hidden "live site" link is skipped for frames without one.
+- SupaHeroz and Hotshots are paused, as you asked.
+
 ## Adding a project later
 
 You said more projects are on the way. For each one: add it to `content/projects.ts` (the reel order is the array order), capture its site with `docs/capture/` and add its files to the manifest, write alt text and a cluster in `content/screens.ts`, and optionally record a loop into `public/video/` and `content/videos.ts`. `npm run check` will catch a missing alt, a stack item without a tool id, or a cluster file that doesn't exist.
@@ -101,3 +112,20 @@ You said more projects are on the way. For each one: add it to `content/projects
 - Unknown `/work/<slug>` URLs return a real 404. Under Cache Components, `notFound()` inside the Suspense boundary still answered 200, so a rewrite in `next.config.ts` sends any slug outside the list to a missing path.
 - Next.js went from 16.4.2 to 16.5.3. 16.4.x has seven moderate advisories, mostly cache leaks and poisoning under Cache Components, which this site uses.
 - `next dev` added an "upgrade reminders" block to `AGENTS.md` telling agents to follow the CLI's instructions. I removed it and set `experimental.agentUpgrade: false`.
+
+## Colour reveal (2026-12-18)
+
+The portrait now turns from the projection into the colour photograph and back, as `docs/prompts/portrait-colour-reveal.md` asked: 60f up, 7 s held, 72f back, 12 s at rest. Hover or focus on the portrait or the name brings it up at once, and the Colour control holds it. Keyframe sheets for both house-lights themes, the phone fallback, the registration and reduced motion are in `/tmp/pw/colour/review/` (outside the repo, like the other Playwright output). Have a look before you call it done. Where I departed from the prompt, and why:
+
+- **The grade has a shoulder.** `colour.webp` follows the projection's tone curve (the black-and-white cut-out's luma is the colour photo's luma to the power 1.16), but with a soft shoulder above 0.72 instead of the hard clip, so the forehead keeps its texture in colour. Its edge pixels take their colour from just inside the silhouette, because the cut-out still carried the brown backdrop and it graded into a pale outline. The curve is written down in `scripts/poster.mjs`.
+- **With the house lights up, the negative turns positive during the melt, not the bloom.** Flipping it with the bloom left a full continuous negative on screen halfway (black face, white hair), which read as an X-ray. Now the dots take the photograph's tone as they grow, like a print coming up through the screen, and the bloom is only ever a change of saturation, in both themes.
+- **The follow spot shows a positive preview with about 60% of the colour.** In the dark theme it's a glimpse. In the light theme it opens a darker window into the negative, which is honest to the photo but heavier. Say if you'd rather it stayed a negative there.
+- **The bloom front travels over the skin only.** The shirt is nearly black and showed nothing of its colour arriving, so a front that crossed it spent half the reveal on nothing. The registration (red and blue separations landing on press) is timed to the visible bloom, not to the first quarter of its clock, which ran before any colour showed.
+- **The name keeps the projection.** On phones and portrait tablets the name sits over the shirt. In colour the shirt is black, and with the lights up the name vanished into it. Below the name the portrait now stays a projection.
+- **The state machine lives in `lib/reveal.ts`, not the component**, so it loads with the projection after idle. Initial JS for `/` grew by 434 bytes gzipped.
+- **Focus means the Colour control.** The portrait and the name aren't focusable, and making them tab stops would add two stops that do nothing. With motion on, the control stays hidden until a keyboard reaches it: focus brings the colour up, pressing holds it. Under reduced motion it's always visible and it's the only switch.
+- **The phone fallback uses the halftone screen of `.halftone-in`** (the same 8px screen growing to 6px dots), but not the class itself, because a one-shot 12f animation can't run backwards when someone turns it around halfway.
+- **Reduced data (Save-Data) downloads nothing until someone asks** (hover, focus or the control), and there's no automatic cycle.
+- **Forced colours show the poster only.** The WebGL projection doesn't start there either.
+- **Measured headless, not on devices.** At 1440×900 (2×, Metal), the reveal and return held 60 fps: 16.8 ms worst frame, no long tasks, no layout or shift from the cycle, and the poster is still the LCP. The phone fallback under 4× CPU throttling averaged 57 fps (p95 16.8 ms), with three one-frame hitches from 200–280 ms GPU tasks when the masked layer first rasterises (software GL in emulation). Check both on a real M1 and a mid-range Android before you rely on the numbers.
+- **Already on the home page before this change:** the rail's timecode lays out about 19 times a second, and the page load has a CLS of 0.008, both identical without the reveal. Worth a look on their own.
