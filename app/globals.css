@@ -692,6 +692,13 @@ html[data-cursor-visible] .cursor-layer {
   color: var(--on-ir);
 }
 
+/*
+ * The panel lives folded into the strip. Tucked, it sits against the strip's right edge, clipped
+ * to nothing, and every way of opening it (hover on the fader cap, the peek after the first scroll,
+ * a click) unfolds it from that edge outward while its contents slide out of the strip. Closing
+ * folds it back into the same edge. Pinning slides the open panel the last 64px over the strip as
+ * the strip fades; tucking reverses that and folds it away.
+ */
 .rail-panel {
   position: fixed;
   left: 0;
@@ -703,25 +710,61 @@ html[data-cursor-visible] .cursor-layer {
   height: 100dvh;
   background: var(--satin);
   border-right: 1px solid var(--seam);
-  transform: translateX(-102%);
+  transform: translateX(var(--rail-strip));
+  clip-path: inset(0 100% 0 0);
   visibility: hidden;
-  transition: transform var(--f12) var(--dolly), visibility 0s linear var(--f12), box-shadow var(--f12) linear;
+  transition:
+    clip-path var(--f12) var(--dolly),
+    transform var(--f12) var(--dolly),
+    visibility 0s linear var(--f12),
+    box-shadow var(--f12) linear;
+}
+.rail-panel > * {
+  opacity: 0;
+  translate: -28px 0;
+  transition:
+    opacity var(--f8) linear,
+    translate var(--f12) var(--dolly);
 }
 :root[data-rail="pinned"] .rail-panel,
 .rail-panel.is-peek {
-  transform: none;
+  /* Open: the clip reaches past the right edge so the shadow shows. */
+  clip-path: inset(0 -120px 0 0);
   visibility: visible;
-  transition: transform var(--f12) var(--dolly), visibility 0s linear, box-shadow var(--f12) linear;
+  transition:
+    clip-path var(--f12) var(--dolly),
+    transform var(--f12) var(--dolly),
+    visibility 0s linear,
+    box-shadow var(--f12) linear;
 }
-/* A peek slides out beside the strip, so the fader cap stays in reach to pin it. */
-:root:not([data-rail="pinned"]) .rail-panel.is-peek {
-  transform: translateX(var(--rail-strip));
+:root[data-rail="pinned"] .rail-panel > *,
+.rail-panel.is-peek > * {
+  opacity: 1;
+  translate: 0 0;
+}
+/* Unfolding, the contents follow the edge out a frame apart; folding, they go together. */
+.rail-panel.is-peek > :nth-child(3) {
+  transition-delay: var(--f1);
+}
+.rail-panel.is-peek > :nth-child(4) {
+  transition-delay: calc(var(--f1) * 2);
+}
+.rail-panel.is-peek > :nth-child(n + 5) {
+  transition-delay: calc(var(--f1) * 3);
+}
+:root[data-rail="pinned"] .rail-panel {
+  transform: none;
 }
 .rail-panel.is-peek {
   box-shadow: 30px 0 70px -24px rgb(0 0 0 / 0.85);
 }
 :root[data-rail="pinned"] .rail-panel.is-peek {
   box-shadow: none;
+}
+/* The fader cap answers as the panel folds back into it. */
+.rail-handle.is-receiving {
+  border-color: var(--chrome);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--chrome) 18%, transparent);
 }
 .rail-tuck {
   position: absolute;

@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { nav, ui } from "@/content/ui";
 import { site } from "@/content/site";
 import { RAIL_KEY } from "@/lib/theme";
-import { prefersReducedMotion } from "@/lib/motion";
+import { FRAME, prefersReducedMotion } from "@/lib/motion";
 import { tick } from "@/lib/sound";
 import { cn } from "@/lib/cn";
 import { Icon } from "@/components/ui/Icon";
@@ -14,6 +14,12 @@ import { isCurrent } from "./Nav";
 
 type RailState = "pinned" | "tucked";
 const TAUGHT_KEY = "rail-taught";
+/** Set once the visitor has opened the rail themselves; after that it never peeks on its own. */
+const KNOWN_KEY = "rail-known";
+/** One peek per session. */
+const PEEKED_KEY = "rail-peeked";
+/** How long the peek holds open before it folds back into the strip. */
+const PEEK_HOLD = 1400;
 
 const read = (): RailState => (typeof document !== "undefined" && document.documentElement.getAttribute("data-rail") === "pinned" ? "pinned" : "tucked");
 
@@ -23,17 +29,21 @@ const typing = (el: EventTarget | null) =>
 /**
  * The rail as a console channel strip. Tucked (the default), it is a 64px strip: monogram, cue
  * keys that still navigate, the name on a scribble strip, and a fader cap. Hover the cap and the
- * whole rail slides out over the page (transforms only, nothing reflows); click it or press \ to
- * pin it open. A first visit gets one slow peek and a caption, so nobody misses that it opens.
- * The state is set by the head script before paint and remembered.
+ * full rail unfolds out of the strip's edge over the page (clip and transforms, nothing reflows)
+ * and folds back into it; click it or press \ to pin it open. The first time a visitor scrolls
+ * past half a screen in a session, the rail opens on its own for a moment and folds back into the
+ * cap, with a caption, so nobody misses that there's more in it. Anyone who has opened it
+ * themselves is never shown that again. The state is set by the head script before paint.
  */
 export function RailShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [state, setState] = useState<RailState>("tucked");
   const [peek, setPeek] = useState(false);
   const [hint, setHint] = useState(false);
+  const [receiving, setReceiving] = useState(false);
   const leaveTimer = useRef(0);
   const enterTimer = useRef(0);
+  const autoTimer = useRef(0);
 
   // Adopt what the head script decided; keep data-page current for the duplicate rules in CSS.
   useEffect(() => {
@@ -49,7 +59,9 @@ export function RailShell({ children }: { children: ReactNode }) {
     try {
       localStorage.setItem(RAIL_KEY, next);
       localStorage.setItem(TAUGHT_KEY, "1");
+      localStorage.setItem(KNOWN_KEY, "1");
     } catch {}
+    clearTimeout(autoTimer.current);
     setState(next);
     setPeek(false);
     setHint(false);
@@ -68,32 +80,58 @@ export function RailShell({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [toggle]);
 
-  // One slow peek and a caption on the first visit, after the preloader.
+  // The peek: the first time the visitor scrolls past half a screen this session, the rail
+  // unfolds on its own, holds, and folds back into the fader cap, which lights as it lands, then a
+  // caption says how to open it. Reduced motion gets the caption only. Skipped for anyone who has
+  // opened the rail before, when it's pinned, and while a dialog (the board) is open.
   useEffect(() => {
-    let taught = true;
+    if (!matchMedia("(min-width: 75rem) and (hover: hover)").matches) return;
     try {
-      taught = !!localStorage.getItem(TAUGHT_KEY);
-    } catch {}
-    if (taught || read() === "pinned" || !matchMedia("(min-width: 75rem) and (hover: hover)").matches) return;
-    const reduced = prefersReducedMotion();
-    const t1 = window.setTimeout(() => {
-      setHint(true);
-      if (!reduced) setPeek(true);
-    }, 1800);
-    const t2 = window.setTimeout(() => setPeek(false), 3600);
-    const t3 = window.setTimeout(() => {
-      setHint(false);
+      if (localStorage.getItem(KNOWN_KEY) || sessionStorage.getItem(PEEKED_KEY)) return;
+    } catch {
+      return;
+    }
+    const timers: number[] = [];
+    const onScroll = () => {
+      if (window.scrollY < window.innerHeight * 0.5) return;
+      window.removeEventListener("scroll", onScroll);
+      if (read() === "pinned" || document.querySelector("dialog[open]")) return;
       try {
-        localStorage.setItem(TAUGHT_KEY, "1");
+        sessionStorage.setItem(PEEKED_KEY, "1");
       } catch {}
-    }, 7000);
-    return () => [t1, t2, t3].forEach(clearTimeout);
+      const caption = (after: number) => {
+        timers.push(window.setTimeout(() => setHint(true), after));
+        timers.push(window.setTimeout(() => setHint(false), after + 3800));
+      };
+      if (prefersReducedMotion()) return caption(0);
+      setPeek(true);
+      // Folds back after the hold, unless the pointer has gone into the panel (then it stays open).
+      autoTimer.current = window.setTimeout(() => {
+        setPeek(false);
+        setReceiving(true);
+        timers.push(window.setTimeout(() => setReceiving(false), 16 * FRAME));
+      }, 12 * FRAME + PEEK_HOLD);
+      caption(12 * FRAME + PEEK_HOLD + 12 * FRAME);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      clearTimeout(autoTimer.current);
+      timers.forEach(clearTimeout);
+    };
   }, []);
 
   const startPeek = () => {
     clearTimeout(leaveTimer.current);
+    clearTimeout(autoTimer.current);
     if (state !== "tucked") return;
-    enterTimer.current = window.setTimeout(() => setPeek(true), 160);
+    enterTimer.current = window.setTimeout(() => {
+      setPeek(true);
+      setHint(false);
+      try {
+        localStorage.setItem(KNOWN_KEY, "1");
+      } catch {}
+    }, 160);
   };
   const endPeek = () => {
     clearTimeout(enterTimer.current);
@@ -136,7 +174,7 @@ export function RailShell({ children }: { children: ReactNode }) {
         <div className="rail-handle-wrap">
         <button
           type="button"
-          className={cn("rail-handle", hint && "is-hinting")}
+          className={cn("rail-handle", hint && "is-hinting", receiving && "is-receiving")}
           aria-expanded={false}
           aria-controls="rail-panel"
           aria-label={ui.rail.open}
@@ -172,7 +210,10 @@ export function RailShell({ children }: { children: ReactNode }) {
         id="rail-panel"
         className={cn("rail-panel", peek && "is-peek")}
         inert={!pinned && !peek}
-        onMouseEnter={() => clearTimeout(leaveTimer.current)}
+        onMouseEnter={() => {
+          clearTimeout(leaveTimer.current);
+          clearTimeout(autoTimer.current);
+        }}
         onMouseLeave={() => !pinned && endPeek()}
         onClickCapture={(e) => {
           if ((e.target as Element).closest("a")) setPeek(false);

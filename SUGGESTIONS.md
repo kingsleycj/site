@@ -32,7 +32,7 @@ Every "Write to me" now opens `/contact/brief`: topic, details, the brief (files
 
 ## Third round (2026-12-18)
 
-- **The rail tucks into a channel strip by default** on desktop. Monogram, cue keys that still navigate, your name on a vertical scribble strip, and a fader cap: hover it and the full rail slides out beside the strip; click it or press `\` to pin it. A first visit gets one slow peek and a caption. To make pinned the default, change the head script in `lib/theme.ts` (`data-rail`).
+- **The rail tucks into a channel strip by default** on desktop. Monogram, cue keys that still navigate, your name on a vertical scribble strip, and a fader cap: hover it and the full rail unfolds out of the strip's edge and folds back into it; click it or press `\` to pin it. The first time someone scrolls past half a screen in a session, it opens on its own for a moment, folds back into the cap, and a caption says how to open it (never again once they've opened it themselves). To make pinned the default, change the head script in `lib/theme.ts` (`data-rail`).
 - **Nothing appears twice on one screen.** On the home page "On air: HumStage" lives only in the stage's card (the rail line, top-bar chip and strip light step aside), the ticker left the hero, the reel's link says "humstage.app", and reel cards lost their second clock. On Experience the rail's run of show steps aside for the cue sheet. The frame labels ("Title safe", "Action safe") are gone; the thin frame lines stay.
 - **The last E tucks under the photo.** `components/stage/NameFit.tsx` measures the shoulder's edge from the portrait's silhouette and slides NWEKE so only the E's bottom corner goes behind it, at any width and in either rail state.
 - **The reel scrolls natively.** The old wheel handling could take a trackpad's momentum as a second step and let go after the second project. Now the stage pins inside a section with one 70dvh stretch of scroll per product, so it can't skip, trap or release before the last product.
@@ -117,9 +117,9 @@ You said more projects are on the way. For each one: add it to `content/projects
 
 Built in 3900f3e and reverted at your request: the colour was too saturated and the cut-out's edge didn't sit well against the page. The portrait is the black-and-white projection again. The prompt is still in `docs/prompts/portrait-colour-reveal.md`, and the work is in git history if you ever want another go.
 
-## Depth: the 3D scroll prototype (2026-12-18)
+## Depth: the 3D scroll experience (2026-12-18)
 
-Built from `docs/prompts/3d-scroll-experience.md`, all behind a temporary flag so the live site is unchanged until you've looked: open any page with `?depth=1` (remembered in this browser; `?depth=0` turns it off). Captures of every surface at 1440×900 and 390×844 are in `/tmp/pw/depth/review/` on this machine.
+Built from `docs/prompts/3d-scroll-experience.md`. It was behind a `?depth=1` flag for review, and at your request it's now the default and the flag is gone. Captures of every surface at 1440×900 and 390×844 are in `/tmp/pw/depth/review/` on this machine.
 
 **What each surface does now**
 1. **Stage:**
@@ -146,13 +146,12 @@ Built from `docs/prompts/3d-scroll-experience.md`, all behind a temporary flag s
   - The next page's title is flown in from above, with its cue number in depth behind it.
   - A programme timecode with chapter marks runs down the right edge on desktops.
 
-**To make it the default:** delete the flag. Remove the `data-depth` lines from the head script in `lib/theme.ts`, make `depthOn()` return true, and drop `:root[data-depth]` from the selectors in `app/styles/depth.css`. I'd rather you see it first.
 
 **Where I went another way, and why**
 - **The stage isn't literal point geometry.** Each pixel looks the portrait up through a depth displacement in the existing shader. That reads the same at ±4°, keeps one draw call, and keeps the swap from the poster exact.
 - **The hand-off dots are a separate 2D canvas.** The rule is one WebGL context per page, and moving the projection's canvas out of the hero would have meant rewriting its hover and resize logic.
 - **The reel, the hand-off and the stage's scroll pitch are driven by a passive scroll listener plus one animation frame, not CSS scroll timelines.** They need the same geometry in JavaScript as the CSS. The rack, the cable, the credits, the arriving sections, the next cue and the patch panel's pivot are pure CSS scroll-driven animations.
-- **With the flag on, the Toolkit's output column doesn't stick.** The cords are measured in the panel's own untilted space, which a sticky column would break.
+- **The Toolkit's output column no longer sticks.** The cords are measured in the panel's own untilted space, which a sticky column would break.
 - **Talkback shows only the next step's card.** The previous one sat over the step list on the left.
 
 **Deferred**
@@ -160,21 +159,21 @@ Built from `docs/prompts/3d-scroll-experience.md`, all behind a temporary flag s
 - **True barrel distortion on the 404.** A CSS mask, a bowed picture and a glass vignette give the curve. Real distortion needs an SVG displacement filter or a WebGL pass, which is too much for a 404.
 - **A screenshot behind the next cue.** It shows the next page's cue number in depth. A first screenshot per page would need a picture for every page.
 
-**Measured** (production build, M1 Pro, same build with and without the flag, median of 3):
+**Measured** before the flag came off (production build, M1 Pro, the same build with and without depth, median of 3):
 
 | | `/` mobile | `/` desktop | `/work/humstage` mobile | `/work/humstage` desktop |
 |---|---|---|---|---|
-| Performance, flag off → on | 87 → 87 | 99 → 99 | 89 → 89 | 99 → 99 |
-| LCP, flag off → on | 4.0 s → 4.0 s | 0.75 s → 0.75 s | 3.7 s → 3.7 s | 0.79 s → 0.79 s |
+| Performance, without → with depth | 87 → 87 | 99 → 99 | 89 → 89 | 99 → 99 |
+| LCP, without → with depth | 4.0 s → 4.0 s | 0.75 s → 0.75 s | 3.7 s → 3.7 s | 0.79 s → 0.79 s |
 | Accessibility, best practices, SEO | 100 | 100 | 100 | 100 |
 | CLS | 0 | 0.008 | 0.001 | 0.011 |
 
-- **Scrolling the home page** for 10 s at 4× CPU throttle: no task over 50 ms, with or without the flag. Layouts forced from script: 156 with the flag, 158 without. My pieces read scroll position in their listeners and only write in their frames.
+- **Scrolling the home page** for 10 s at 4× CPU throttle: no task over 50 ms, with or without depth. Layouts forced from script: 156 with depth, 158 without. My pieces read scroll position in their listeners and only write in their frames.
 - **The overflow probe** is clean at 390, 768, 1024, 1440 and 1920 on every route, apart from the off-screen honeypot field, cursor and tucked rail it already reported.
 - `npm run check` passes.
 
 **Things I found that were there before, for you to decide**
-- **Mobile LCP is about 4 s** on simulated 4G for `/` (3.7 s for `/work/humstage`), against the brief's 2.0 s, with or without the flag. Desktop is about 0.75 s.
+- **Mobile LCP is about 4 s** on simulated 4G for `/` (3.7 s for `/work/humstage`), against the brief's 2.0 s, with or without depth. Desktop is about 0.75 s.
 - **Desktop CLS is 0.008–0.011**, not 0.
 - **About's teleprompter fails Lighthouse's contrast check:** the waiting lines are steel at 40%, 1.76:1. It's a deliberate reading effect, but it costs that page its 100.
 - **The remaining forced layouts** are the first scroll read each frame. Layout is dirty by then because the rail's clocks rewrite their text every frame and the reel re-renders when the product changes. Fixes: a shared scroll clock, or clocks that only write when a digit changes.
