@@ -16,13 +16,13 @@ export const now = {
       since: "Since shipped: 0.2.0, 10 Dec 2026, for Windows, Mac and Linux.",
     },
     {
-      title: "Provider routing in VibeCraft",
-      body: "Inside VibeCraft at TekAIDA: routing between model providers, transcription, and the cost of self-hosting against paying per token.",
+      title: "Choosing AI providers in VibeCraft",
+      body: "Inside VibeCraft at TekAIDA: which AI service to use for what, speech-to-text, and when running our own models would cost less.",
       project: "vibecraft",
     },
     {
-      title: "Backend and training at HarmonyKloud",
-      body: "The endpoints practices depend on, the reliability work behind them, and the training sessions where I learn what to fix next.",
+      title: "Building and training at HarmonyKloud",
+      body: "The systems clinics depend on, keeping them dependable, and the training sessions where I learn what to fix next.",
     },
   ] satisfies NowItem[],
 };

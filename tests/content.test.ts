@@ -156,7 +156,7 @@ test("DojoPay stays retired", () => {
 
 test("traction numbers come only from the record", () => {
   // Any number attached to people, tests, questions, latency, scores or years must be one of these.
-  const allowed = new Set(["500 users", "500 people", "500-person", "633 tests", "255 ms", "95/100", "100/100", "300 questions", "50 students", "4 years"]);
+  const allowed = new Set(["500 users", "500 people", "500-person", "255 ms", "95/100", "100/100", "300 questions", "50 students", "4 years"]);
   const pattern = /(\d[\d,.]*)\s*\+?\s*(users|people|students|tests|questions|ms\b|years|-person|\/100)/gi;
   for (const s of copy) {
     for (const m of s.matchAll(pattern)) {

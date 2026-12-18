@@ -18,9 +18,8 @@ export const roles: Role[] = [
     note: "VibeCraft, an AI creative suite: I built its backend, and now its interface is mine too.",
     details: [
       "On VibeCraft, TekAIDA’s AI creative suite, I built the backend from its design to its server. Now the look of the front end is mine as well.",
-      "Node, Express and TypeScript over PostgreSQL on Supabase, in Docker Compose on a VPS.",
-      "I wrote the API reference the front-end team builds against: auth, projects, conversations, streaming and pagination.",
-      "Costed running open models on our own GPUs against paying per token.",
+      "I wrote the guide the front-end team builds against.",
+      "I worked out when running AI models on our own machines would cost less than paying per use.",
     ],
     project: "vibecraft",
   },
@@ -38,8 +37,7 @@ export const roles: Role[] = [
     note: "Building an all-in-one platform for events.",
     details: [
       "I co-founded HumStage and build the product: the server, the web apps and the desktop app.",
-      "633 tests run against the server. In a load test, a simulated 500-person event against a production build got every vote to every phone within 255 ms.",
-      "Live, with new events joining through the pilot. Desktop 0.2.0 is out for Windows, Mac and Linux, unsigned for now.",
+      "Live, with new events joining through the pilot. The desktop app is out for Windows, Mac and Linux.",
     ],
     project: "humstage",
   },
@@ -57,8 +55,8 @@ export const roles: Role[] = [
     note: "Backend, testing and client training for a US practice-management platform used by 500+ people.",
     details: [
       "Backend work on a practice-management platform for ABA and behavioural health teams in the US, used by 500+ people.",
-      "APIs for patient data and appointments, and the integrations with Waystar and Office Ally that keep them in step.",
-      "Reliability work: deployment, notifications and error handling.",
+      "The systems behind patient records and appointments, and the links to the billing services clinics already use.",
+      "Keeping it dependable: releases, notifications, and what happens when something fails.",
       "I test each feature before release, train clients on it afterwards, and join their calls when something goes wrong.",
       "I revamped the HarmonyKloud website.",
     ],
@@ -76,8 +74,8 @@ export const roles: Role[] = [
     current: false,
     note: "Smart contracts across three-plus projects, and the Nikolai Tesla Award.",
     details: [
-      "Smart contracts in Solidity and Hardhat across three-plus projects.",
-      "gNGN, a tokenised naira on central-bank-style rules: mint, burn, pause and multi-signature approval.",
+      "Smart contracts across three-plus projects.",
+      "gNGN, a digital naira built to central-bank-style rules, where no single person can create, freeze or destroy money alone.",
       "Contract work for a civic identity system and an AI Telegram bot during Learnable collaborations.",
       "On the backend team for Tutera, a multi-tenant learning platform.",
     ],
@@ -118,7 +116,7 @@ export const chain = {
     {
       id: "build",
       label: "Build",
-      body: "APIs for patient data and appointments, the Waystar and Office Ally integrations, notifications, deployment and error handling.",
+      body: "The systems behind patient records and appointments, the links to the billing services clinics use, notifications, releases and what happens when something fails.",
     },
     {
       id: "test",

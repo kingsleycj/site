@@ -9,6 +9,8 @@ Web. Next.js 16 App Router, TypeScript, Tailwind 4, hand-written WebGL2, deploye
 - Kingsley himself, editing copy in `content/` without touching components.
 
 ## Purpose
+Not every visitor is technical. Plain words come first; tool names live in each project's Stack list and on the Toolkit page, and stories say what was built and what it does, not how it's wired (the owner, 2026-12-18).
+
 In five seconds a visitor knows he's a software engineer in Lagos who builds whole products, from the screen people use to the systems behind it, for teams abroad and at home, and that he co-founded HumStage. After that the site rewards curiosity: the projection resolves where the light falls, the reel plays each product live, and the board holds everything he has built.
 
 ## Positioning
@@ -16,10 +18,10 @@ Software engineer who builds whole products: the interface, the servers, payment
 
 ## Constraints (from the record)
 - Titles: Backend Developer (TekAIDA Consulting, Bedford, remote, 04/2026–present), Co-founder (HumStage, 02/2026–present), Backend Developer (HarmonyKloud, Texas, remote, 06/2025–present), Web3 Developer (Genesys Tech Hub, 12/2024–12/2025), Backend Engineer (Genesys Tech Hub, 03/2022–07/2023).
-- Numbers allowed: 4+ years building (since 2022), 500+ users on HarmonyKloud, 633 tests behind the HumStage server, every phone saw a vote within 255 ms in a load test of a simulated 500-person event against a production build, 95/100 mobile and 100/100 desktop PageSpeed on Imago Dynamics Media, 300+ SIMBI-AI questions during the Learnable demo, 50+ students on eBuzz in launch week. Product facts (versions, ticket kinds, outputs) are not traction and are stated as facts.
+- Numbers allowed: 4+ years building (since 2022), 500+ users on HarmonyKloud, every phone saw a vote within 255 ms in a load test of a simulated 500-person event against a production build, 95/100 mobile and 100/100 desktop PageSpeed on Imago Dynamics Media, 300+ SIMBI-AI questions during the Learnable demo, 50+ students on eBuzz in launch week. Product facts (versions, ticket kinds, outputs) are not traction and are stated as facts. No test counts: the owner doesn't want them published (2026-12-18).
 - HumStage: Live · Pilot; desktop 0.2.0 (10 Dec 2026) for Windows, Mac and Linux, installers not yet signed. Never a former name. Demo numbers in its mock-ups are never traction.
 - HarmonyKloud: no client names, individuals, real app screens, audit logging or EVV. "I revamped the HarmonyKloud website", no stack.
-- gNGN is testnet only. DETECK's packaging check is in beta and it can't test what's inside a pack.
+- gNGN is testnet only. DETECK's packaging check is in beta and it can't test what's inside a pack. On DETECK, Kingsley is CTO and product engineer and built it on his own; its period starts 10/2026, from the repository's first commit. On MktPulz he built the whole application.
 - Education: B.Eng Computer Engineering, ESUT, 2018–2023, Second Class (Upper). Never a grade point average.
 
 ## Projects, in reel order

@@ -27,6 +27,7 @@ Read `DESIGN.md` for the design system and `PRODUCT.md` for product truth before
 - HarmonyKloud: no client names or individuals, no real app screens, no audit logging or EVV, website claim stays "I revamped the HarmonyKloud website", no stack listed, no video loop.
 - Honest status on every project. Status is always a dot plus a word; colour is never the only signal.
 - v1 copy and design language stay gone (`tests/content.test.ts` bans the lines). Voice: first person, stage-manager calm, UK spelling, no exclamation marks, no buzzwords.
+- Write for people who aren't engineers too: plain words first, tool names in Stack lists and the Toolkit only, no test counts. Display text stays uppercase (the display font is subset to capitals, digits and punctuation).
 - Type: Hubot Sans (display, uppercase, width is a motion tool), Mona Sans (text), Monaspace Neon (labels). No serif, no Inter. The fonts lack ↗ ✕ ● in display/text: use them in mono labels or `Icon`.
 - Colour: about 80% black, 17% silver, at most 3% accent. Infrared = live and the one action; ultraviolet = in progress. Screenshots are never tinted.
 - Runtime dependencies stay `next`, `react`, `react-dom`. No three.js, GSAP, Lenis, icon packs or component kits; `ogl` is the only permitted addition if hand-written WebGL becomes unworkable.

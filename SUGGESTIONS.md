@@ -2,23 +2,22 @@
 
 What's unconfirmed, where I departed from the brief and why, and what's left for you. Nothing here blocks the site.
 
-## Waiting on your answers (the §13 questions) — what the site does until then
+## Answered on 2026-12-18, and what's still open
 
-1. **DETECK**: no role line and no period, because neither is in the record. It sits second in the reel. Its story's "What I built" assumes the repository under your account is your work. Confirm your role and dates (`content/projects.ts`).
-2. **HumStage status**: "Live · Pilot", with a note on the unsigned installers. 633 tests is still the published figure. Tell me if it has grown or if you want another number published.
-3. **Search Beam**: "Shipped · on extensions.gnome.org".
-4. **DojoPay**: retired from the site at your request (its interface is out of date). Its captures, video and copy are gone; it's still in git history on `main` if it ever comes back.
-5. **On deck**: the October items, labelled October, rewritten. The HumStage one notes that 0.2.0 has since shipped. Send this month's items for `content/now.ts`.
-6. **Availability and phone**: there's no availability line, only a plain "Based in Lagos. Working remotely with teams in the US and the UK." The phone number is hidden (`site.contact.phone.public` is `false`); WhatsApp stays.
-7. **Thesis**: kept ("Backstage, in black", infrared and ultraviolet).
-8. **Sounds**: built, opt-in, synthesised (a tick on cue changes, a click on the take, a 1 kHz tone on `T`). The monitor toggle in the rail turns them on.
-9. **Photos for About**: none added. A contact-sheet strip is easy to add if you send some.
-10. **Domain**: still `https://kingsleynweke.vercel.app` (`content/site.ts`).
-11. **Foreign clients**: the copy says US, UK and Nigeria and offers to take a brief end to end. There's no booking link. Tell me which markets and kinds of work to lead with, and send a Cal.com or Calendly link if you have one.
-12. **Spelling**: UK throughout.
-13. **NYSC CDS President Recognition**: not in the credits yet.
-14. **LinkedIn**: not read (it hides from logged-out visitors).
-15. **Product-in-use clips**: see "Clips to record" below.
+Answered and applied:
+- **DETECK:** you're its CTO and product engineer and built it on your own; the role line says so, with a period of 10/2026 to the present (taken from the repository's first commit; correct it if it started earlier).
+- **HumStage:** "Live · Pilot". No test counts on the site; the load test stays once, in plain words.
+- **Search Beam:** shipped, on extensions.gnome.org. **DojoPay:** retired. **NYSC recognition:** not mentioned.
+- **MktPulz:** "I built the whole application". The story lists what members and staff get, in plain words.
+- **Copy for everyone:** stories, the run of show and Now say what was built and what it does; tool names stay in each project's Stack list and on the Toolkit page.
+
+Still open, none of it blocking:
+1. **This month's Now list.** The page still shows October's, labelled as October. Send a few lines whenever you like.
+2. **Photos for About.** Three to six pictures for a contact-sheet strip: you at work (at a desk or with a laptop), running an event with HumStage on the big screen, training or presenting, and one of Lagos or your workspace. Natural light, landscape or portrait, at least 1600 px on the long side. Leave out other people's faces unless they've agreed.
+3. **A booking link** (Cal.com or Calendly), if you want one next to "Write to me".
+4. **The MktPulz Premium price** shows in three of its screens. Say if it isn't final and I'll swap them out.
+5. **Your résumé PDF** still lists DojoPay, shows your CGPA (the site never does), says "cutting-edge", and leaves out DETECK, MktPulz and your front-end work on VibeCraft.
+6. **A domain.** The auto-reply needs one (see the Talkback section below). Tell me where the site ends up and I'll switch `site.url`.
 
 ## Talkback (the "Write to me" intake): connect Resend to switch on its emails
 
@@ -77,7 +76,7 @@ What I cut or read differently:
 - **Clusters are curated**: at most 32 tiles each, picks first. The rest are listed with a reason in `content/screens.ts` (`unused`), as the screens test expects.
 - **No 1800-wide variants**: desktop originals are 1600 wide, so the original is the top tier.
 - **Cavalry animatics skipped.** You asked me to keep building without review stops, so the motion went straight into code at the brief's frame counts. Cavalry is still the right tool for a launch teaser or a frame-by-frame review.
-- **Light theme projection is a negative.** With the house lights up, the dithered portrait inverts: dark dots on light grey. It reads as a projection in a lit room. A separate light-mode poster is possible if you'd rather it didn't.
+- **Light theme shows the colour photograph** (changed 2026-12-18 at your request; the inverted projection read as a photographic negative). Saturation is at 85%, the cut-out's edge pixels take the colour of the solid ones beside them so no light rim shows, and on phones and portrait tablets the shirt fades into the page so the name stays readable over it. It's only downloaded once the house lights go up, and the WebGL projection pauses while they are. `npm run poster` rebuilds it (`scripts/portrait-light.mjs`).
 - **Search Beam's extensions-page capture is off the board.** It shows the headless browser's "no running copy of GNOME" banner and an install count, which the brief says not to quote. Its results image and repo page carry the cluster.
 - **Early reel has no stack.** The record doesn't say what CivicLink, eBuzz or Medbloc were built with, so none is claimed.
 
