@@ -136,10 +136,15 @@
   opacity: 0;
   transition: opacity var(--f4) linear;
 }
-/* The cursor carries OPEN for mouse users; the card shows it for keyboard and plain pointers. */
+/* The monitor in front always says it opens. Under a custom cursor the cursor says it instead,
+   so the label never appears twice. */
+li[data-active] .reel-open,
 .reel-card:focus-visible .reel-open,
 html:not(.has-cursor) .reel-card:hover .reel-open {
   opacity: 1;
+}
+html.has-cursor .reel-card:hover .reel-open {
+  opacity: 0;
 }
 li[data-active] .reel-overlay {
   opacity: 1;
@@ -362,8 +367,12 @@ li[data-active] .reel-frame {
     transform-style: preserve-3d;
     --cw: min(44cqw, 54cqh * 1.6, 840px);
     --step: calc(var(--cw) * 0.6);
+    /* The track is a flat plane in the 3D scene; left hit-testable, it sits in front of monitors
+       pushed back in depth and swallows their clicks. Only the monitors take the pointer. */
+    pointer-events: none;
   }
   .reel-track > li {
+    pointer-events: auto;
     position: absolute;
     left: 50%;
     top: 50%;

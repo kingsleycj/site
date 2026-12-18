@@ -70,6 +70,14 @@ export function Cursor() {
       visible = false;
       root.removeAttribute("data-cursor-visible");
     };
+    // Content moves under a still pointer when the page scrolls (the reel, the board), so the
+    // label is re-read once the scroll settles rather than waiting for the next mouse move.
+    let settle = 0;
+    const onScroll = () => {
+      if (!visible) return;
+      clearTimeout(settle);
+      settle = window.setTimeout(() => setState(document.elementFromPoint(x, y)), 90);
+    };
     const onDown = () => ring.current?.setAttribute("data-down", "");
     const onUp = () => ring.current?.removeAttribute("data-down");
 
@@ -87,6 +95,7 @@ export function Cursor() {
 
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerdown", onDown, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("pointerup", onUp, { passive: true });
     document.addEventListener("pointerleave", onLeave);
     window.addEventListener("blur", onLeave);
@@ -97,6 +106,8 @@ export function Cursor() {
       root.removeAttribute("data-cursor-visible");
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("scroll", onScroll);
+      clearTimeout(settle);
       window.removeEventListener("pointerup", onUp);
       document.removeEventListener("pointerleave", onLeave);
       window.removeEventListener("blur", onLeave);

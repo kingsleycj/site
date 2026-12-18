@@ -340,14 +340,14 @@ export function Reel({
                   data-kind={item.status.kind}
                   data-cursor="open"
                   className="reel-card"
-                  onFocus={() => go(i)}
+                  // Tabbing to a card brings it forward; a pointer press doesn't scroll first.
+                  onFocus={(e) => {
+                    if (e.currentTarget.matches(":focus-visible")) go(i);
+                  }}
+                  // Any monitor you can see opens straight away, whether or not it's in front.
                   onClick={(e) => {
                     if (e.metaKey || e.ctrlKey || e.shiftKey) return;
                     e.preventDefault();
-                    if (i !== active && matchMedia(Q3D).matches) {
-                      go(i);
-                      return;
-                    }
                     open(i, e.currentTarget);
                   }}
                 >
