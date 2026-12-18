@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { depthOn } from "@/lib/theme";
 import { chain } from "@/content/experience";
 import { ExternalLink } from "@/components/ui/ExternalLink";
 import { cn } from "@/lib/cn";
@@ -17,11 +16,11 @@ export function SignalChain() {
   const rig = useRef<HTMLDivElement>(null);
   const [cable, setCable] = useState<{ d: string; a: { x: number; y: number }; b: { x: number; y: number } } | null>(null);
 
-  // 3D prototype: the return feed hangs as a cable from LISTEN's socket back to BUILD's, sagging
+  // The return feed hangs as a cable from LISTEN's socket back to BUILD's, sagging
   // in front of the units. Measured from layout, redrawn on resize.
   useEffect(() => {
     const el = rig.current;
-    if (!el || !depthOn()) return;
+    if (!el) return;
     let raf = 0;
     const measure = () => {
       raf = 0;

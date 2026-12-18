@@ -23,18 +23,17 @@ import {
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
 import { EASE_CSS, FRAME } from "@/lib/motion";
-import { depthOn } from "@/lib/theme";
 
 const KEY = "talkback-brief";
 type Status = "editing" | "sending" | "done" | "fallback" | "error";
 
 /**
- * 3D prototype: the steps sit on a shallow carousel, and a change of step turns it by one card
+ * The steps sit on a shallow carousel, and a change of step turns it by one card
  * (the section swings in about an axis behind it, from the side it's coming from). Visual only:
  * the DOM, the focus order and the live region are the same as without it.
  */
 function turn(el: Element | null | undefined, dir: number) {
-  if (!el || !dir || !depthOn() || !matchMedia("(min-width: 1024px) and (prefers-reduced-motion: no-preference)").matches) return;
+  if (!el || !dir || !matchMedia("(min-width: 1024px) and (prefers-reduced-motion: no-preference)").matches) return;
   el.animate([{ transform: `rotateY(${dir * 34}deg)`, opacity: 0.15 }, { transform: "none", opacity: 1 }], { duration: 12 * FRAME, easing: EASE_CSS.dolly });
 }
 

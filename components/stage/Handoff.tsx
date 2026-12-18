@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef } from "react";
 import { BAYER, PROJECTION } from "@/lib/bayer";
 import { cssVar } from "@/lib/gl";
-import { depthOn } from "@/lib/theme";
 
 /** Same conditions as the 3D reel (Reel.tsx): a fine pointer, room, and motion. */
 const Q3D = "(hover: hover) and (pointer: fine) and (min-width: 768px) and (prefers-reduced-motion: no-preference)";
@@ -13,7 +12,6 @@ const INTRO = 0.35;
 /** How many of the portrait's dots make the journey. */
 const COUNT = 2600;
 
-const noop = () => () => {};
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 const smooth = (x: number) => {
   const t = clamp01(x);
@@ -22,7 +20,7 @@ const smooth = (x: number) => {
 const settle = (x: number) => (1 - Math.pow(2, -10 * clamp01(x))) / (1 - Math.pow(2, -10));
 
 /**
- * The hand-off from the stage to the reel (3D prototype). As the stage scrolls away it writes
+ * The hand-off from the stage to the reel. As the stage scrolls away it writes
  * --hs (0..1) on the hero, which the CSS uses to dolly the portrait back and up. On desktops a
  * layer of the portrait's own dots then lifts off it, loosens, and gathers into the first reel
  * monitor as it flies in, so the stage visibly hands you to the work. Everything is a function of
@@ -30,11 +28,10 @@ const settle = (x: number) => (1 - Math.pow(2, -10 * clamp01(x))) / (1 - Math.po
  * tech; off under reduced motion; phones get the dolly only.
  */
 export function Handoff() {
-  const on = useSyncExternalStore(noop, depthOn, () => false);
   const canvas = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    if (!on || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const hero = document.querySelector<HTMLElement>("main .hero");
     const box = hero?.querySelector<HTMLElement>(".hero-portrait");
     const reel = document.querySelector<HTMLElement>("main #reel");
@@ -226,8 +223,7 @@ export function Handoff() {
       window.removeEventListener("resize", relayout);
       hero.style.removeProperty("--hs");
     };
-  }, [on]);
+  }, []);
 
-  if (!on) return null;
   return <canvas ref={canvas} className="handoff" aria-hidden="true" />;
 }

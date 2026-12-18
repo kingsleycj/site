@@ -10,7 +10,7 @@ export default function Home() {
   return (
     <>
       <StageHero />
-      {/* 3D prototype only (?depth=1): the stage's dots carried into the reel. Renders nothing otherwise. */}
+      {/* The stage's dots carried into the reel as you scroll (desktop; decorative). */}
       <Handoff />
       {/* Its own boundary, so the reel hydrates after the stage instead of in one long task. */}
       <Suspense fallback={null}>

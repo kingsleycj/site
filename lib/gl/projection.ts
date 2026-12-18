@@ -5,19 +5,18 @@
  * rolls down every few seconds, and on start the lamp warms up through a threshold ramp.
  * Loaded on idle, on capable devices only.
  *
- * 3D prototype (?depth=1, docs/prompts/3d-scroll-experience.md): the portrait becomes a shallow
+ * Depth (docs/prompts/3d-scroll-experience.md): the portrait is a shallow
  * volume. Every lookup goes through parallax(), which displaces the image by the depth baked into
  * cells.png's green channel under a camera that yaws ±4° and pitches ±2° with the pointer (a
  * critically damped spring) and pitches down as the stage scrolls away, so the dots sit at
  * different depths. The silhouette's edge is depth 0, so the outline and the name's tuck hold.
  * A projector beam comes from above and behind the visitor with dust motes drifting in it (one
- * additive term in the same pass), and narrows as the stage leaves. Without the flag uRelief and
- * uBeam are 0 and the image is exactly the flat projection.
+ * additive term in the same pass), and narrows as the stage leaves. At rest (camera centred) the
+ * image is exactly the flat projection, so the poster swap stays invisible.
  */
 import { BAYER, PROJECTION } from "@/lib/bayer";
 import { bitmap, cssVar, dpr, getGL, onFrame, program, quad, rgb, wake } from "./index";
 import { FRAME, damp } from "@/lib/motion";
-import { depthOn } from "@/lib/theme";
 
 const VS = `#version 300 es
 layout(location=0) in vec2 aPos;
@@ -170,9 +169,8 @@ export async function startProjection(canvas: HTMLCanvasElement, base: string, o
   };
   const tCells = tex(cells, true, false);
   const tPhoto = tex(photo, false, true);
-  // The 3D prototype reads depth (green) from the same cells, filtered, so it is smooth.
-  const deep = depthOn();
-  const tDepth = deep ? tex(cells, false, false) : null;
+  // Depth (green) comes from the same cells, filtered, so it is smooth.
+  const tDepth = tex(cells, false, false);
 
   gl.useProgram(prog.program);
   gl.uniform1i(prog.u.uCells, 0);
@@ -222,7 +220,7 @@ export async function startProjection(canvas: HTMLCanvasElement, base: string, o
   };
   window.addEventListener("pointermove", onMove, { passive: true });
 
-  // 3D prototype: the camera. Pointer position across the viewport sets a target (±4° yaw, ±2°
+  // The camera. Pointer position across the viewport sets a target (±4° yaw, ±2°
   // pitch); with no input it sways a little. Scrolling the stage away pitches it down (the camera
   // rises) and narrows the beam. A critically damped spring follows the target: no overshoot.
   const DEG = Math.PI / 180;
@@ -246,12 +244,10 @@ export async function startProjection(canvas: HTMLCanvasElement, base: string, o
     heroH = hero?.offsetHeight ?? 1;
     onScrollDepth();
   };
-  if (deep) {
-    window.addEventListener("pointermove", onAim, { passive: true });
-    window.addEventListener("scroll", onScrollDepth, { passive: true });
-    window.addEventListener("resize", onResizeDepth);
-    onScrollDepth();
-  }
+  window.addEventListener("pointermove", onAim, { passive: true });
+  window.addEventListener("scroll", onScrollDepth, { passive: true });
+  window.addEventListener("resize", onResizeDepth);
+  onScrollDepth();
   const spring = (x: number, v: number, target: number, dt: number): [number, number] => {
     const w = 2 * Math.PI * 1.1;
     for (let s = 0, n = Math.ceil(dt / 0.008); s < n; s++) {
@@ -297,7 +293,7 @@ export async function startProjection(canvas: HTMLCanvasElement, base: string, o
     gl.uniform3fv(prog.u.uDot, colors.dot);
     gl.uniform3fv(prog.u.uFill, colors.fill);
     gl.uniform3fv(prog.u.uTint, colors.tint);
-    if (deep) {
+    {
       const idle = now - lastAim > 2500;
       const ax = idle ? 0.3 * Math.sin(t * 0.23) : aimX;
       const ay = idle ? 0.3 * Math.sin(t * 0.31 + 1.1) : aimY;
@@ -311,9 +307,6 @@ export async function startProjection(canvas: HTMLCanvasElement, base: string, o
       gl.uniform1f(prog.u.uBeam, light ? 0 : 1);
       gl.uniform1f(prog.u.uBeamW, 1 - hs * 0.65);
       gl.uniform1f(prog.u.uTime, t);
-    } else {
-      gl.uniform1f(prog.u.uRelief, 0);
-      gl.uniform1f(prog.u.uBeam, 0);
     }
     gl.bindVertexArray(vao);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);

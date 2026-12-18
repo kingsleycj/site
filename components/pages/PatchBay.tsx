@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toolkitCopy as copy } from "@/content/toolkit";
 import { cn } from "@/lib/cn";
-import { depthOn } from "@/lib/theme";
 
 export interface BayTool {
   id: string;
@@ -39,7 +38,7 @@ function cordCurve(a: Pt, b: Pt): [Pt, Pt] {
 }
 
 /*
- * 3D prototype: lit cords hang for real. Each is a rope of N points integrated with verlet under
+ * Lit cords hang for real. Each is a rope of N points integrated with verlet under
  * gravity, its segments held to length, both plugs pinned. Lighting a tool kicks its cords so they
  * swing and settle; only lit cords are simulated, and the loop sleeps once they're still.
  */
@@ -129,35 +128,28 @@ export function PatchBay({ groups, outs }: { groups: BayGroup[]; outs: BayOut[] 
   const ropes = useRef(new Map<string, Rope>());
   const ropeRaf = useRef(0);
 
-  /** A jack's centre in the panel's own space. With the 3D prototype the panel is tilted, so read
-   * layout offsets (untransformed) rather than screen rects. */
+  /** A jack's centre in the panel's own space. The panel is tilted, so read layout offsets
+   * (untransformed) rather than screen rects. */
   const jack = useCallback((root: HTMLElement, sel: string): Pt | null => {
     const el = root.querySelector<HTMLElement>(sel);
     if (!el) return null;
-    if (depthOn()) {
-      let x = el.offsetWidth / 2;
-      let y = el.offsetHeight / 2;
-      let e: HTMLElement | null = el;
-      while (e && e !== root) {
-        x += e.offsetLeft;
-        y += e.offsetTop;
-        e = e.offsetParent as HTMLElement | null;
-      }
-      return e === root ? { x, y } : null;
+    let x = el.offsetWidth / 2;
+    let y = el.offsetHeight / 2;
+    let e: HTMLElement | null = el;
+    while (e && e !== root) {
+      x += e.offsetLeft;
+      y += e.offsetTop;
+      e = e.offsetParent as HTMLElement | null;
     }
-    const box = root.getBoundingClientRect();
-    const r = el.getBoundingClientRect();
-    return { x: r.left + r.width / 2 - box.left, y: r.top + r.height / 2 - box.top };
+    return e === root ? { x, y } : null;
   }, []);
 
   const draw = useCallback(() => {
     const root = bay.current;
     const s = svg.current;
     if (!root || !s || !matchMedia("(min-width: 1024px)").matches) return;
-    const deep = depthOn();
-    const box = root.getBoundingClientRect();
-    s.setAttribute("width", String(deep ? root.clientWidth : box.width));
-    s.setAttribute("height", String(deep ? root.clientHeight : box.height));
+    s.setAttribute("width", String(root.clientWidth));
+    s.setAttribute("height", String(root.clientHeight));
     s.querySelectorAll<SVGPathElement>("path[data-t]").forEach((p) => {
       if (ropes.current.has(`${p.dataset.t}|${p.dataset.o}`)) return;
       const a = jack(root, `[data-jack="t:${p.dataset.t}"]`);
@@ -176,22 +168,21 @@ export function PatchBay({ groups, outs }: { groups: BayGroup[]; outs: BayOut[] 
     };
     schedule();
     document.fonts?.ready.then(schedule);
+    // The cords live in the panel's own space, so scrolling never moves them; only a resize does.
     window.addEventListener("resize", schedule);
-    window.addEventListener("scroll", schedule, { passive: true });
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", schedule);
-      window.removeEventListener("scroll", schedule);
     };
   }, [draw]);
 
-  // 3D prototype: the lit cords become ropes; the rest stay as drawn.
+  // The lit cords become ropes; the rest stay as drawn.
   useEffect(() => {
     const root = bay.current;
     const s = svg.current;
     const live = ropes.current;
     const want = new Set<string>();
-    if (root && s && active && depthOn() && matchMedia("(min-width: 1024px) and (prefers-reduced-motion: no-preference)").matches) {
+    if (root && s && active && matchMedia("(min-width: 1024px) and (prefers-reduced-motion: no-preference)").matches) {
       for (const g of groups)
         for (const t of g.tools)
           for (const o of t.outs) if (active.kind === "tool" ? active.id === t.id : active.id === o) want.add(`${t.id}|${o}`);

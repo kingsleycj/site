@@ -10,7 +10,6 @@ import { canUseGL, cssVar, dpr as getDpr, onFrame, rgb, wake } from "@/lib/gl";
 import type { BoardRenderer, DrawTile } from "@/lib/gl/board";
 import { damp, dolly, FRAME } from "@/lib/motion";
 import { take as takeSound, tick } from "@/lib/sound";
-import { depthOn } from "@/lib/theme";
 import { cn } from "@/lib/cn";
 import { Icon } from "@/components/ui/Icon";
 import { StatusDot } from "@/components/ui/Status";
@@ -19,7 +18,7 @@ import { BoardList } from "./BoardList";
 import { Minimap, type MinimapHandle } from "./Minimap";
 
 const Z_MAX = 2.4;
-/** 3D prototype: zoomed out past about 0.4, the world tilts up like a lit table of contact sheets. */
+/** Zoomed out past about 0.4, the world tilts up like a lit table of contact sheets. */
 const TILT_MAX = (35 * Math.PI) / 180;
 const TILT_FLIGHT = (14 * Math.PI) / 180;
 const smooth = (a: number, b: number, x: number) => {
@@ -56,8 +55,7 @@ export function Board({ data, initial, stories }: { data: BoardData; initial: st
   const cam = useRef<Cam>({ x: 0, y: 0, z: 1 });
   const vel = useRef({ x: 0, y: 0 });
   const flight = useRef<null | { from: Cam; to: Cam; start: number; dur: number; arc: number }>(null);
-  // 3D prototype state: is it on, the current tilt (radians) and how lit the table is (0..1).
-  const deep = useRef(false);
+  // The tilt (radians) and how lit the table is (0..1).
   const tilt = useRef(0);
   const lit = useRef(0);
   const arcNow = useRef(0);
@@ -97,7 +95,7 @@ export function Board({ data, initial, stories }: { data: BoardData; initial: st
   const fitZoom = useCallback(() => {
     const { vw, vh } = size();
     // Tilted, the far rows recede and the near ones come forward, so the table can sit closer.
-    return Math.min(vw / world.w, vh / world.h) * (deep.current ? 1.22 : 0.94);
+    return Math.min(vw / world.w, vh / world.h) * 1.22;
   }, [world]);
   const zMin = useCallback(() => fitZoom() * 0.9, [fitZoom]);
 
@@ -107,7 +105,6 @@ export function Board({ data, initial, stories }: { data: BoardData; initial: st
     dialog.current?.showModal();
     dialog.current?.focus(); // the dialog itself, not the first tile button
     mountedAt.current = performance.now();
-    deep.current = depthOn();
     const wantList = new URLSearchParams(location.search).get("view") === "list";
     const c = byslug.get(initial) ?? world.clusters[0];
     cam.current = { x: c.cx, y: c.cy, z: homeZoom() };
@@ -156,10 +153,10 @@ export function Board({ data, initial, stories }: { data: BoardData; initial: st
         z: Math.max(zMin(), Math.min(Z_MAX, to.z)),
       };
       vel.current = { x: 0, y: 0 };
-      // Long flights arc: the camera rises mid-flight and settles (3D prototype only).
+      // Long flights arc: the camera rises mid-flight and settles.
       const { vw } = size();
       const travel = Math.hypot(target.x - from.x, target.y - from.y) * Math.min(from.z, target.z);
-      const arc = deep.current ? Math.min(1, Math.max(0, (travel - vw * 0.5) / (vw * 1.2))) : 0;
+      const arc = Math.min(1, Math.max(0, (travel - vw * 0.5) / (vw * 1.2)));
       flight.current = { from, to: target, start: performance.now(), dur: frames * FRAME, arc };
       wake();
     },
@@ -335,7 +332,7 @@ export function Board({ data, initial, stories }: { data: BoardData; initial: st
       bulge.current = nb;
 
       // The tilt follows the zoom (critically damped), plus a lift while a long flight arcs.
-      if (deep.current) {
+      {
         const max = vw < 768 ? TILT_MAX * 0.75 : TILT_MAX;
         const goal = max * smooth(0.42, 0.26, c.z) + TILT_FLIGHT * arcNow.current;
         const nt = tilt.current + (goal - tilt.current) * damp(0.14, dt);
@@ -366,7 +363,7 @@ export function Board({ data, initial, stories }: { data: BoardData; initial: st
         list.push({ id: t.id, x: vw / 2 + cx - sw / 2, y: vh / 2 + cy - sh / 2, w: sw, h: sh, srcs: t.frame.srcs, delay: ripple(t), d: Math.hypot(dx, dy), ps });
       }
       list.sort((a, b) => a.d - b.d);
-      const depth = deep.current ? { tilt: th, persp: P, lit: lit.current } : undefined;
+      const depth = { tilt: th, persp: P, lit: lit.current };
       const animating = renderer.current?.frame(list, { vw, vh, dpr: getDpr(), bulge: bulge.current, dim: infoRef.current ? 0.55 : 0, base: baseColor, depth }) ?? false;
       /** A DOM element at flat offset (x, y) from the centre, lifted off the table by `lift` px. */
       const place = (x: number, y: number, s: number, lift = 0) =>

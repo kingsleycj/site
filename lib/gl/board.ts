@@ -7,7 +7,7 @@
 import { getGL, grid, program, quad, type Program } from "./index";
 
 /*
- * Tiles are laid out in flat screen space (CSS px, top-left origin). The 3D prototype tilts that
+ * Tiles are laid out in flat screen space (CSS px, top-left origin). Zoomed out, the board tilts that
  * plane about the screen's horizontal centre line, like a table seen from a chair: rotateX(θ) under
  * perspective(P), exactly what CSS does for the DOM layer, so plates and focus rings stay registered.
  * w carries the perspective divide, so textures stay perspective-correct. θ = 0 is the flat board.
@@ -145,7 +145,7 @@ export interface DrawTile {
   ps?: number;
 }
 
-/** The 3D prototype's camera and light; all zero is the flat board. */
+/** The board's camera and light; all zero is the flat board. */
 export interface Depth {
   /** Tilt of the world plane in radians (rotateX). */
   tilt: number;

@@ -1,27 +1,27 @@
 /*
- * Depth (docs/prompts/3d-scroll-experience.md). Everything here is scoped to :root[data-depth],
- * the temporary flag the head script sets from ?depth=1, so the site without the flag is unchanged.
- * DOM text stays DOM: depth comes from CSS 3D transforms, scroll-driven animations where supported
- * (static elsewhere), and a few small client pieces (the cable, the cords, the prompter's glass).
- * Reduced motion keeps the static depth (bevels, tilts) and drops every move.
+ * Depth (docs/prompts/3d-scroll-experience.md): the visitor walks from the stage, through the
+ * control room, to the racks behind it. DOM text stays DOM: depth comes from CSS 3D transforms,
+ * scroll-driven animations where supported (static elsewhere), and a few small client pieces (the
+ * cable, the cords, the prompter's glass, the hand-off). Reduced motion keeps the static depth
+ * (bevels, tilts) and drops every move.
  */
 
 /* ======================== Experience: the rack ======================== */
 
-:root[data-depth] .cue-sheet {
+.cue-sheet {
   position: relative;
   /* Rows mid-swing project wider than the sheet; keep that inside (the rails sit in the margin). */
   overflow-x: clip;
   overflow-clip-margin: 24px;
 }
 @media (max-width: 767px) {
-  :root[data-depth] .cue-sheet {
+  .cue-sheet {
     overflow-clip-margin: 0px;
   }
 }
 /* Rack rails with their screw holes, either side of the cue sheet. */
-:root[data-depth] .cue-sheet::before,
-:root[data-depth] .cue-sheet::after {
+.cue-sheet::before,
+.cue-sheet::after {
   content: "";
   position: absolute;
   top: 0;
@@ -33,26 +33,26 @@
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
   pointer-events: none;
 }
-:root[data-depth] .cue-sheet::before {
+.cue-sheet::before {
   left: -22px;
 }
-:root[data-depth] .cue-sheet::after {
+.cue-sheet::after {
   right: -22px;
 }
 @media (max-width: 767px) {
-  :root[data-depth] .cue-sheet::before,
-  :root[data-depth] .cue-sheet::after {
+  .cue-sheet::before,
+  .cue-sheet::after {
     display: none;
   }
 }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     /* Each row swings down into the rack from 70°, hinged on its top edge, as it enters view. */
-    :root[data-depth] .cue-sheet {
+    .cue-sheet {
       perspective: 1400px;
       perspective-origin: 50% 0%;
     }
-    :root[data-depth] .cue-row {
+    .cue-row {
       transform-origin: 50% 0;
       animation: rack-in linear both;
       animation-timeline: view();
@@ -72,7 +72,7 @@
 }
 
 /* The signal chain's nodes as rack units: a lit top edge, a bottom face, rack ears. */
-:root[data-depth] .chain-node {
+.chain-node {
   position: relative;
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.09),
@@ -81,7 +81,7 @@
     0 8px 0 0 var(--seam-strong),
     0 26px 30px -16px rgb(0 0 0 / 0.9);
 }
-:root[data-depth] .chain-node.is-on {
+.chain-node.is-on {
   box-shadow:
     inset 3px 0 0 var(--ir),
     inset 0 1px 0 rgb(255 255 255 / 0.12),
@@ -90,8 +90,8 @@
     0 8px 0 0 var(--seam-strong),
     0 26px 30px -16px rgb(0 0 0 / 0.9);
 }
-:root[data-depth] .chain-node::before,
-:root[data-depth] .chain-node::after {
+.chain-node::before,
+.chain-node::after {
   content: "";
   position: absolute;
   top: 8px;
@@ -101,10 +101,10 @@
   background: radial-gradient(circle at 35% 35%, var(--steel), var(--seam-strong) 70%);
   box-shadow: 0 0 0 1px var(--void);
 }
-:root[data-depth] .chain-node::before {
+.chain-node::before {
   right: 8px;
 }
-:root[data-depth] .chain-node::after {
+.chain-node::after {
   right: 8px;
   top: auto;
   bottom: 8px;
@@ -114,13 +114,13 @@
   display: none;
 }
 @media (min-width: 768px) {
-  :root[data-depth] .chain-rig {
+  .chain-rig {
     padding-bottom: 168px;
   }
-  :root[data-depth] .chain-wire-return {
+  .chain-wire-return {
     display: none;
   }
-  :root[data-depth] .chain-cable {
+  .chain-cable {
     display: block;
     position: absolute;
     inset: 0;
@@ -130,11 +130,11 @@
     pointer-events: none;
     z-index: 2;
   }
-  :root[data-depth] .chain-return {
+  .chain-return {
     bottom: 0;
     background: transparent;
   }
-  :root[data-depth] .chain-pulse {
+  .chain-pulse {
     animation-name: chain-pulse-forward;
   }
 }
@@ -168,12 +168,12 @@
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     /* The cable hangs in front, so it slides against the units (and its shadow) as you scroll. */
-    :root[data-depth] .chain-cable-front {
+    .chain-cable-front {
       animation: cable-parallax linear both;
       animation-timeline: view();
       animation-range: cover;
     }
-    :root[data-depth] .chain-cable-shadow {
+    .chain-cable-shadow {
       animation: cable-shadow linear both;
       animation-timeline: view();
       animation-range: cover;
@@ -218,11 +218,11 @@
 }
 
 /* End credits on a slight backward tilt, like a crawl seen from the audience. */
-:root[data-depth] .credits {
+.credits {
   perspective: 900px;
   perspective-origin: 50% 100%;
 }
-:root[data-depth] .credits-list {
+.credits-list {
   transform: rotateX(20deg);
   transform-origin: 50% 100%;
 }
@@ -232,11 +232,11 @@
 @media (min-width: 1024px) {
   /* The panel is far taller than the screen, so its tilt pivots on the middle of the screen
    * (below), and its parent clips the slight widening of the part nearest you. */
-  :root[data-depth] :has(> .bay) {
+  :has(> .bay) {
     overflow-x: clip;
     overflow-clip-margin: 12px;
   }
-  :root[data-depth] .bay {
+  .bay {
     transform: perspective(2200px) rotateX(9deg);
     transform-origin: 50% 40vh;
     padding: 28px 28px 36px;
@@ -250,19 +250,19 @@
       0 40px 60px -30px rgb(0 0 0 / 0.9);
   }
   /* Cords are drawn in the panel's own (untilted) space, so the sticky output column steps aside. */
-  :root[data-depth] .bay-outs {
+  .bay-outs {
     position: static;
   }
-  :root[data-depth] .bay-cord {
+  .bay-cord {
     stroke-linecap: round;
   }
-  :root[data-depth] .bay .bay-cord.is-lit {
+  .bay .bay-cord.is-lit {
     stroke-width: 2.25px;
   }
 }
 @supports (animation-timeline: view()) {
   @media (min-width: 1024px) {
-    :root[data-depth] .bay {
+    .bay {
       animation: bay-pivot linear both;
       animation-timeline: view();
       animation-range: cover;
@@ -280,7 +280,7 @@
 }
 
 /* Bevelled sockets: a dark hole, a lit rim, a ring of metal. */
-:root[data-depth] .bay-jack {
+.bay-jack {
   width: 14px;
   height: 14px;
   background:
@@ -291,7 +291,7 @@
     0 1px 0 1px rgb(255 255 255 / 0.06),
     inset 0 1px 1px rgb(255 255 255 / 0.25);
 }
-:root[data-depth] .is-lit .bay-jack {
+.is-lit .bay-jack {
   background:
     radial-gradient(circle at 50% 50%, #000 0 24%, var(--ir) 30% 40%, transparent 44%),
     radial-gradient(circle at 34% 28%, #6d737b 0%, #2a2c31 46%, #0d0e10 72%);
@@ -304,9 +304,6 @@
 /* ======================== About: the teleprompter's glass ======================== */
 
 .prompter-glass {
-  display: none;
-}
-:root[data-depth] .prompter-glass {
   display: block;
   position: absolute;
   left: 0;
@@ -320,8 +317,8 @@
   pointer-events: none;
 }
 /* The hood: dark lips above and below the reading line, lit on their inner edges. */
-:root[data-depth] .prompter-glass::before,
-:root[data-depth] .prompter-glass::after {
+.prompter-glass::before,
+.prompter-glass::after {
   content: "";
   position: absolute;
   left: 0;
@@ -329,14 +326,14 @@
   height: 0.5em;
   pointer-events: none;
 }
-:root[data-depth] .prompter-glass::before {
+.prompter-glass::before {
   top: -0.32em;
   background: linear-gradient(180deg, transparent, rgb(0 0 0 / 0.55));
   border-bottom: 1px solid color-mix(in srgb, var(--steel) 35%, transparent);
   transform: rotateX(-50deg);
   transform-origin: 50% 100%;
 }
-:root[data-depth] .prompter-glass::after {
+.prompter-glass::after {
   bottom: -0.32em;
   background: linear-gradient(0deg, transparent, rgb(0 0 0 / 0.55));
   border-top: 1px solid color-mix(in srgb, var(--steel) 25%, transparent);
@@ -373,16 +370,12 @@
 
 /* ======================== Contact: the slate ======================== */
 
-.slate-stick,
-.slate-board {
-  display: none;
-}
-:root[data-depth] .slate {
+.slate {
   position: relative;
   margin-top: 30px;
 }
-:root[data-depth] .slate-board,
-:root[data-depth] .slate-stick {
+.slate-board,
+.slate-stick {
   display: block;
   position: absolute;
   left: 0;
@@ -392,10 +385,10 @@
   box-shadow: inset 0 0 0 1px var(--void);
   pointer-events: none;
 }
-:root[data-depth] .slate-board {
+.slate-board {
   top: -22px;
 }
-:root[data-depth] .slate-stick {
+.slate-stick {
   top: -46px;
   border-radius: 1px;
   transform: rotate(-13deg);
@@ -403,7 +396,7 @@
   transition: transform var(--f4) var(--dolly);
 }
 /* The hinge pin. */
-:root[data-depth] .slate-stick::after {
+.slate-stick::after {
   content: "";
   position: absolute;
   left: 1px;
@@ -413,8 +406,8 @@
   border-radius: 999px;
   background: radial-gradient(circle at 35% 35%, var(--chrome), var(--steel) 60%, var(--seam-strong));
 }
-:root[data-depth] .slate:active .slate-stick,
-:root[data-depth] .slate[data-clap] .slate-stick {
+.slate:active .slate-stick,
+.slate[data-clap] .slate-stick {
   transform: rotate(0deg);
   transition-duration: 80ms;
   transition-timing-function: cubic-bezier(0.7, 0, 1, 0.6);
@@ -432,14 +425,14 @@
   display: none;
 }
 @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-  :root[data-depth] .brief {
+  .brief {
     overflow-x: clip;
   }
-  :root[data-depth] .brief-panel {
+  .brief-panel {
     position: relative;
     perspective: 1600px;
   }
-  :root[data-depth] .brief-panel > section {
+  .brief-panel > section {
     position: relative;
     z-index: 1;
     padding: 28px 30px 32px;
@@ -450,7 +443,7 @@
     transform-origin: 50% 50% -600px;
   }
   /* The neighbouring steps wait on the cylinder, turned away and dimmed. Purely visual. */
-  :root[data-depth] .brief-ghost {
+  .brief-ghost {
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -467,24 +460,24 @@
     pointer-events: none;
     z-index: 0;
   }
-  :root[data-depth] .brief-ghost[data-side="next"] {
+  .brief-ghost[data-side="next"] {
     right: -16%;
     width: 40%;
     transform: rotateY(-52deg) translateZ(-140px);
     transform-origin: 100% 50%;
   }
   /* The step list holds the left; the previous card only shows in the turn itself. */
-  :root[data-depth] .brief-ghost[data-side="prev"] {
+  .brief-ghost[data-side="prev"] {
     display: none;
   }
-  :root[data-depth] .brief-ghost:empty {
+  .brief-ghost:empty {
     display: none;
   }
 }
 
 /* ======================== 404: a CRT ======================== */
 
-:root[data-depth] .crt {
+.crt {
   position: relative;
   border: 0;
   border-radius: 22px / 34px;
@@ -498,13 +491,13 @@
   margin: 24px;
 }
 /* Curved glass: the corners fall away and the picture bows outward. */
-:root[data-depth] .crt-picture {
+.crt-picture {
   transform: perspective(700px) translateZ(14px);
   -webkit-mask-image: radial-gradient(140% 120% at 50% 50%, #000 62%, transparent 72%);
   mask-image: radial-gradient(140% 120% at 50% 50%, #000 62%, transparent 72%);
 }
-:root[data-depth] .crt::before,
-:root[data-depth] .crt::after {
+.crt::before,
+.crt::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -512,12 +505,12 @@
   z-index: 2;
 }
 /* Scanlines. */
-:root[data-depth] .crt::before {
+.crt::before {
   background: repeating-linear-gradient(0deg, rgb(0 0 0 / 0.32) 0 1px, transparent 1px 3px);
   mix-blend-mode: multiply;
 }
 /* The glass: a soft reflection up top left and a vignette into the bezel. */
-:root[data-depth] .crt::after {
+.crt::after {
   background:
     radial-gradient(60% 45% at 28% 18%, rgb(255 255 255 / 0.1), transparent 70%),
     radial-gradient(120% 120% at 50% 50%, transparent 55%, rgb(0 0 0 / 0.7) 100%);
@@ -526,11 +519,11 @@
   display: none;
 }
 @media (prefers-reduced-motion: no-preference) {
-  :root[data-depth] .crt-picture {
+  .crt-picture {
     animation: crt-on calc(var(--f16) + var(--f4)) var(--dolly) both;
   }
   /* Phosphor afterglow: the beam's line lingers and fades after the picture comes up. */
-  :root[data-depth] .crt-glow {
+  .crt-glow {
     display: block;
     position: absolute;
     left: 10%;
@@ -580,21 +573,21 @@
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     /* The next set waits lower, further back and dimmed in the bottom of the screen. */
-    :root[data-depth] :is(.chain, .credits, .contact-cue, .next-cue, #open-source) {
+    :is(.chain, .credits, .contact-cue, .next-cue, #open-source) {
       transform-origin: 50% 0;
       animation: set-arrive linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 75%;
     }
     /* The next page's title is flown in from the grid above, with its cue far behind it. */
-    :root[data-depth] .next-cue-title {
+    .next-cue-title {
       animation: fly-in linear both;
       animation-timeline: view();
       /* entry, not cover: the next cue sits at the foot of the page and must finish its move there. */
       animation-range: entry 10% entry 100%;
       transform-origin: 50% 0;
     }
-    :root[data-depth] .next-cue-ghost {
+    .next-cue-ghost {
       animation: ghost-drift linear both;
       animation-timeline: view();
       animation-range: cover;
@@ -622,14 +615,11 @@
     transform: perspective(900px) translate3d(0, -40px, -320px);
   }
 }
-.next-cue-ghost {
-  display: none;
-}
-:root[data-depth] .next-cue {
+.next-cue {
   position: relative;
   isolation: isolate;
 }
-:root[data-depth] .next-cue-ghost {
+.next-cue-ghost {
   display: block;
   position: absolute;
   z-index: -1;
@@ -652,7 +642,7 @@
   display: none;
 }
 @media (min-width: 75rem) and (hover: hover) and (pointer: fine) {
-  :root[data-depth] .scrubber {
+  .scrubber {
     display: block;
     position: fixed;
     z-index: 30;
@@ -662,7 +652,7 @@
     width: 12px;
     pointer-events: none;
   }
-  :root[data-depth] .scrubber-mark::before {
+  .scrubber-mark::before {
     content: "";
     position: absolute;
     right: -4px;
@@ -670,7 +660,7 @@
     width: 22px;
     height: 17px;
   }
-  :root[data-depth]:has(dialog[open]) .scrubber {
+  :root:has(dialog[open]) .scrubber {
     display: none;
   }
 }
@@ -751,11 +741,11 @@
 }
 @media (hover: hover) and (pointer: fine) and (min-width: 768px) and (prefers-reduced-motion: no-preference) {
   /* Home: a stretch at the top of the section for the fly-in (INTRO in Reel.tsx). */
-  :root[data-depth] .reel[data-variant="section"] {
+  .reel[data-variant="section"] {
     height: calc(max(640px, 100dvh - var(--topbar)) + (var(--n) - 1) * 70dvh + 35dvh);
   }
   /* Reel.tsx writes --fly on the section itself; this is only the default. */
-  :root[data-depth] .reel {
+  .reel {
     --fly: 1;
   }
   /*
@@ -764,7 +754,7 @@
    * back, turned further round the cylinder, a frame or two behind the one in front of it.
    * Dimming and blur live on the faces, not the item, so the bezel keeps its depth.
    */
-  :root[data-depth] .reel-track > li {
+  .reel-track > li {
     --fo: var(--o);
     --fao: var(--ao);
     --k: clamp(0, var(--fly) * 1.75 - var(--fao) * 0.2, 1);
@@ -775,19 +765,19 @@
     transform: translate3d(-50%, -50%, 0) translateY(calc(var(--fo) * var(--step))) translateZ(calc(var(--fao) * -300px + (1 - var(--k)) * -1200px))
       rotateX(calc(var(--fo) * -16deg + (1 - var(--k)) * 55deg));
   }
-  :root[data-depth] .reel-card {
+  .reel-card {
     transform-style: preserve-3d;
   }
-  :root[data-depth] .reel-frame {
+  .reel-frame {
     /* The monitor in front is untouched (screenshots are never tinted); neighbours dim and defocus. */
     filter: brightness(calc(1 - max(0, var(--fao) - 0.15) * 0.4)) blur(clamp(0px, calc((var(--fao) - 0.3) * 1.8px), 3px));
     opacity: clamp(0, var(--k) * 3, 1);
   }
-  :root[data-depth] .reel-overlay {
+  .reel-overlay {
     transform: translateZ(0.5px);
   }
   /* The bezel: a box 9px deep behind the glass, graphite sides with a lit top edge. */
-  :root[data-depth] .reel-bezel {
+  .reel-bezel {
     display: block;
     position: absolute;
     left: 0;
@@ -798,13 +788,13 @@
     pointer-events: none;
     --d: 9px;
   }
-  :root[data-depth] .reel-bezel > span {
+  .reel-bezel > span {
     position: absolute;
     background: linear-gradient(180deg, #24262b, #101114);
     filter: brightness(calc(1 - var(--fao) * 0.34));
     opacity: clamp(0, var(--k) * 3, 1);
   }
-  :root[data-depth] .reel-bezel > [data-face="top"] {
+  .reel-bezel > [data-face="top"] {
     left: 0;
     right: 0;
     top: 0;
@@ -814,7 +804,7 @@
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22);
     background: linear-gradient(180deg, #34373d, #17181c);
   }
-  :root[data-depth] .reel-bezel > [data-face="bottom"] {
+  .reel-bezel > [data-face="bottom"] {
     left: 0;
     right: 0;
     bottom: 0;
@@ -823,7 +813,7 @@
     transform: rotateX(90deg);
     background: linear-gradient(0deg, #1c1d21, #0b0c0e);
   }
-  :root[data-depth] .reel-bezel > [data-face="left"] {
+  .reel-bezel > [data-face="left"] {
     left: 0;
     top: 0;
     bottom: 0;
@@ -831,7 +821,7 @@
     transform-origin: 0 50%;
     transform: rotateY(90deg);
   }
-  :root[data-depth] .reel-bezel > [data-face="right"] {
+  .reel-bezel > [data-face="right"] {
     right: 0;
     top: 0;
     bottom: 0;
@@ -840,7 +830,7 @@
     transform: rotateY(-90deg);
   }
   /* A sheen on the glass of the monitor in front, following the pointer. */
-  :root[data-depth] li[data-active] .reel-frame::after {
+  li[data-active] .reel-frame::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -852,11 +842,11 @@
     mix-blend-mode: screen;
   }
   /* The name is flown in from the grid above; the rest of the stage waits for the monitors to land. */
-  :root[data-depth] .reel-name {
+  .reel-name {
     transform: translateY(calc((1 - var(--fly)) * -42cqh));
     opacity: clamp(0, var(--fly) * 1.4 - 0.2, 1);
   }
-  :root[data-depth] :is(.reel-caption, .reel-index, .reel-counter, .reel-head) {
+  :is(.reel-caption, .reel-index, .reel-counter, .reel-head) {
     opacity: clamp(0, var(--fly) * 5 - 4, 1);
   }
 }
@@ -879,20 +869,20 @@
  * follows the portrait, it only pulls back from its top edge so it never slides under the words.
  */
 @media (prefers-reduced-motion: no-preference) {
-  :root[data-depth] .hero-portrait {
+  .hero-portrait {
     transform: scale(calc(1 - var(--hs, 0) * 0.12));
     transform-origin: 50% 0;
   }
 }
 @media (orientation: landscape) and (min-width: 768px) and (prefers-reduced-motion: no-preference) {
-  :root[data-depth] .hero-portrait {
+  .hero-portrait {
     transform: translateY(calc(var(--hs, 0) * 34cqh)) scale(calc(1 - var(--hs, 0) * 0.16));
     transform-origin: 50% 35%;
   }
 }
 /* On desktops its dots lift off into the reel, so the portrait itself fades as they go. */
 @media (hover: hover) and (pointer: fine) and (orientation: landscape) and (min-width: 768px) and (prefers-reduced-motion: no-preference) {
-  :root[data-depth] .hero-portrait {
+  .hero-portrait {
     opacity: calc(1 - clamp(0, (var(--hs, 0) - 0.42) * 2.6, 1));
   }
 }

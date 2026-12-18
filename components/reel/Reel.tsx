@@ -7,7 +7,6 @@ import { work, nav, ui } from "@/content/ui";
 import type { ReelItem } from "@/lib/media";
 import { setTake } from "@/lib/board/take";
 import { tick } from "@/lib/sound";
-import { depthOn } from "@/lib/theme";
 import { cn } from "@/lib/cn";
 import { StatusDot } from "@/components/ui/Status";
 import { Icon } from "@/components/ui/Icon";
@@ -27,7 +26,7 @@ const SEGMENT = 0.7;
 const segment = () => window.innerHeight * SEGMENT;
 const topBar = () => (window.innerWidth >= 1200 ? 0 : 56);
 /**
- * 3D prototype, home page only: a stretch of scroll at the top of the reel in which the monitors fly
+ * Home page only: a stretch of scroll at the top of the reel in which the monitors fly
  * in from depth before the first product holds (matches depth.css). /work keeps the plain maths.
  */
 const INTRO = 0.35;
@@ -81,8 +80,8 @@ export function Reel({
     [count],
   );
 
-  /** The intro's length in px (zero without the depth prototype or off the home page). */
-  const intro = useCallback(() => (variant === "section" && depthOn() ? window.innerHeight * INTRO : 0), [variant]);
+  /** The intro's length in px (zero off the home page). */
+  const intro = useCallback(() => (variant === "section" ? window.innerHeight * INTRO : 0), [variant]);
 
   /** Where product i sits in the page when the 3D reel is pinned. */
   const offsetFor = useCallback(
@@ -160,7 +159,6 @@ export function Reel({
       const lead = intro();
       const progress = (topBar() - top - lead) / segment();
       cue(Math.round(progress));
-      if (!depthOn()) return;
       // The monitor wall turns with the scroll itself (fractional index), not only the rounded one.
       const p = Math.min(count - 1, Math.max(0, progress));
       el.querySelectorAll<HTMLElement>(":scope .reel-track > li").forEach((li, i) => {
@@ -194,10 +192,10 @@ export function Reel({
     };
   }, [count, cue, frozen, intro]);
 
-  // 3D prototype: the glass catches a sheen that follows the pointer.
+  // The glass catches a sheen that follows the pointer.
   useEffect(() => {
     const el = stage.current;
-    if (!el || frozen || !depthOn()) return;
+    if (!el || frozen) return;
     let raf = 0;
     let x = 0;
     let y = 0;

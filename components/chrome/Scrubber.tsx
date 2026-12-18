@@ -1,10 +1,9 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import { nav } from "@/content/ui";
 import { FPS } from "@/lib/motion";
-import { depthOn } from "@/lib/theme";
 
 const pad = (n: number) => String(Math.floor(n)).padStart(2, "0");
 /** Programme time: seconds → HH:MM:SS:FF at 25 fps. */
@@ -12,23 +11,22 @@ const tc = (s: number) => `${pad(s / 3600)}:${pad((s / 60) % 60)}:${pad(s % 60)}
 
 type Mark = { label: string; at: number; top: number };
 
-const noop = () => () => {};
 
 /**
- * Where you are in the page, as programme time (3D prototype). A thin rule on the right edge with
+ * Where you are in the page, as programme time. A thin rule on the right edge with
  * chapter marks (Stage, Reel, Next cue on the home page; the page's sections elsewhere) and a
  * playhead whose timecode ticks as you scroll. Desktop only, decorative: everything it marks is
  * reachable by the keyboard and the rail, so it's hidden from assistive tech.
  */
 export function Scrubber() {
-  const on = useSyncExternalStore(noop, depthOn, () => false);
   const path = usePathname();
   const root = useRef<HTMLDivElement>(null);
   const time = useRef<HTMLSpanElement>(null);
   const [marks, setMarks] = useState<Mark[]>([]);
 
   useEffect(() => {
-    if (!on) return;
+    // Desktop only (the CSS hides it elsewhere), so don't measure anything on phones.
+    if (!matchMedia("(min-width: 75rem) and (hover: hover) and (pointer: fine)").matches) return;
     let raf = 0;
     let layoutRaf = 0;
     let max = 1;
@@ -114,9 +112,8 @@ export function Scrubber() {
       ro.disconnect();
       window.removeEventListener("scroll", onScroll);
     };
-  }, [on, path]);
+  }, [path]);
 
-  if (!on) return null;
   return (
     <div ref={root} className="scrubber" aria-hidden="true">
       <span className="scrubber-track" />

@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from "react";
 import { nobr } from "@/lib/typo";
-import { depthOn } from "@/lib/theme";
 
 /**
  * The About text as a teleprompter: one line at a time passes through a reading band at 40% of the
@@ -14,11 +13,11 @@ export function Teleprompter({ paragraphs }: { paragraphs: string[][] }) {
   const root = useRef<HTMLDivElement>(null);
   const mirror = useRef<HTMLSpanElement>(null);
 
-  // 3D prototype: the glass behind the band carries a mirrored copy of the line being read, as the
+  // The glass behind the band carries a mirrored copy of the line being read, as the
   // monitor under a real prompter's beam splitter does. Decorative; the line itself is the DOM text.
   useEffect(() => {
     const el = root.current;
-    if (!el || !depthOn() || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) if (e.isIntersecting && mirror.current) mirror.current.textContent = e.target.textContent;
