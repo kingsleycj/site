@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { board as copy, ui } from "@/content/ui";
 import type { BoardData } from "@/lib/media";
 import { CLUSTER_GAP, layoutWorld, nearestCluster, wrap, type Block, type ClusterBox, type Tile } from "@/lib/board/layout";
@@ -101,6 +101,22 @@ export function Board({ data, initial, stories }: { data: BoardData; initial: st
 
   // ---------------- Mode and mounting ----------------
 
+  // Next keeps a page alive after you leave it (hidden by React's <Activity>, DOM and state kept)
+  // instead of unmounting it. A dialog opened with showModal() doesn't close when it's hidden, so
+  // the board would stay open in the top layer on the page you went back to: the document locked
+  // by `html:has(dialog.board[open])` and everything behind the modal inert, until a reload. Close
+  // it whenever the board is hidden, and forget the closing fade and the info sheet, so coming
+  // back to this project opens a fresh board rather than an invisible one.
+  useLayoutEffect(() => {
+    const d = dialog.current;
+    return () => {
+      if (d?.open) d.close();
+      setClosing(false);
+      setInfo(false);
+      infoRef.current = false;
+    };
+  }, []);
+
   useEffect(() => {
     dialog.current?.showModal();
     dialog.current?.focus(); // the dialog itself, not the first tile button
@@ -117,7 +133,12 @@ export function Board({ data, initial, stories }: { data: BoardData; initial: st
     }
     import("@/lib/gl/board").then(({ createBoardRenderer }) => {
       if (cancelled || !canvas.current) return;
-      const r = createBoardRenderer(canvas.current, wake);
+      let r: BoardRenderer | null = null;
+      try {
+        r = createBoardRenderer(canvas.current, wake);
+      } catch {
+        r = null; // the list view is the board without WebGL
+      }
       renderer.current = r;
       setHasGL(!!r);
       setMode(r && !wantList ? "gl" : "list");

@@ -334,8 +334,11 @@ export async function startProjection(canvas: HTMLCanvasElement, base: string, o
       window.removeEventListener("pointermove", onAim);
       window.removeEventListener("scroll", onScrollDepth);
       window.removeEventListener("resize", onResizeDepth);
-      const lose = gl.getExtension("WEBGL_lose_context");
-      lose?.loseContext();
+      // Free what this run made but keep the context: Next keeps a left page's DOM (React
+      // <Activity>), so this same canvas comes back when the visitor returns to the stage.
+      for (const t of [tCells, tPhoto, tDepth]) gl.deleteTexture(t);
+      gl.deleteProgram(prog.program);
+      gl.deleteVertexArray(vao);
     },
   };
 }

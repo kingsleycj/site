@@ -5,7 +5,7 @@
 
 export function getGL(canvas: HTMLCanvasElement, opts: WebGLContextAttributes = {}): WebGL2RenderingContext | null {
   try {
-    return canvas.getContext("webgl2", {
+    const gl = canvas.getContext("webgl2", {
       antialias: false,
       alpha: true,
       premultipliedAlpha: true,
@@ -14,6 +14,9 @@ export function getGL(canvas: HTMLCanvasElement, opts: WebGLContextAttributes = 
       powerPreference: "high-performance",
       ...opts,
     });
+    // A canvas keeps its context for life. If that context was ever lost, it can't compile
+    // anything, so report no WebGL and let the caller fall back.
+    return gl && !gl.isContextLost() ? gl : null;
   } catch {
     return null;
   }

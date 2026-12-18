@@ -382,7 +382,12 @@ export function createBoardRenderer(canvas: HTMLCanvasElement, onLoad: () => voi
       for (const e of cache.values()) if (e.tex) gl.deleteTexture(e.tex);
       for (const u of uploads) u.bmp.close();
       cache.clear();
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
+      // Free what this renderer made but keep the context: Next keeps a left page's DOM (React
+      // <Activity>), so this same canvas is handed back when the board opens again, and a lost
+      // context could never draw again.
+      for (const p of [prog, shadowProg, tableProg]) gl.deleteProgram(p.program);
+      gl.deleteVertexArray(mesh.vao);
+      gl.deleteVertexArray(full);
     },
   };
 }
