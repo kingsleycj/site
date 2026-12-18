@@ -21,10 +21,11 @@ export function Breath({ children, className }: { children: ReactNode; className
     let lastPX = 0, lastPY = 0, lastPT = 0;
     let shown = 125;
 
+    // Scroll position is read in the listener, not the frame, so the frame never forces a layout.
+    let y = window.scrollY;
     const frame = (now: number) => {
       const dt = Math.min(100, now - lastT);
       lastT = now;
-      const y = window.scrollY;
       const sv = Math.abs(y - lastY) / Math.max(1, dt);
       lastY = y;
       target = Math.max(target * Math.pow(0.9, dt / 16.7), Math.min(1, sv * 0.35));
@@ -52,11 +53,15 @@ export function Breath({ children, className }: { children: ReactNode; className
       if (dt < 100) target = Math.max(target, Math.min(1, v * 0.18));
       kick();
     };
-    window.addEventListener("scroll", kick, { passive: true });
+    const onScroll = () => {
+      y = window.scrollY;
+      kick();
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("pointermove", onPointer, { passive: true });
     return () => {
       cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", kick);
+      window.removeEventListener("scroll", onScroll);
       window.removeEventListener("pointermove", onPointer);
     };
   }, []);

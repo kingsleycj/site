@@ -143,11 +143,20 @@ export function Reel({
   useEffect(() => {
     if (frozen) return;
     let raf = 0;
+    // Scroll position comes from the listener and the section's place in the page from a cache
+    // refreshed on resize, so the frame callback never reads layout (which would be forced if
+    // another frame callback had already written a style).
+    let y = window.scrollY;
+    let docTop = 0;
+    const measure = () => {
+      const el = stage.current;
+      if (el) docTop = el.getBoundingClientRect().top + window.scrollY;
+    };
     const update = () => {
       raf = 0;
       const el = stage.current;
       if (!el || !matchMedia(Q3D).matches) return;
-      const top = el.getBoundingClientRect().top;
+      const top = docTop - y;
       const lead = intro();
       const progress = (topBar() - top - lead) / segment();
       cue(Math.round(progress));
@@ -164,16 +173,24 @@ export function Reel({
       el.style.setProperty("--fly", fly.toFixed(4));
     };
     const onScroll = () => {
+      y = window.scrollY;
       if (!raf) raf = requestAnimationFrame(update);
     };
+    const onResize = () => {
+      measure();
+      onScroll();
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    window.addEventListener("resize", onResize);
+    const ro = new ResizeObserver(onResize);
+    ro.observe(document.body);
     // Arriving mid-section (from another view at the same depth), start on the product in front.
-    onScroll();
+    onResize();
     return () => {
       cancelAnimationFrame(raf);
+      ro.disconnect();
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("resize", onResize);
     };
   }, [count, cue, frozen, intro]);
 

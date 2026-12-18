@@ -235,7 +235,23 @@ export async function startProjection(canvas: HTMLCanvasElement, base: string, o
     aimY = Math.max(-1, Math.min(1, (e.clientY / window.innerHeight) * 2 - 1));
     lastAim = performance.now();
   };
-  if (deep) window.addEventListener("pointermove", onAim, { passive: true });
+  // How far the stage has scrolled away (0 at rest, 1 when it has left), kept up to date by a
+  // passive scroll listener so the frame never reads layout.
+  let heroH = hero?.offsetHeight ?? 1;
+  let hs = 0;
+  const onScrollDepth = () => {
+    hs = Math.min(1, Math.max(0, window.scrollY / Math.max(1, heroH)));
+  };
+  const onResizeDepth = () => {
+    heroH = hero?.offsetHeight ?? 1;
+    onScrollDepth();
+  };
+  if (deep) {
+    window.addEventListener("pointermove", onAim, { passive: true });
+    window.addEventListener("scroll", onScrollDepth, { passive: true });
+    window.addEventListener("resize", onResizeDepth);
+    onScrollDepth();
+  }
   const spring = (x: number, v: number, target: number, dt: number): [number, number] => {
     const w = 2 * Math.PI * 1.1;
     for (let s = 0, n = Math.ceil(dt / 0.008); s < n; s++) {
@@ -285,8 +301,6 @@ export async function startProjection(canvas: HTMLCanvasElement, base: string, o
       const idle = now - lastAim > 2500;
       const ax = idle ? 0.3 * Math.sin(t * 0.23) : aimX;
       const ay = idle ? 0.3 * Math.sin(t * 0.31 + 1.1) : aimY;
-      // How far the stage has scrolled away (0 at rest, 1 when it has left).
-      const hs = hero ? Math.min(1, Math.max(0, window.scrollY / Math.max(1, hero.offsetHeight))) : 0;
       [camX, velX] = spring(camX, velX, ax * 4 * DEG, dt / 1000);
       [camY, velY] = spring(camY, velY, ay * 2 * DEG + hs * 7 * DEG, dt / 1000);
       const light = document.documentElement.getAttribute("data-theme") === "light";
@@ -325,6 +339,8 @@ export async function startProjection(canvas: HTMLCanvasElement, base: string, o
       themeObserver.disconnect();
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointermove", onAim);
+      window.removeEventListener("scroll", onScrollDepth);
+      window.removeEventListener("resize", onResizeDepth);
       const lose = gl.getExtension("WEBGL_lose_context");
       lose?.loseContext();
     },

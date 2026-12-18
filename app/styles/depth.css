@@ -63,13 +63,11 @@
 @keyframes rack-in {
   from {
     transform: rotateX(70deg);
-    opacity: 0;
-  }
-  45% {
-    opacity: 1;
+    filter: brightness(0.35);
   }
   to {
     transform: none;
+    filter: none;
   }
 }
 
@@ -603,19 +601,17 @@
     }
   }
 }
+/* Dimmed by brightness, not opacity: text waiting at the foot of the screen keeps its contrast. */
 @keyframes set-arrive {
   from {
     transform: perspective(1400px) translate3d(0, 7vh, -240px) rotateX(9deg);
-    opacity: 0.45;
+    filter: brightness(0.75);
   }
 }
 @keyframes fly-in {
   from {
     transform: perspective(900px) translateY(-90px) rotateX(-38deg);
-    opacity: 0;
-  }
-  60% {
-    opacity: 1;
+    filter: brightness(0.4);
   }
 }
 @keyframes ghost-drift {

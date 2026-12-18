@@ -34,6 +34,10 @@ export function Scrubber() {
     let max = 1;
     let total = 30;
     let list: Mark[] = [];
+    // Scroll position from the listener and the track's height from the last layout pass: the
+    // frame callback only writes.
+    let y = window.scrollY;
+    let trackH = 0;
 
     const chapters = () => {
       layoutRaf = 0;
@@ -67,6 +71,8 @@ export function Scrubber() {
         const label = f.label.length > 22 ? `${f.label.slice(0, 21)}…` : f.label;
         list.push({ label, at, top: top(f.el) });
       }
+      trackH = root.current?.clientHeight ?? 0;
+      y = window.scrollY;
       setMarks(list);
       tick();
     };
@@ -75,9 +81,9 @@ export function Scrubber() {
       raf = 0;
       const el = root.current;
       if (!el) return;
-      const p = Math.min(1, Math.max(0, scrollY / max));
+      const p = Math.min(1, Math.max(0, y / max));
       el.style.setProperty("--p", p.toFixed(4));
-      el.style.setProperty("--y", `${(p * el.clientHeight).toFixed(1)}px`);
+      el.style.setProperty("--y", `${(p * trackH).toFixed(1)}px`);
       if (time.current) time.current.textContent = tc(p * total);
       let cur = -1;
       list.forEach((m, i) => {
@@ -89,6 +95,7 @@ export function Scrubber() {
       });
     };
     const onScroll = () => {
+      y = window.scrollY;
       if (!raf) raf = requestAnimationFrame(tick);
     };
     const relayout = () => {

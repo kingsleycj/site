@@ -108,13 +108,16 @@ export function Handoff() {
     let raf = 0;
     let shown = false;
     let color = cssVar("--silver");
+    // Read in the scroll listener, never in the frame: reading scroll position after another
+    // frame callback has written a style would force a synchronous layout.
+    let y = window.scrollY;
+    let wide = particles();
     const frame = () => {
       raf = 0;
-      const y = window.scrollY;
       const { heroTop, heroH } = geo;
       const hs = clamp01((y - heroTop) / heroH);
       hero.style.setProperty("--hs", hs.toFixed(4));
-      if (!ctx || !dots || !particles()) {
+      if (!ctx || !dots || !wide) {
         if (shown) {
           cv.style.visibility = "hidden";
           shown = false;
@@ -198,8 +201,14 @@ export function Handoff() {
     const schedule = () => {
       if (!raf) raf = requestAnimationFrame(frame);
     };
+    const onScroll = () => {
+      y = window.scrollY;
+      schedule();
+    };
     const relayout = () => {
       measure();
+      wide = particles();
+      y = window.scrollY;
       schedule();
     };
     measure();
@@ -207,13 +216,13 @@ export function Handoff() {
     const ro = new ResizeObserver(relayout);
     ro.observe(hero);
     ro.observe(reel);
-    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", relayout);
     return () => {
       destroyed = true;
       cancelAnimationFrame(raf);
       ro.disconnect();
-      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", relayout);
       hero.style.removeProperty("--hs");
     };
