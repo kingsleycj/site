@@ -116,3 +116,66 @@ You said more projects are on the way. For each one: add it to `content/projects
 ## Colour reveal: taken out (2026-12-18)
 
 Built in 3900f3e and reverted at your request: the colour was too saturated and the cut-out's edge didn't sit well against the page. The portrait is the black-and-white projection again. The prompt is still in `docs/prompts/portrait-colour-reveal.md`, and the work is in git history if you ever want another go.
+
+## Depth: the 3D scroll prototype (2026-12-18)
+
+Built from `docs/prompts/3d-scroll-experience.md`, all behind a temporary flag so the live site is unchanged until you've looked: open any page with `?depth=1` (remembered in this browser; `?depth=0` turns it off). Captures of every surface at 1440×900 and 390×844 are in `/tmp/pw/depth/review/` on this machine.
+
+**What each surface does now**
+1. **Stage:**
+   - The portrait is a shallow volume. Its dots sit at different depths, read from a depth map baked into `cells.png`'s green channel, and the camera turns with the pointer (±4° yaw, ±2° pitch), springing without overshoot.
+   - A faint projector beam with drifting dust falls on the follow spot. Dark theme only.
+   - At rest it is exactly the poster, so the poster is still the LCP image.
+2. **Hand-off:** as you scroll, the portrait dollies back and up, its dots lift off and loosen, and they gather into the first reel monitor as the monitors fly in from depth. Everything follows the scroll position, so scrolling up plays it backwards. On phones it's the dolly only.
+3. **Reel:**
+   - The monitor wall turns with your scroll continuously.
+   - Each monitor has a 9px bezel, neighbours dim and blur, and a sheen follows the pointer across the glass.
+   - The monitor in front is never tinted.
+4. **Board:**
+   - Zoomed out past about 40%, it tilts up to 35° like a lit table of contact sheets, with a light pool, soft contact shadows and fog on the far rows.
+   - Plates float above their clusters, and flights between clusters rise and settle.
+5. **Experience:** rows swing into a rack as they arrive, the signal chain's nodes are rack units with a sagging return cable hanging in front, and the credits roll on a backward tilt.
+6. **Toolkit:** the patch panel tilts 9°, jacks have bevelled sockets, and lit cords hang as real ropes that swing and settle.
+7. **About:** the prompter's reading band has a hood and a glass pane carrying the current line, mirrored.
+8. **Contact:**
+   - "Write to me" is a slate whose clapper snaps shut when pressed, with a clap if the monitor sound is on.
+   - Talkback turns like a carousel between steps.
+9. **404:** a CRT with curved glass, scanlines and a power-on with phosphor afterglow.
+- **Pacing:**
+  - Sections wait lower and further back at the foot of the screen and rise into place.
+  - The next page's title is flown in from above, with its cue number in depth behind it.
+  - A programme timecode with chapter marks runs down the right edge on desktops.
+
+**To make it the default:** delete the flag. Remove the `data-depth` lines from the head script in `lib/theme.ts`, make `depthOn()` return true, and drop `:root[data-depth]` from the selectors in `app/styles/depth.css`. I'd rather you see it first.
+
+**Where I went another way, and why**
+- **The stage isn't literal point geometry.** Each pixel looks the portrait up through a depth displacement in the existing shader. That reads the same at ±4°, keeps one draw call, and keeps the swap from the poster exact.
+- **The hand-off dots are a separate 2D canvas.** The rule is one WebGL context per page, and moving the projection's canvas out of the hero would have meant rewriting its hover and resize logic.
+- **The reel, the hand-off and the stage's scroll pitch are driven by a passive scroll listener plus one animation frame, not CSS scroll timelines.** They need the same geometry in JavaScript as the CSS. The rack, the cable, the credits, the arriving sections, the next cue and the patch panel's pivot are pure CSS scroll-driven animations.
+- **With the flag on, the Toolkit's output column doesn't stick.** The cords are measured in the panel's own untilted space, which a sticky column would break.
+- **Talkback shows only the next step's card.** The previous one sat over the step list on the left.
+
+**Deferred**
+- **The reel's floor reflection.** The reel is a vertical strip, so the monitor below the one in front sits where a floor would be. A reflection there reads as a ghost on the next screen. The Volumetric view has a floor.
+- **True barrel distortion on the 404.** A CSS mask, a bowed picture and a glass vignette give the curve. Real distortion needs an SVG displacement filter or a WebGL pass, which is too much for a 404.
+- **A screenshot behind the next cue.** It shows the next page's cue number in depth. A first screenshot per page would need a picture for every page.
+
+**Measured** (production build, M1 Pro, same build with and without the flag, median of 3):
+
+| | `/` mobile | `/` desktop | `/work/humstage` mobile | `/work/humstage` desktop |
+|---|---|---|---|---|
+| Performance, flag off → on | 87 → 87 | 99 → 99 | 89 → 89 | 99 → 99 |
+| LCP, flag off → on | 4.0 s → 4.0 s | 0.75 s → 0.75 s | 3.7 s → 3.7 s | 0.79 s → 0.79 s |
+| Accessibility, best practices, SEO | 100 | 100 | 100 | 100 |
+| CLS | 0 | 0.008 | 0.001 | 0.011 |
+
+- **Scrolling the home page** for 10 s at 4× CPU throttle: no task over 50 ms, with or without the flag. Layouts forced from script: 156 with the flag, 158 without. My pieces read scroll position in their listeners and only write in their frames.
+- **The overflow probe** is clean at 390, 768, 1024, 1440 and 1920 on every route, apart from the off-screen honeypot field, cursor and tucked rail it already reported.
+- `npm run check` passes.
+
+**Things I found that were there before, for you to decide**
+- **Mobile LCP is about 4 s** on simulated 4G for `/` (3.7 s for `/work/humstage`), against the brief's 2.0 s, with or without the flag. Desktop is about 0.75 s.
+- **Desktop CLS is 0.008–0.011**, not 0.
+- **About's teleprompter fails Lighthouse's contrast check:** the waiting lines are steel at 40%, 1.76:1. It's a deliberate reading effect, but it costs that page its 100.
+- **The remaining forced layouts** are the first scroll read each frame. Layout is dirty by then because the rail's clocks rewrite their text every frame and the reel re-renders when the product changes. Fixes: a shared scroll clock, or clocks that only write when a digit changes.
+- **Commit 94bc4de (MktPulz) doesn't build on its own.** It picked up my board changes while they were still uncommitted; 072efad completes them. The branch tip is fine. Squash the two if you ever bisect through there.

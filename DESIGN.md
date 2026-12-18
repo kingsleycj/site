@@ -42,6 +42,8 @@ Signature moves: the **cut** (one-frame infrared hairline, then content settles 
 
 Reduced motion: no preloader, poster instead of the shader, reel as a static list, board as the list view, crawl static, cursor without lag, no breath, teleprompter as a column, steady tally dots.
 
+**Depth** (prototype, on with `?depth=1`, off with `?depth=0`; the head script sets `data-depth` on `<html>` and every rule lives in `app/styles/depth.css`): the visitor walks from the stage, through the control room, to the racks behind it. Camera moves are pure functions of scroll position, so they reverse cleanly. Scroll-driven CSS (`animation-timeline: view()`) wherever the move belongs to one element; a passive scroll listener plus one rAF where JavaScript needs the geometry (the reel, the hand-off). Frame callbacks only write; scroll position is read in the listener. Text that is still arriving is dimmed with `brightness()`, never opacity, so it keeps its tested contrast. Light in 3D is silver and white; screenshots are never tinted (the monitor in front is untouched, only neighbours dim and defocus). Reduced motion keeps the static depth (bevels, tilts) and drops every move; phones get the lighter versions.
+
 ## Layout
 - ≥1200px: a sticky 272–320px rail (wordmark, timecode and world clocks, on-air line, pages, run of show, write tile, house lights and monitor) beside the stage. The document scrolls.
 - 768–1199px: a top bar (wordmark, timecode, on-air, menu) and a bottom bar (run of show drawer, write to me).
@@ -53,6 +55,16 @@ Reduced motion: no preloader, poster instead of the shader, reel as a static lis
 - **Views** (`/work`): a Reel / Flat / Volumetric switch (native radios, the current one inverted with an infrared tally edge; a 10px CSS-3D slab on Volumetric turns every 5s as a nudge). Flat: cards in a grid, each a scroll-snap carousel of screens with the loop first. Volumetric: thick brushed-aluminium monitor slabs in a dark studio, sides tinted from the screen's average colour, a softbox key and a cool rim, near-black haze in depth, a faint floor reflection, an index strip, a silver hover wipe; a CSS-3D staircase without WebGL or under reduced motion. One 16f dolly between views: the outgoing view exits in place, the incoming arrives from alternating lanes 1f apart, text last.
 - **Board** (`/work/<slug>`): one world of every product on a torus, clusters as contact sheets (anchor at double size, desktop frames, phone strips, full-page strips, artifacts, a stencilled plate), WebGL tiles with a subtle lens bulge and a dither dissolve, a DOM layer for plates and focusable tiles, inertia, pinch and wheel zoom, flights between clusters with URL sync, minimap, project info sheet, list view.
 - **Pages**: cue sheet with standby/go lights, the HarmonyKloud signal chain, end credits (Experience) · teleprompter (About) · patch bay (Toolkit) · rundown (Now) · call sheet (Contact) · dead air test pattern (404).
+- **Depth** (`?depth=1`):
+  - **Stage:** the projection reads depth from `cells.png`'s green channel through a parallax lookup (nose forward, silhouette edge at zero), under a critically damped camera (pointer yaw ±4°, pitch ±2°, pitching down as the stage leaves). A projector beam with dust motes falls on the follow spot. On scroll the portrait dollies back and up, and its dots lift off (a 2D canvas, `components/stage/Handoff.tsx`) and gather into the first reel monitor as it flies in from 1200px back.
+  - **Reel:** a monitor wall turning with the fractional scroll position, 9px graphite bezels, depth-of-field on neighbours, a pointer sheen on the glass.
+  - **Board:** zoomed out past 0.4 it tilts up to 35° like a lit table, with a light pool, contact shadows and fog; plates float above; long flights arc.
+  - **Experience:** rows swing into a racked sheet; rack-unit nodes with a sagging return cable in front; credits on a backward tilt.
+  - **Toolkit:** the bay tilts about the screen's centre line; bevelled jacks; lit cords hang as verlet ropes.
+  - **About:** the prompter band gets a hood and a beam-splitter pane carrying the current line mirrored.
+  - **Contact:** a slate whose stick snaps shut; Talkback turns like a shallow carousel.
+  - **404:** a CRT.
+  - **Pacing:** sets rise from depth as they arrive; the next cue is flown in with its cue number behind it; a programme timecode with chapter marks on the right edge.
 
 ## Iconography
 Hand-drawn SVG in `components/ui/Icon.tsx`: 1.5px stroke, square caps, mitred joins, 16px grid. External links get ↗ and open in a new tab with `rel="noopener"`.
