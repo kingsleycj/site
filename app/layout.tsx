@@ -50,7 +50,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <a href="#main" className="sr-only-focusable label fixed left-3 top-3 z-[120] bg-chrome px-3 py-2 text-void">
           {ui.skip}
         </a>
-        <Grille />
+        <Suspense fallback={null}>
+          <Grille />
+        </Suspense>
         <div className="relative flex min-h-dvh">
           <Rail />
           <div className="relative flex min-w-0 flex-1 flex-col">
@@ -62,9 +64,15 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             </main>
           </div>
         </div>
-        <Cursor />
-        <KeyLegend />
-        <Preloader />
+        <Suspense fallback={null}>
+          <Cursor />
+        </Suspense>
+        <Suspense fallback={null}>
+          <KeyLegend />
+        </Suspense>
+        <Suspense fallback={null}>
+          <Preloader />
+        </Suspense>
         <JsonLd />
       </body>
     </html>

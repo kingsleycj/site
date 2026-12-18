@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { site } from "@/content/site";
 import { timecode } from "@/lib/timecode";
-import { prefersReducedMotion } from "@/lib/motion";
+import { FRAME, prefersReducedMotion } from "@/lib/motion";
 
 /** A small ticking timecode for the active monitor. Writes text directly; no state. */
 export function CardClock({ className }: { className?: string }) {
@@ -18,9 +18,12 @@ export function CardClock({ className }: { className?: string }) {
       write();
       return;
     }
-    const frame = () => {
-      write();
+    let last = 0;
+    const frame = (t: number) => {
       raf = requestAnimationFrame(frame);
+      if (t - last < FRAME - 2) return;
+      last = t;
+      write();
     };
     raf = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(raf);

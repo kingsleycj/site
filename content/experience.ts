@@ -160,3 +160,17 @@ export const credits = {
     { title: "Web3 Developer", issuer: "Genesys Tech Hub" },
   ],
 };
+
+export const experiencePage = {
+  lead: "Five cues since 2022. Three are running now: a UK consultancy’s AI product, a US healthcare platform, and HumStage.",
+  columns: { cue: "Cue", time: "Time", role: "Role", where: "Where", notes: "Notes" },
+  open: "Show the details",
+  close: "Hide the details",
+  standby: "Standby",
+  go: "Go",
+  current: "Running",
+  project: "See the work",
+  award: "Award",
+  creditsLead: "End credits",
+  creditLabels: { education: "Education", award: "Award", certificates: "Certificates", grade: "Grade" },
+};

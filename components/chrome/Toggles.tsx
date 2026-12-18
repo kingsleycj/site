@@ -16,7 +16,7 @@ export function Toggles({ className }: { className?: string }) {
         onClick={toggleLights}
         aria-pressed={lights === "up"}
         title={ui.toggles.lights.hint}
-        className="label group flex items-center justify-between gap-3 py-1 text-steel hover:text-chrome"
+        className="label group flex min-h-7 items-center justify-between gap-3 py-1.5 text-steel hover:text-chrome"
       >
         <span>{ui.toggles.lights.label}</span>
         <span className="flex items-center gap-1.5 text-silver group-hover:text-chrome" suppressHydrationWarning>
@@ -32,7 +32,7 @@ export function Toggles({ className }: { className?: string }) {
         }}
         aria-pressed={monitor}
         title={ui.toggles.monitor.hint}
-        className="label group flex items-center justify-between gap-3 py-1 text-steel hover:text-chrome"
+        className="label group flex min-h-7 items-center justify-between gap-3 py-1.5 text-steel hover:text-chrome"
       >
         <span>{ui.toggles.monitor.label}</span>
         <span className="flex items-center gap-1.5 text-silver group-hover:text-chrome" suppressHydrationWarning>

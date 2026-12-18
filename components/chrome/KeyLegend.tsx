@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { ui } from "@/content/ui";
 import { Icon } from "@/components/ui/Icon";
 import { tone } from "@/lib/sound";
-import { BARS } from "./Preloader";
+import { BARS } from "@/lib/bars";
 
 const typing = (el: EventTarget | null) =>
   el instanceof HTMLElement && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
@@ -19,6 +19,7 @@ export function KeyLegend() {
   const legend = useRef<HTMLDialogElement>(null);
   const router = useRouter();
   const [bars, setBars] = useState(false);
+  const [legendOpen, setLegendOpen] = useState(false);
 
   useEffect(() => {
     let g = 0;
@@ -31,6 +32,7 @@ export function KeyLegend() {
       }
       if (e.key === "?") {
         e.preventDefault();
+        setLegendOpen(true);
         legend.current?.showModal();
       } else if (e.key === "t" || e.key === "T") {
         if (legend.current?.open) return;
@@ -57,9 +59,12 @@ export function KeyLegend() {
       <dialog
         ref={legend}
         aria-labelledby="keys-title"
+        onClose={() => setLegendOpen(false)}
         onClick={(e) => e.target === legend.current && legend.current?.close()}
         className="m-auto w-[min(640px,calc(100vw-32px))] max-w-none border border-seam-strong bg-carbon p-0 text-silver backdrop:bg-void/75"
       >
+        {legendOpen ? (
+        <>
         <div className="flex items-center justify-between border-b border-seam px-5 py-3">
           <h2 id="keys-title" className="label text-chrome">
             {ui.keys.title}
@@ -88,6 +93,8 @@ export function KeyLegend() {
             </section>
           ))}
         </div>
+        </>
+        ) : null}
       </dialog>
       {bars ? (
         <div className="fixed inset-0 z-[90] flex flex-col bg-void" aria-hidden="true" onClick={() => setBars(false)}>

@@ -107,3 +107,6 @@ for (let i = 0; i < pi.width * pi.height; i++) {
 await sharp(pd, { raw: { width: pi.width, height: pi.height, channels: 4 } }).webp({ quality: 78, alphaQuality: 90 }).toFile(`${OUT}/photo.webp`);
 
 console.log(`poster ${poster.W}×${poster.H}, thumb ${thumb.W}×${thumb.H}, cells ${CELLS_X}×${CELLS_Y}`);
+
+// A PNG of the poster for the share image (the OG renderer doesn't read WebP).
+await sharp(`${OUT}/poster.webp`).resize(460).png({ compressionLevel: 9 }).toFile(`${OUT}/og-portrait.png`);

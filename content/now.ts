@@ -6,6 +6,8 @@ export const now = {
   plain: "Now",
   month: "October 2026",
   stale: "Last updated October 2026. This month’s list is on its way.",
+  rundown: "Rundown",
+  next: "Next",
   items: [
     {
       title: "HumStage Desktop on every platform",
@@ -17,11 +19,6 @@ export const now = {
       title: "Provider routing in VibeCraft",
       body: "Inside VibeCraft at TekAIDA: routing between model providers, transcription, and the cost of self-hosting against paying per token.",
       project: "vibecraft",
-    },
-    {
-      title: "DojoPay’s escrow, on chain",
-      body: "Taking the Anchor escrow program from written and unit-tested to deployed, so custody of task funds moves on chain.",
-      project: "dojopay",
     },
     {
       title: "Backend and training at HarmonyKloud",

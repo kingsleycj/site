@@ -59,7 +59,7 @@ export function CueList({ onNavigate }: { onNavigate?: () => void }) {
                       style={{ left: `${s.left}%`, width: `${s.width}%` }}
                     />
                   </span>
-                  <span className="label mt-1 flex justify-between text-steel/80" aria-hidden="true">
+                  <span className="label mt-1 flex justify-between text-steel" aria-hidden="true">
                     <span>2022</span>
                     <span>{ui.rail.present}</span>
                   </span>

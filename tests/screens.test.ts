@@ -1,8 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { screens, clusters, unused, screenPath } from "../content/screens.ts";
 import { projects } from "../content/projects.ts";
+import { videos } from "../content/videos.ts";
 
 const root = new URL("../public", import.meta.url).pathname;
 const manifest = JSON.parse(readFileSync(new URL("../public/screens/board/manifest.json", import.meta.url), "utf8"));
@@ -67,4 +68,15 @@ test("HarmonyKloud: only the public marketing site, nothing outside the manifest
 
 test("install counts and the headless-browser banner stay off the board", () => {
   assert.ok("/screens/board/search-beam/extensions-gnome.webp" in unused);
+});
+
+test("every video loop exists in both formats, under 1.5 MB, and HarmonyKloud has none", () => {
+  for (const [slug, v] of Object.entries(videos)) {
+    assert.ok(projects.some((p) => p.slug === slug), slug);
+    for (const f of [v.mp4, v.webm]) {
+      assert.ok(existsSync(root + f), `missing ${f}`);
+      assert.ok(statSync(root + f).size < 1.5 * 1024 * 1024, `${f} is over 1.5 MB`);
+    }
+  }
+  assert.ok(!("harmonykloud-website" in videos));
 });

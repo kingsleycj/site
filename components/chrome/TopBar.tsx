@@ -22,6 +22,7 @@ export function TopBar() {
   const menu = useRef<HTMLDialogElement>(null);
   const drawer = useRef<HTMLDialogElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
   useEffect(() => {
     menu.current?.close();
@@ -40,7 +41,7 @@ export function TopBar() {
   return (
     <>
       <header className="sticky top-0 z-40 flex h-[var(--topbar)] items-center justify-between gap-3 border-b border-seam bg-satin/90 px-4 backdrop-blur-md rail:hidden">
-        <Link href="/" className="min-w-0" aria-label={`${site.name}, home`}>
+        <Link href="/" className="min-w-0">
           <span className="block truncate font-display text-[0.875rem] font-[720] uppercase leading-none text-chrome [font-stretch:125%]">
             {site.wordmark}
           </span>
@@ -69,7 +70,10 @@ export function TopBar() {
       <div className="fixed inset-x-0 bottom-0 z-40 flex border-t border-seam bg-satin/95 backdrop-blur-md rail:hidden">
         <button
           type="button"
-          onClick={() => drawer.current?.showModal()}
+          onClick={() => {
+            setDrawerOpen(true);
+            drawer.current?.showModal();
+          }}
           aria-haspopup="dialog"
           className="label-lg flex flex-1 items-center justify-between gap-2 px-4 py-3 text-silver"
         >
@@ -89,6 +93,8 @@ export function TopBar() {
         onClick={(e) => e.target === menu.current && closeAll()}
         className="m-0 h-dvh max-h-none w-screen max-w-none bg-void p-0 text-silver backdrop:bg-void/80 open:flex open:flex-col"
       >
+        {menuOpen ? (
+          <>
         <div className="flex h-[var(--topbar)] shrink-0 items-center justify-between border-b border-seam px-4">
           <Timecode compact />
           <button type="button" onClick={closeAll} className="label-lg flex h-9 items-center gap-2 border border-seam-strong px-3 text-chrome" autoFocus>
@@ -109,14 +115,19 @@ export function TopBar() {
           </p>
           <Toggles />
         </div>
+          </>
+        ) : null}
       </dialog>
 
       <dialog
         ref={drawer}
         aria-labelledby="drawer-title"
+        onClose={() => setDrawerOpen(false)}
         onClick={(e) => e.target === drawer.current && closeAll()}
         className="mx-0 mb-0 mt-auto max-h-[80dvh] w-screen max-w-none border-t border-seam-strong bg-satin p-0 text-silver backdrop:bg-void/70"
       >
+        {drawerOpen ? (
+          <>
         <div className="flex items-center justify-between border-b border-seam px-5 py-3">
           <h2 id="drawer-title" className="label text-steel">
             {ui.rail.runOfShow} · {ui.rail.runOfShowPlain}
@@ -129,6 +140,8 @@ export function TopBar() {
         <div className="overflow-y-auto px-5 pb-6">
           <CueList onNavigate={closeAll} />
         </div>
+          </>
+        ) : null}
       </dialog>
     </>
   );

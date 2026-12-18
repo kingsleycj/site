@@ -17,7 +17,9 @@ export function Projection({ className }: { className?: string }) {
   const [live, setLive] = useState(false);
 
   useEffect(() => {
-    if (!canUseGL()) return;
+    // The follow spot needs a pointer; phones keep the poster (and their battery).
+    const capable = matchMedia("(hover: hover) and (pointer: fine) and (min-width: 768px)").matches && (navigator.hardwareConcurrency ?? 4) >= 4;
+    if (!capable || !canUseGL()) return;
     let handle: { destroy(): void; setVisible(v: boolean): void } | null = null;
     let cancelled = false;
     let io: IntersectionObserver | null = null;

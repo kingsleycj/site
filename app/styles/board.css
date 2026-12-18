@@ -15,7 +15,8 @@ dialog.board {
   border: 0;
   background: var(--void);
   color: var(--silver);
-  overflow: hidden;
+  /* clip, not hidden: focusing an off-screen tile must never scroll the layer out of step with the canvas */
+  overflow: clip;
 }
 dialog.board::backdrop {
   background: var(--void);
@@ -33,6 +34,7 @@ dialog.board.is-closing {
 .board-surface {
   position: absolute;
   inset: 0;
+  overflow: clip;
   touch-action: none;
   overscroll-behavior: contain;
 }
@@ -45,7 +47,7 @@ dialog.board.is-closing {
 .board-layer {
   position: absolute;
   inset: 0;
-  overflow: hidden;
+  overflow: clip;
   pointer-events: none;
 }
 .board-layer > * {
@@ -288,6 +290,7 @@ dialog.board.is-closing {
 .board-list-section {
   padding: 40px 0;
   border-top: 1px solid var(--seam);
+  scroll-margin-top: 120px;
 }
 .board-list-head {
   display: flex;

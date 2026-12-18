@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { site } from "@/content/site";
 import { ui } from "@/content/ui";
 import { framesSince, hhmm, timecode } from "@/lib/timecode";
-import { prefersReducedMotion } from "@/lib/motion";
+import { FRAME, prefersReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/cn";
 
 const arrived = typeof performance !== "undefined" ? Date.now() - performance.now() : 0;
@@ -32,7 +32,17 @@ export function Timecode({ compact = false, className }: { compact?: boolean; cl
       if (others.current) others.current.textContent = rest.map((c) => `${c.short} ${hhmm(now, c.tz)}`).join(" · ");
     };
 
-    const tick = () => {
+    let lastWrite = 0;
+    let visibleCheck = 0;
+    let shown = true;
+    const tick = (t: number) => {
+      raf = requestAnimationFrame(tick);
+      if (t - visibleCheck > 1000) {
+        visibleCheck = t;
+        shown = !!tc.current?.offsetParent;
+      }
+      if (!shown || t - lastWrite < FRAME - 2) return;
+      lastWrite = t;
       const now = new Date();
       if (tc.current) tc.current.textContent = timecode(now, lagos.tz);
       if (frames.current) frames.current.textContent = String(framesSince(arrived, Date.now()));
@@ -41,7 +51,6 @@ export function Timecode({ compact = false, className }: { compact?: boolean; cl
         lastMinute = minute;
         writeOthers(now);
       }
-      raf = requestAnimationFrame(tick);
     };
 
     const minuteTick = () => {

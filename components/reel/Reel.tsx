@@ -45,6 +45,11 @@ export function Reel({ items, variant }: { items: ReelItem[]; variant: "page" | 
       setPrev(cur);
       setActive(next);
       tick();
+      // Keyboard users keep their place: focus follows the cued card.
+      const ae = document.activeElement as HTMLElement | null;
+      if (ae?.dataset.card !== undefined && ae.dataset.card !== String(next)) {
+        stage.current?.querySelector<HTMLElement>(`[data-card="${next}"]`)?.focus({ preventScroll: true });
+      }
       if (from !== "strip" && strip.current && !matchMedia(Q3D).matches) {
         const li = strip.current.querySelectorAll("li")[next] as HTMLElement | undefined;
         li?.scrollIntoView({ behavior: matchMedia(QSTRIP).matches ? "smooth" : "auto", inline: "center", block: "nearest" });
@@ -251,7 +256,6 @@ export function Reel({ items, variant }: { items: ReelItem[]; variant: "page" | 
                   data-kind={item.status.kind}
                   data-cursor="open"
                   className="reel-card"
-                  aria-label={`${item.name}. ${item.status.label}. ${work.openBoard}`}
                   onFocus={() => go(i)}
                   onClick={(e) => {
                     if (drag.current?.moved) {
@@ -268,7 +272,7 @@ export function Reel({ items, variant }: { items: ReelItem[]; variant: "page" | 
                   }}
                 >
                   <span className="reel-frame">
-                    {item.feed.length ? <Feed frames={item.feed} active={i === active} eager={variant === "page" && i < 2} /> : <Plate item={item} />}
+                    {item.feed.length ? <Feed frames={item.feed} active={i === active} eager={variant === "page" && i < 2} video={item.video} /> : <Plate item={item} />}
                   </span>
                   <span className="reel-overlay" aria-hidden="true">
                     <span className="safe safe-action" />
@@ -281,7 +285,10 @@ export function Reel({ items, variant }: { items: ReelItem[]; variant: "page" | 
                       {work.open} <Icon name="return" size={12} />
                     </span>
                   </span>
-                  <span className="reel-card-meta">
+                  <span className="sr-only">
+                    {item.name}. {item.status.label}. {work.openBoard}
+                  </span>
+                  <span className="reel-card-meta" aria-hidden="true">
                     <span className="flex items-center justify-between gap-3">
                       <span className="font-display text-[1.25rem] font-[760] uppercase leading-none text-chrome [font-stretch:115%]">{item.name}</span>
                       <span className="label flex items-center gap-2 text-silver">

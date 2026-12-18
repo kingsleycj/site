@@ -643,7 +643,7 @@ export function Board({ data, initial, stories }: { data: BoardData; initial: st
         <CardClock className="label tnum text-silver" />
         {mode === "gl" ? <span className="label tnum text-steel">{copy.zoom} {zoomPct}%</span> : null}
         {hasGL ? (
-          <button type="button" onClick={toggleList} className="board-btn" aria-pressed={mode === "list"}>
+          <button type="button" onClick={toggleList} className="board-btn" aria-pressed={mode === "list"} aria-label={mode === "list" ? copy.board : copy.list}>
             <Icon name={mode === "list" ? "grid" : "list"} size={14} />
             <span>{mode === "list" ? copy.board : copy.list}</span>
           </button>
@@ -709,7 +709,7 @@ export function Board({ data, initial, stories }: { data: BoardData; initial: st
           </button>
         </div>
         <div className="board-info-body" inert={!info}>
-          {stories[current]}
+          {info ? stories[current] : null}
         </div>
       </aside>
 

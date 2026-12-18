@@ -4,6 +4,7 @@
  */
 import { projects } from "@/content/projects";
 import { clusterScreens, screens } from "@/content/screens";
+import { videos } from "@/content/videos";
 import type { LinkKind, Screen, StatusKind } from "@/content/types";
 
 import type { Frame } from "./frame";
@@ -38,6 +39,8 @@ export interface ReelItem {
   feed: Frame[];
   /** Facts for a typeset plate when there's no strong visual. */
   plate?: string[];
+  /** A silent scroll-through loop of the live site, when there is one. */
+  video?: { mp4: string; webm: string };
 }
 
 /** A contract address from its explorer link, shortened: 0x0aF4…f378. */
@@ -76,6 +79,7 @@ export function reelItems(): ReelItem[] {
       link: live ? { label: live.label, href: live.href, kind: live.kind } : undefined,
       feed,
       plate,
+      video: videos[p.slug],
     };
   });
 }

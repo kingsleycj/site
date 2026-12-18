@@ -72,6 +72,11 @@
     --topbar: 0px;
   }
 }
+@media (max-width: 767px) {
+  :root {
+    --label-size: 0.75rem;
+  }
+}
 
 @theme inline {
   --color-*: initial;
@@ -171,7 +176,7 @@
 
 @utility label {
   font-family: var(--font-mono);
-  font-size: 0.6875rem; /* 11px */
+  font-size: var(--label-size, 0.6875rem); /* 11px; 12px on phones */
   line-height: 1.35;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -626,7 +631,7 @@ html[data-preload] body {
 .hero {
   position: relative;
   isolation: isolate;
-  overflow: hidden;
+  overflow: clip;
   container: hero / inline-size;
   display: flex;
   flex-direction: column;

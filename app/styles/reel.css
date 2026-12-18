@@ -64,6 +64,18 @@
   object-position: center;
   background: var(--graphite);
 }
+.reel-video {
+  opacity: 0;
+  transition: opacity var(--f8) linear;
+}
+.reel-video[data-on] {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reel-video {
+    display: none;
+  }
+}
 .reel-plate {
   position: absolute;
   inset: 0;
@@ -288,7 +300,7 @@ li[data-active] .reel-frame {
     display: block;
     height: max(640px, calc(100dvh - var(--topbar)));
     padding: 0;
-    overflow: hidden;
+    overflow: clip;
     container: reel / size;
     scroll-snap-align: start;
     user-select: none;
@@ -308,7 +320,7 @@ li[data-active] .reel-frame {
     display: grid;
     place-items: center;
     pointer-events: none;
-    overflow: hidden;
+    overflow: clip;
   }
   .reel-name > span {
     grid-area: 1 / 1;
@@ -431,7 +443,8 @@ li[data-active] .reel-frame {
   }
   .reel-overlay,
   .reel-caption,
-  .reel-index {
+  .reel-index,
+  .reel-hint {
     display: none;
   }
 }

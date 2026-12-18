@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { preload } from "react-dom";
 import { site } from "@/content/site";
 import { home, nav } from "@/content/ui";
@@ -32,7 +33,9 @@ export function StageHero() {
         </h1>
       </Breath>
 
-      <Projection className="hero-portrait" />
+      <Suspense fallback={null}>
+        <Projection className="hero-portrait" />
+      </Suspense>
 
       <div className="hero-foot">
         <TallyCard />
@@ -42,7 +45,9 @@ export function StageHero() {
         </a>
       </div>
 
-      <Crawl className="hero-crawl" />
+      <Suspense fallback={null}>
+        <Crawl className="hero-crawl" />
+      </Suspense>
     </section>
   );
 }

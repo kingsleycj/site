@@ -4,8 +4,8 @@ import { useEffect, useRef } from "react";
 import { ui } from "@/content/ui";
 import { PRELOAD_KEY } from "@/lib/theme";
 import { FRAME } from "@/lib/motion";
+import { BARS } from "@/lib/bars";
 
-export const BARS = ["#e9ebee", "#c3c7cd", "#9da2a9", "#777c84", "#52565d", "#2c2f34", "#0b0b0d"];
 
 /**
  * Bars and tone, first visit per session only, 1.4s at most: seven monochrome bars from chrome to

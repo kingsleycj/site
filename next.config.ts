@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { projectSlugs } from "./content/projects.ts";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -9,6 +10,13 @@ const nextConfig: NextConfig = {
   async redirects() {
     // v1 called the experience page "Path".
     return [{ source: "/path", destination: "/experience", permanent: true }];
+  },
+  async rewrites() {
+    // Unknown project slugs go to a path that doesn't exist, so they get a real 404 rather than
+    // a 200 with the not-found page (params are read inside Suspense under Cache Components).
+    return {
+      beforeFiles: [{ source: `/work/:slug((?!(?:${projectSlugs.join("|")})$)[^/]+)`, destination: "/__dead-air" }],
+    };
   },
   async headers() {
     // Screens and the projection rarely change; a month of caching, revalidated in the background.

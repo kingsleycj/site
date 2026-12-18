@@ -76,11 +76,33 @@ export function createBoardRenderer(canvas: HTMLCanvasElement, onLoad: () => voi
   const maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE) as number;
   const small = window.innerWidth < 768;
   const CAP = (small ? 120 : 320) * 1024 * 1024;
+  const aniso = gl.getExtension("EXT_texture_filter_anisotropic");
 
   const cache = new Map<string, Tex>();
   const firstReady = new Map<string, number>(); // tile id → when it first had a texture
   const bestReady = new Map<string, string>(); // tile id → best url it has drawn
   let queue: string[] = [];
+  const uploads: { url: string; bmp: ImageBitmap }[] = [];
+  const upload = ({ url, bmp }: { url: string; bmp: ImageBitmap }) => {
+    const e = cache.get(url);
+    if (!e) return bmp.close();
+    const t = gl.createTexture()!;
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bmp);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 4);
+    const bytes = Math.round(bmp.width * bmp.height * 4 * 1.33);
+    bmp.close();
+    e.tex = t;
+    e.bytes = bytes;
+    e.state = "ready";
+    total += bytes;
+  };
   let inflight = 0;
   let total = 0;
   let destroyed = false;
@@ -98,28 +120,8 @@ export function createBoardRenderer(canvas: HTMLCanvasElement, onLoad: () => voi
         .then((bmp) => {
           if (destroyed) return bmp.close();
           if (bmp.width > maxTex || bmp.height > maxTex) throw new Error("too large");
-          const t = gl.createTexture()!;
-          gl.bindTexture(gl.TEXTURE_2D, t);
-          gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bmp);
-          gl.generateMipmap(gl.TEXTURE_2D);
-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-          const ext = gl.getExtension("EXT_texture_filter_anisotropic");
-          if (ext) gl.texParameterf(gl.TEXTURE_2D, ext.TEXTURE_MAX_ANISOTROPY_EXT, 4);
-          const bytes = Math.round(bmp.width * bmp.height * 4 * 1.33);
-          bmp.close();
-          const e = cache.get(url);
-          if (!e) {
-            gl.deleteTexture(t);
-            return;
-          }
-          e.tex = t;
-          e.bytes = bytes;
-          e.state = "ready";
-          total += bytes;
+          // Uploads happen in the frame loop on a time budget, never in a burst.
+          uploads.push({ url, bmp });
           onLoad();
         })
         .catch(() => {
@@ -158,6 +160,12 @@ export function createBoardRenderer(canvas: HTMLCanvasElement, onLoad: () => voi
   return {
     frame(tiles, { vw, vh, dpr, bulge, dim, base }) {
       const now = performance.now();
+      // At most ~6ms of texture uploads per frame (always at least one), so dragging stays smooth.
+      let budgetLeft = true;
+      while (uploads.length && budgetLeft) {
+        upload(uploads.shift()!);
+        budgetLeft = performance.now() - now < 6;
+      }
       const w = Math.round(vw * dpr);
       const h = Math.round(vh * dpr);
       if (canvas.width !== w || canvas.height !== h) {
@@ -222,12 +230,13 @@ export function createBoardRenderer(canvas: HTMLCanvasElement, onLoad: () => voi
         pump();
       }
       evict(used);
-      return animating;
+      return animating || uploads.length > 0;
     },
     destroy() {
       destroyed = true;
       abort.abort();
       for (const e of cache.values()) if (e.tex) gl.deleteTexture(e.tex);
+      for (const u of uploads) u.bmp.close();
       cache.clear();
       gl.getExtension("WEBGL_lose_context")?.loseContext();
     },

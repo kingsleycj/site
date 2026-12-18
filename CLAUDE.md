@@ -1,42 +1,41 @@
 # CLAUDE.md — project conventions
 
-Portfolio for Kingsley Nweke (software engineer, co-founder of HumStage). Next.js 16 App Router, TypeScript, Tailwind 4, Motion, Vercel.
-Read `DESIGN.md` for the design system and `PRODUCT.md` for product truth before changing UI.
+Portfolio for Kingsley Nweke (software engineer, co-founder of HumStage). v2, "Backstage": black and silver, infrared and ultraviolet accents, a broadcast control room's vocabulary. Next.js 16 App Router, TypeScript, Tailwind 4, hand-written WebGL2, Vercel.
+Read `DESIGN.md` for the design system and `PRODUCT.md` for product truth before changing UI. `docs/rebuild-prompt.md` is the brief v2 was built from; `SUGGESTIONS.md` lists what's unconfirmed.
 
 ## Commands
-- `npm run dev` · `npm run build` · `npm start`
-- `npm run check` = `tsc --noEmit` + `eslint .` + `node --test tests/**/*.test.ts` (no test framework; Node 24 strips types)
-- Screenshots for QA: Playwright lives outside the repo (see scratchpad notes in the session), never as a dependency. On this machine Playwright 1.63 matches the cached Chromium build; newer browser downloads fail on this OS.
-- Motion runs under `LazyMotion strict`: use `m.div`/`m.span`, never `motion.*`, and no `layout`/`layoutId` (not in the `domAnimation` feature set). Prefer CSS for anything continuous. Never branch rendered markup on reduced-motion during render; `MotionProvider` handles it.
-- Portraits: use `Portrait` (pre-made WebP in `public/images/portrait/`); re-export from the PNG sources with ImageMagick if the photo changes. Don't use `next/image`'s `priority`/`preload` for anything with a hidden theme or device variant.
-- Before calling any layout change done, probe every route (panels, case pages, 404) at phone and tablet widths for elements outside the viewport, not just the panels; a `truncate` inside a grid or flex item needs `min-w-0` on the item or the card grows past the screen.
-- Palette and layout follow `reference/refrerence-1.png` (neutral near-black and #f5f5f5, one green, the blue-lilac work stage); the headline treatment follows `reference/reference-2.jpeg` (chips plus one italic serif word). No per-project colour worlds, no decorative chips or counts.
+- `npm run dev` (also generates screen variants) · `npm run build` · `npm start`
+- `npm run check` = `tsc --noEmit` + `eslint .` + `node --test tests/**/*.test.ts` (no test framework; Node strips types)
+- `npm run screens` regenerates `public/screens/board/*/w600|w1200/` (git-ignored, runs before dev and build). `npm run poster` rebuilds the dithered portrait, its shader textures and the OG portrait from `public/images/kingsley-dark.png`.
+- Ports 3000 and 3100 on this machine belong to HumStage's dev servers. Run this site with `npx next dev -p 3200`.
+- If CSS edits don't show up, restart the dev server (Turbopack's Tailwind loader sometimes serves a stale sheet).
+- Playwright for screenshots, probes and video loops lives outside the repo (`/tmp/pw`, see `docs/capture/README.md`), never as a dependency. Playwright 1.63 matches this machine's cached Chromium.
 
 ## Structure
-- `content/` — every word and number on the site, typed by `content/types.ts`. Components never hard-code copy.
-- `lib/` — `fonts.ts` (the only place fonts are declared), `panels.ts` (panel registry and routes), `theme.ts` (no-flash script + hook), `motion.ts`, `contrast.ts`, `cn.ts`.
-- `components/ui` primitives · `components/fx` effects · `components/shell` the app frame · `components/panels` one file per panel · `components/hero` · `components/work`.
-- `app/` — thin routes: `/`, `/about`, `/path`, `/work`, `/toolkit`, `/now`, `/contact` each render `<Shell panel="…"><ThatPanel /></Shell>` (the route's own room as children; the others load through `components/panels/index.tsx`); `/work/[slug]` case studies; `not-found`, `opengraph-image`, `sitemap`, `robots`.
-- `public/screens` WebP captures of the live sites · `public/fonts` font files (+ README) · `public/images/kingsley-dark.png` + `kingsley-colored.png` (theme-matched portraits) · `public/resume/`.
-- `tests/` — content guardrails, token contrast, panel registry.
+- `content/` — every word and number, typed by `content/types.ts`. Components never hard-code copy. `screens.ts` holds every capture with its alt text, the curated board clusters and the deliberately unused files; `videos.ts` the scroll-through loops.
+- `lib/` — `fonts.ts` (the only place fonts are declared), `theme.ts` (house lights, monitor, the head script), `motion.ts` (frames at 25 fps, easings), `timecode.ts`, `media.ts` (server-only shaping of screens for the reel and board; never import it from a client component), `frame.ts` (client-safe), `tools.ts` (canonical tool ids and patch cords), `bayer.ts`, `gl/` (WebGL2 helper, projection, board renderer), `board/` (world layout, the take).
+- `components/chrome` the rail, top bar, cursor, grille, crawl, preloader, key legend · `components/stage` the home hero · `components/reel` · `components/board` · `components/pages` page sections · `components/ui` primitives (`Icon` is hand-drawn).
+- `app/` — `/`, `/work`, `/work/[slug]`, `/experience`, `/about`, `/toolkit`, `/now`, `/contact`, `not-found`, `opengraph-image`, `sitemap`, `robots`, `icon.svg`. `/path` redirects to `/experience`. Styles: `app/globals.css` (tokens, chrome, stage) plus `app/styles/{reel,board,pages}.css`.
+- `public/screens/board/` captures + `manifest.json` · `public/video/` loops · `public/images/projection/` generated portrait assets · `public/fonts/` subset woff2 + OFL licences · `assets/og/` static font instances for the share image.
+- `tests/` — content rules, screens and videos, contrast, toolkit ids, routes.
 
-## Rules from the brief (do not relax)
-- Real job titles stay: Backend Developer (TekAIDA), Backend Developer (HarmonyKloud), Web3 Developer and Backend Engineer (Genesys Tech Hub).
-- Never invent facts, metrics, logos, testimonials, clients or traction. Numbers only from `content/`.
-- Never mention a former name of HumStage. Every HumStage mention links to https://humstage.app (new tab).
-- HarmonyKloud: no client names or individuals, no real app screens, no audit-logging or EVV mention, website claim stays "I revamped the HarmonyKloud website".
-- Honest status (Live / Devnet / Testnet / Beta / Shipped / Building) on every project.
-- Voice: first person, dry, short sentences, no buzzwords (`tests/content.test.ts` checks a few).
-- One typeface (Inter) everywhere; Instrument Serif italic only for a single accent word in a headline. The bright green is never text on light surfaces (`--accent-text` is the deep green there).
-- Dependencies stay minimal: `next`, `react`, `react-dom`, `motion` at runtime. No icon pack, no component kit; icons are hand-drawn in `components/ui/Icon.tsx`.
-- Animate transform/opacity (blur and mask allowed when smooth); every effect has a reduced-motion fallback.
+## Rules (do not relax)
+- Real job titles stay: Backend Developer (TekAIDA Consulting), Backend Developer (HarmonyKloud), Web3 Developer and Backend Engineer (Genesys Tech Hub), Co-founder (HumStage).
+- Never invent facts, metrics, logos, testimonials, clients or traction. Traction numbers only from the record (the content test enforces it). The 255 ms figure always comes with "load test" or "simulated".
+- Never mention a former name of HumStage. Every HumStage mention links to https://humstage.app in a new tab.
+- HarmonyKloud: no client names or individuals, no real app screens, no audit logging or EVV, website claim stays "I revamped the HarmonyKloud website", no stack listed, no video loop.
+- Honest status on every project. Status is always a dot plus a word; colour is never the only signal.
+- v1 copy and design language stay gone (`tests/content.test.ts` bans the lines). Voice: first person, stage-manager calm, UK spelling, no exclamation marks, no buzzwords.
+- Type: Hubot Sans (display, uppercase, width is a motion tool), Mona Sans (text), Monaspace Neon (labels). No serif, no Inter. The fonts lack ↗ ✕ ● in display/text: use them in mono labels or `Icon`.
+- Colour: about 80% black, 17% silver, at most 3% accent. Infrared = live and the one action; ultraviolet = in progress. Screenshots are never tinted.
+- Runtime dependencies stay `next`, `react`, `react-dom`. No three.js, GSAP, Lenis, icon packs or component kits; `ogl` is the only permitted addition if hand-written WebGL becomes unworkable.
+- Every effect has a reduced-motion fallback, decided by CSS media queries or after mount, never by branching server markup.
+- Containers that hold focusable elements and clip content use `overflow: clip`, not `hidden` (focus would scroll a hidden container out of step with the WebGL canvas).
+- Before calling a layout change done, probe every route (including `/work/<slug>` and 404) at 390, 768, 1024, 1440 and 1920 for elements outside the viewport.
 
 ## Git
-The owner commits. Do not run commands that change history or the index (add, commit, amend, rebase, merge, push, tag, branch deletion)
-unless told to in that message. When asked, propose a conventional message like `feat(shell): add profile card and dock`, show it first,
-and add no attribution trailers. `SUGGESTIONS.md`, `CLAUDE.md`, `DESIGN.md` stay as normal working-tree files.
+The owner commits, or tells Claude to. Never push, merge or tag without asking. Conventional messages like `feat(board): …`, no attribution trailers. `SUGGESTIONS.md`, `CLAUDE.md`, `DESIGN.md` are normal working-tree files. `next dev` may re-add a block to `AGENTS.md`; `experimental.agentUpgrade` is off.
 
 ## Working style
-- Phases: Design system → Shell → Home → remaining panels → Case-study pages → Polish and QA. Stop at the end of each phase and summarise.
-- Keep scope tight; don't refactor what wasn't asked. Record disagreements in `SUGGESTIONS.md` instead of deviating.
-- The Next.js in `node_modules` is newer than training data: read `node_modules/next/dist/docs/` before using an API you're unsure of. Known: with Cache Components, `dynamicParams` is gone and `notFound()` inside a `"use cache"` page returns 200, so `/work/[slug]` reads params inside Suspense.
+- Keep scope tight; record disagreements in `SUGGESTIONS.md` instead of deviating.
+- The Next.js in `node_modules` is newer than training data: read `node_modules/next/dist/docs/` before using an API you're unsure of. Known: with Cache Components, `/work/[slug]` reads params inside Suspense with `generateStaticParams`; native `history.pushState` integrates with the router (the board uses it to change projects without a remount).

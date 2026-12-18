@@ -138,9 +138,9 @@ test("project slugs are unique and url-safe", () => {
   for (const s of slugs) assert.match(s, /^[a-z0-9-]+$/);
 });
 
-test("the DojoPay source link stays out while it returns 404", () => {
-  const dojo = projects.find((p) => p.slug === "dojopay");
-  assert.ok(dojo && !dojo.links.some((l) => l.href.includes("github.com/kingsleycj/dojopay")));
+test("DojoPay stays retired", () => {
+  assert.ok(!projects.some((p) => p.slug === "dojopay"));
+  assert.ok(!all.includes("DojoPay"));
 });
 
 test("traction numbers come only from the record", () => {

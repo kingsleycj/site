@@ -97,7 +97,6 @@ export const ui = {
 /** Extra words after a project's status in the crawl. */
 export const crawlExtra = {
   humstage: "Desktop 0.2.0, unsigned",
-  dojopay: "Escrow not deployed yet",
   "gngn-token": "No real money",
 } as const;
 
@@ -121,7 +120,7 @@ export const home = {
 export const work = {
   title: "The reel",
   plain: "Work",
-  lead: "Ten reels: the products, the client sites and the early work. Each one opens onto a board of its real screens.",
+  lead: "The products, the client sites and the early work, one reel each. Every reel opens onto a board of its real screens.",
   hint: "Scroll to cue the next one. Enter to open.",
   hintTouch: "Swipe to cue the next one. Tap to open.",
   index: "Index",
@@ -193,6 +192,7 @@ export const contact = {
   locationNote: "Works remotely with teams abroad.",
   yourTime: "Your time",
   lagosTime: "Lagos",
+  lagosIs: "Lagos is",
   ahead: "ahead of you",
   behind: "behind you",
   same: "Same time as you",
@@ -205,6 +205,16 @@ export const contact = {
   write: "Write to me",
   channels: "Channels",
   resume: "Résumé",
+};
+
+export const callSheet = {
+  sheet: "Call sheet",
+  production: "Production",
+  productionValue: "Kingsley Nweke, software engineer",
+  unit: "Unit",
+  unitValue: "Remote · Lagos base",
+  scramble: "Email address",
+  mailSubject: "A brief for Kingsley",
 };
 
 export const notFound = {

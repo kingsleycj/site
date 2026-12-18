@@ -12,7 +12,7 @@ import { Toggles } from "./Toggles";
 
 export function Wordmark({ className }: { className?: string }) {
   return (
-    <Link href="/" className={className} aria-label={`${site.name}, home`}>
+    <Link href="/" className={className}>
       <span className="block font-display text-[0.9375rem] font-[720] uppercase leading-none tracking-[0.01em] text-chrome [font-stretch:125%]">
         {site.wordmark}
       </span>
@@ -75,7 +75,7 @@ export function Rail() {
       <section aria-labelledby="rail-ros" className="mt-6 flex min-h-0 flex-1 flex-col px-5">
         <h2 id="rail-ros" className="label flex items-baseline justify-between border-b border-seam pb-2 text-steel">
           <span>{ui.rail.runOfShow}</span>
-          <span className="text-steel/70">{ui.rail.runOfShowPlain}</span>
+          <span className="text-steel">{ui.rail.runOfShowPlain}</span>
         </h2>
         <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto">
           <CueList />

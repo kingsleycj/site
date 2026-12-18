@@ -33,7 +33,6 @@ const legacy = [
   // [legacyPrefix, captureDir, captureName, schemesAvailable, legacySchemes]
   ["humstage", "humstage", "humstage", ["dark"], ["dark", "light"]],
   ["humstage-download", "humstage", "humstage-download", ["dark"], ["dark", "light"]],
-  ["dojopay", "dojopay", "dojopay", ["dark"], ["dark", "light"]],
   ["vibecraft", "vibecraft", "vibecraft", ["dark", "light"], ["dark", "light"]],
   ["imago", "imago", "imago", ["dark", "light"], ["dark", "light"]],
   ["imago-work", "imago", "imago-work", ["light"], ["light"]],
@@ -73,7 +72,6 @@ const boardSpec = [
     ["docs-ai-assistants", "humstage", "humstage-docs-ai", "https://humstage.app/docs/claude-chatgpt", ["dark"], [], {}, false],
   ]],
   ["vibecraft", "https://vibecraft.today", [["home", "vibecraft", "vibecraft", "https://vibecraft.today/", ["dark", "light"], ["dark"], {}, true]]],
-  ["dojopay", "https://dojopay.vercel.app", [["home", "dojopay", "dojopay", "https://dojopay.vercel.app/", ["dark"], ["dark"], {}, true]]],
   ["deteck", "https://deteck.ng", [
     ["home", "deteck", "deteck", "https://deteck.ng/", ["dark"], ["dark"], {}, true],
     ["check", "deteck", "deteck-check", "https://deteck.ng/check", ["dark"], ["dark"], { mobile: [1] }, false],
@@ -116,7 +114,6 @@ const twoSchemes = new Set(["vibecraft", "imago-dynamics-media"]);
 const picks = {
   humstage: ["home-desktop-00", "home-desktop-02", "home-desktop-04", "home-desktop-05", "home-desktop-06", "home-desktop-08", "home-desktop-09", "home-desktop-10", "home-desktop-11", "contact-desktop-01", "docs-desktop-00", "download-desktop-00", "features-desktop-00", "home-mobile-00", "home-mobile-03"],
   vibecraft: ["home-desktop-dark-00", "home-desktop-dark-01", "home-desktop-dark-02", "home-desktop-dark-04", "home-desktop-dark-05", "home-desktop-dark-08", "home-desktop-light-00"],
-  dojopay: ["home-desktop-00", "home-desktop-01", "home-desktop-02", "home-desktop-04"],
   deteck: ["home-desktop-00", "home-desktop-02", "home-desktop-03", "home-desktop-04", "check-desktop-00", "business-desktop-00"],
   "imago-dynamics-media": ["home-desktop-dark-00", "home-desktop-dark-01", "home-desktop-light-00", "about-desktop-dark-00", "team-desktop-dark-00", "team-desktop-dark-01", "case-fastcash-desktop-dark-01", "insights-desktop-dark-01", "insights-desktop-dark-02", "insight-founders-desktop-dark-01", "insight-perception-desktop-dark-00", "insight-video-ads-desktop-dark-01", "insight-video-shoot-desktop-dark-01", "philosophy-desktop-dark-00", "team-mobile-02", "team-mobile-03", "team-mobile-04"],
   "harmonykloud-website": ["home-desktop-00", "overview-desktop-00", "about-desktop-00", "security-desktop-00", "hipaa-desktop-00", "client-portal-desktop-00", "help-desktop-00"],
