@@ -873,9 +873,18 @@
   pointer-events: none;
   visibility: hidden;
 }
+/*
+ * As the stage scrolls away (--hs, written by Handoff), the camera dollies back and up: the
+ * portrait shrinks and lags behind the page. Stacked (phones, portrait tablets), where text
+ * follows the portrait, it only pulls back from its top edge so it never slides under the words.
+ */
 @media (prefers-reduced-motion: no-preference) {
-  /* As the stage scrolls away (--hs, written by Handoff), the camera dollies back and up: the
-   * portrait shrinks and lags behind the page. */
+  :root[data-depth] .hero-portrait {
+    transform: scale(calc(1 - var(--hs, 0) * 0.12));
+    transform-origin: 50% 0;
+  }
+}
+@media (orientation: landscape) and (min-width: 768px) and (prefers-reduced-motion: no-preference) {
   :root[data-depth] .hero-portrait {
     transform: translateY(calc(var(--hs, 0) * 34cqh)) scale(calc(1 - var(--hs, 0) * 0.16));
     transform-origin: 50% 35%;
