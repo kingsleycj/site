@@ -401,7 +401,9 @@ export function createVolume(canvas: HTMLCanvasElement, input: VolumeSlab[], hoo
   } catch {
     gl = null;
   }
-  if (!gl) return null;
+  // A canvas keeps one context for life, and Next hands back the same canvas when a hidden page is
+  // shown again. A context that was ever lost can't compile anything, so report no WebGL.
+  if (!gl || gl.isContextLost()) return null;
   const g = gl;
 
   const compile = (type: number, src: string) => {
@@ -412,10 +414,16 @@ export function createVolume(canvas: HTMLCanvasElement, input: VolumeSlab[], hoo
     return sh;
   };
   const prog = g.createProgram()!;
-  g.attachShader(prog, compile(g.VERTEX_SHADER, VS));
-  g.attachShader(prog, compile(g.FRAGMENT_SHADER, FS));
+  const vs = compile(g.VERTEX_SHADER, VS);
+  const fs = compile(g.FRAGMENT_SHADER, FS);
+  g.attachShader(prog, vs);
+  g.attachShader(prog, fs);
   g.linkProgram(prog);
   if (!g.getProgramParameter(prog, g.LINK_STATUS)) throw new Error(`link: ${g.getProgramInfoLog(prog)}`);
+  g.detachShader(prog, vs);
+  g.detachShader(prog, fs);
+  g.deleteShader(vs);
+  g.deleteShader(fs);
   const u: Record<string, WebGLUniformLocation | null> = {};
   for (const name of UNIFORMS) u[name] = g.getUniformLocation(prog, name);
 
@@ -1024,7 +1032,12 @@ export function createVolume(canvas: HTMLCanvasElement, input: VolumeSlab[], hoo
           if (s.vid.tex) g.deleteTexture(s.vid.tex);
         }
       }
-      g.getExtension("WEBGL_lose_context")?.loseContext();
+      // Free everything but keep the context: the canvas may come back (a page hidden by Next, not
+      // unmounted), and a lost context could never draw again.
+      g.deleteVertexArray(vao);
+      g.deleteBuffer(vb);
+      g.deleteBuffer(ib);
+      g.deleteProgram(prog);
     },
   };
 }

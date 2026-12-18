@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { Reel } from "@/components/reel/Reel";
 import type { ReelItem } from "@/lib/media";
 import { FLAT_SIZES, pickView, viewSearch, VIEW_KEY, VIEWS, type View } from "@/lib/views";
@@ -76,20 +76,28 @@ export function WorkViews({ items }: { items: ReelItem[] }) {
     const fromUrl = new URLSearchParams(location.search).get("view");
     const initial = pickView(fromUrl, stored, { forcedColors: forced() });
     if (fromUrl !== null && initial !== fromUrl) window.history.replaceState(null, "", `/work${viewSearch(initial)}${location.hash}`);
-    if (initial === "reel") return settle();
-    root.current?.setAttribute("data-hold", "");
+    // This runs again when Next shows the page after hiding it (it keeps pages you leave, state
+    // and all). Already showing the right view: nothing to hold or swap, and holding would wait
+    // for a re-render that never comes.
     want.current = initial;
-    // Start the first screens now, alongside the view's code, rather than after it.
-    for (const it of items.slice(0, initial === "flat" ? 2 : 3)) {
-      const f = it.feed[0];
-      if (!f) continue;
-      const img = new Image();
-      if (initial === "flat") {
-        img.sizes = FLAT_SIZES;
-        img.srcset = srcSet(f);
-      } else img.src = f.srcs[0].src;
+    if (initial === viewRef.current) {
+      if (initial !== "reel" && fromUrl !== initial) window.history.replaceState(null, "", `/work${viewSearch(initial)}${location.hash}`);
+      return settle();
     }
-    load(initial).then(
+    root.current?.setAttribute("data-hold", "");
+    // Start the first screens now, alongside the view's code, rather than after it.
+    if (initial !== "reel") {
+      for (const it of items.slice(0, initial === "flat" ? 2 : 3)) {
+        const f = it.feed[0];
+        if (!f) continue;
+        const img = new Image();
+        if (initial === "flat") {
+          img.sizes = FLAT_SIZES;
+          img.srcset = srcSet(f);
+        } else img.src = f.srcs[0].src;
+      }
+    }
+    (initial === "reel" ? Promise.resolve() : load(initial)).then(
       () => {
         if (want.current !== initial) return settle();
         viewRef.current = initial;
@@ -135,7 +143,8 @@ export function WorkViews({ items }: { items: ReelItem[] }) {
     window.history.replaceState(null, "", `/work${viewSearch(next)}`);
     window.clearTimeout(timer.current);
     if (!still) {
-      // 16f for the move, 1f of stagger per item, then the text's 8f.
+      // 16f for the move, 1f of stagger per item, then the text's 8f. Never cleared on cleanup: if
+      // the page is hidden mid-swap, the swap still has to finish.
       timer.current = window.setTimeout(() => {
         setLeaving(null);
         setEntering(false);
@@ -157,8 +166,6 @@ export function WorkViews({ items }: { items: ReelItem[] }) {
     }
     if (a.focus) el.querySelector<HTMLInputElement>(".views-slot:not([data-leaving]) [data-view-switch] input:checked")?.focus({ preventScroll: true });
   }, [settle, view]);
-
-  useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const prefetch = useCallback((v: View) => {
     if (v !== "reel" && !(v === "volumetric" && forced())) load(v).catch(() => {});

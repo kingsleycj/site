@@ -162,10 +162,10 @@ function Studio({ items, switcher, frozen, narrow, onLost }: ViewProps & { narro
           onLost,
         }, { narrow, haze: rgb(cssVar("--void")), base: rgb(cssVar("--carbon")) });
       } catch {
-        v = null;
+        // Shaders that won't compile here never will: the staircase for the rest of the visit.
+        failed = true;
       }
       if (!v) {
-        failed = true;
         onLost();
         return;
       }
