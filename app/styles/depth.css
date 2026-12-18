@@ -864,3 +864,35 @@
     opacity: clamp(0, var(--fly) * 5 - 4, 1);
   }
 }
+
+/* ======================== Stage: the volume and the hand-off ======================== */
+
+/* The dots that leave the stage for the reel (components/stage/Handoff.tsx). */
+.handoff {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* As the stage scrolls away (--hs, written by Handoff), the camera dollies back and up: the
+   * portrait shrinks and lags behind the page. */
+  :root[data-depth] .hero-portrait {
+    transform: translateY(calc(var(--hs, 0) * 34cqh)) scale(calc(1 - var(--hs, 0) * 0.16));
+    transform-origin: 50% 35%;
+  }
+}
+/* On desktops its dots lift off into the reel, so the portrait itself fades as they go. */
+@media (hover: hover) and (pointer: fine) and (orientation: landscape) and (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  :root[data-depth] .hero-portrait {
+    opacity: calc(1 - clamp(0, (var(--hs, 0) - 0.42) * 2.6, 1));
+  }
+}
+@media (forced-colors: active) {
+  .handoff {
+    display: none;
+  }
+}
